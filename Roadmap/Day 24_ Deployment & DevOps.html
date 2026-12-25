@@ -1,0 +1,773 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 24: Deployment &amp; DevOps</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<style>p code,li code,td code,.a code,summary code{overflow-wrap:anywhere;word-break:break-word}details.qa summary{grid-template-columns:auto minmax(0,1fr) auto}details.qa summary>span:nth-child(2){overflow-wrap:anywhere}</style>
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 24 contents</span>
+  <a href="#envs"><span>01</span>Sandboxes &amp; scratch orgs</a>
+  <a href="#changesets"><span>02</span>Change sets</a>
+  <a href="#mdapi"><span>03</span>Metadata API &amp; CLI</a>
+  <a href="#tests"><span>04</span>Test levels &amp; quick deploy</a>
+  <a href="#packages"><span>05</span>Packages</a>
+  <a href="#git"><span>06</span>Git &amp; branching</a>
+  <a href="#cicd"><span>07</span>CI/CD &amp; tools</a>
+  <a href="#code"><span>08</span>Commands &amp; files</a>
+  <a href="#bugs"><span>09</span>Spot the problem</a>
+  <a href="#lab"><span>10</span>Hands-on lab</a>
+  <a href="#interview"><span>11</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>12</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 4 · Advanced, DevOps &amp; interview mode</span>
+  <h1>Day 24: Deployment &amp; DevOps</h1>
+  <p class="lede">Writing code is half the job; getting it safely to production is the other half. Today covers environments (sandbox types, scratch orgs), the ways to move changes (change sets, the Metadata API through the Salesforce CLI, packages, DevOps Center), test levels and quick deploys, Git branching, and CI/CD pipelines. Admins get asked about change sets and sandboxes; developers about the CLI, Git and pipelines.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can compare every sandbox type and pick an environment strategy.</div>
+    <div><b>You can run</b>Retrieve, validate, quick deploy and specified-test deployments from the CLI.</div>
+    <div><b>You can explain</b>Change sets vs CLI vs packages vs DevOps Center, and a CI/CD pipeline you'd build.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="envs">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>Sandboxes and scratch orgs</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Type</th><th>Copies</th><th>Data storage</th><th>Refresh interval</th><th>Typical use</th></tr></thead>
+    <tbody>
+      <tr><td><b>Developer</b></td><td>Metadata only</td><td class="n">200 MB</td><td class="n">1 day</td><td>Individual development and unit testing</td></tr>
+      <tr><td><b>Developer Pro</b></td><td>Metadata only</td><td class="n">1 GB</td><td class="n">1 day</td><td>Development with more test data, integration testing</td></tr>
+      <tr><td><b>Partial Copy</b></td><td>Metadata + a <b>sample of data</b> chosen by a sandbox template (up to 10,000 records per object)</td><td class="n">5 GB</td><td class="n">5 days</td><td>QA, testing with realistic data</td></tr>
+      <tr><td><b>Full</b></td><td>Metadata + <b>all data</b> (template optional; history and Chatter optional)</td><td>Same as production</td><td class="n">29 days</td><td>UAT, staging, performance and load testing, training</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Licences included depend on edition (e.g. Enterprise includes Developer sandboxes and one Partial Copy; Full sandboxes are usually purchased).</li>
+    <li><b>Refresh</b> replaces the sandbox with a new copy of production: all changes in it are lost. Usernames get the sandbox name appended (<code>user@company.com.uat</code>), and email addresses get <code>.invalid</code> appended so users aren't emailed by mistake.</li>
+    <li>A <b>SandboxPostCopy</b> Apex class can run after creation or refresh: fix emails, create test data, update settings.</li>
+    <li>Sandboxes can be <b>cloned</b> from another sandbox, not just production.</li>
+    <li>During <b>Salesforce releases</b> (three a year), some sandboxes get the new release early ("preview"); check the sandbox instance to plan regression testing.</li>
+  </ul>
+  <h3>Scratch orgs</h3>
+  <ul>
+    <li>Temporary, empty, source-driven orgs created from a <b>Dev Hub</b> using a definition file (<code>project-scratch-def.json</code>) that sets edition, features and settings.</li>
+    <li>Last 1–30 days (default 7). Daily and active-org limits depend on the Dev Hub's edition.</li>
+    <li><b>Source tracking</b> records what changed in the org and locally, so <code>sf project deploy start</code> and <code>retrieve start</code> move only changes. Source tracking can also be enabled for Developer and Developer Pro sandboxes.</li>
+    <li>Best for package development and feature work where Git is the source of truth; less useful when you need production-like config and data.</li>
+  </ul>
+  <h3>A typical environment strategy</h3>
+  <div class="flow"><span>Dev: Developer sandboxes / scratch orgs</span><i>▸</i><span>Integration / QA: Developer Pro or Partial</span><i>▸</i><span>UAT: Partial or Full</span><i>▸</i><span>Staging: Full</span><i>▸</i><span class="end">Production</span></div>
+  <p>Plus a <b>hotfix</b> sandbox kept close to production for urgent fixes.</p>
+</section>
+
+<!-- 02 -->
+<section id="changesets">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>Change sets</h2></div>
+  <ul>
+    <li>Point-and-click deployment between <b>related orgs</b> (a production org and its sandboxes). The receiving org must allow inbound changes through a <b>deployment connection</b>.</li>
+    <li>Build an <b>outbound</b> change set in the source org, upload, then <b>validate</b> and <b>deploy</b> the <b>inbound</b> change set in the target, choosing a test level.</li>
+    <li>"View/Add Dependencies" helps find related components.</li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Limitations</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td>Can't <b>delete</b> or rename components</td><td>Deletions must be done manually or with destructiveChanges via the Metadata API</td></tr>
+      <tr><td>No version control or history of what changed</td><td>No rollback, hard to audit or merge parallel work</td></tr>
+      <tr><td>Manual, component by component</td><td>Slow and error-prone for large releases; easy to forget a field or permission</td></tr>
+      <tr><td>Only between related orgs</td><td>Can't deploy to an unrelated org</td></tr>
+      <tr><td>Some metadata types aren't supported</td><td>Manual pre/post-deployment steps still needed</td></tr>
+      <tr><td>Uploads can take time to arrive; once uploaded, a change set can't be edited (clone it)</td><td>Slows iteration</td></tr>
+    </tbody>
+  </table></div>
+  <p>Salesforce now recommends <b>DevOps Center</b> as the no-code replacement: it adds Git-backed version control and pipelines while staying point-and-click.</p>
+</section>
+
+<!-- 03 -->
+<section id="mdapi">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>Metadata API and the Salesforce CLI</h2></div>
+  <ul>
+    <li>The <b>Metadata API</b> retrieves and deploys configuration and code as files. Every tool (CLI, VS Code, DevOps Center, Copado, Gearset) uses it underneath.</li>
+    <li><b>package.xml</b> (a manifest) lists which components to retrieve or deploy. <b>destructiveChanges.xml</b> lists components to delete (pre- or post-deployment).</li>
+    <li><b>Source format</b> (Salesforce DX) splits objects into one file per field, which is easier to merge in Git; <b>metadata format</b> is the older one-file-per-object layout. <code>sf project convert source</code> converts between them.</li>
+    <li>The <b>Salesforce CLI</b> (<code>sf</code>) handles authentication, retrieve, deploy, tests, scratch orgs, packages and data. VS Code with the Salesforce Extension Pack runs the same commands.</li>
+    <li>A deployment is <b>all or nothing</b> in production: if any component or test fails, nothing is deployed.</li>
+    <li>Limits: about 10,000 files and roughly 39 MB compressed per deployment; split large releases.</li>
+    <li>Tooling API: fine-grained access for developer tools (Apex classes, test runs, logs).</li>
+  </ul>
+  <h3>Things that don't move with metadata (pre/post-deployment checklist)</h3>
+  <ul>
+    <li>Data: records, custom setting values, reference data.</li>
+    <li>Secrets: External Credential principals and Named Credential passwords, certificates.</li>
+    <li>Some settings and org-specific values (email deliverability, queues' members, user assignments, permission set assignments).</li>
+    <li>Flows deploy to production <b>inactive</b> unless the "Deploy processes and flows as active" setting is on (which then needs flow test coverage).</li>
+    <li>Profiles: deploying a profile only updates permissions for components included in the deployment. Prefer permission sets and permission set groups.</li>
+  </ul>
+</section>
+
+<!-- 04 -->
+<section id="tests">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Test levels, validation and quick deploy</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Test level</th><th>Runs</th><th>Coverage rule</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>NoTestRun</code></td><td>No tests</td><td>None</td><td>Default for sandboxes; in production only allowed when there's no Apex in the deployment</td></tr>
+      <tr><td><code>RunSpecifiedTests</code></td><td>Only the test classes you name</td><td><b>Each</b> Apex class and trigger in the deployment needs at least 75% coverage from those tests</td><td>Fastest safe option for production; answers "how do you deploy only specific tests?"</td></tr>
+      <tr><td><code>RunLocalTests</code></td><td>All tests in the org except managed package tests</td><td>Org-wide 75%, every trigger has some coverage</td><td>Default in production when the deployment includes Apex</td></tr>
+      <tr><td><code>RunAllTestsInOrg</code></td><td>Everything, including managed package tests</td><td>Org-wide 75%</td><td>Slowest; rarely needed</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Validate, then quick deploy</h3>
+  <ol>
+    <li><b>Validate</b> (check-only deployment): compiles and runs tests without saving anything. Do it days before the release window.</li>
+    <li>A successful validation with tests (RunLocalTests or RunSpecifiedTests) can be <b>quick deployed</b> within <b>10 days</b>, without running tests again, provided nothing in the org has changed the components since.</li>
+    <li>In the release window, quick deploy takes minutes instead of an hour of test runs.</li>
+  </ol>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"For production I validate the release early with RunLocalTests or RunSpecifiedTests, then quick deploy the validated job in the release window. With specified tests, each class and trigger I deploy must reach 75% from the tests I name."</p>
+  </div>
+</section>
+
+<!-- 05 -->
+<section id="packages">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Packages and DevOps Center</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Unmanaged</th><th>Unlocked (2GP)</th><th>Managed (2GP/1GP)</th></tr></thead>
+    <tbody>
+      <tr><td>Who uses it</td><td>Sharing samples or templates</td><td><b>Internal</b> teams organising their own org's code into modules</td><td><b>ISVs</b> selling on AppExchange</td></tr>
+      <tr><td>Upgradeable</td><td>No (install once)</td><td>Yes, versioned</td><td>Yes, versioned</td></tr>
+      <tr><td>Code visible and editable in the org</td><td>Yes (becomes org metadata)</td><td>Yes (edits can drift from the package)</td><td>No: code is hidden (IP protection), components locked</td></tr>
+      <tr><td>Namespace</td><td>No</td><td>Optional</td><td>Required</td></tr>
+      <tr><td>Other</td><td>Gone once installed</td><td>Dependencies between packages, 75% coverage to promote a version, Dev Hub needed</td><td>Security review for AppExchange, licence management, push upgrades</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Package-based development ("modular" development) suits large orgs with several teams; <b>org-based development</b> (deploying from Git with manifests) is the most common in services companies.</li>
+    <li>Install with an <b>04t</b> package version Id.</li>
+  </ul>
+  <h3>DevOps Center</h3>
+  <ul>
+    <li>Free Salesforce app for change and release management, replacing change sets.</li>
+    <li><b>Work items</b> track a user story; changes made in a development environment are detected (source tracking) and committed to a Git branch (GitHub or Bitbucket) from the UI.</li>
+    <li>A <b>pipeline</b> defines stages (e.g. Integration → UAT → Production), each linked to an org and a branch; promoting merges and deploys.</li>
+    <li>Admins work point-and-click; developers can work in VS Code and Git on the same branches.</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section id="git">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Git and branching</h2></div>
+  <ul>
+    <li><b>Git is the source of truth</b>, not any org. Every change goes through a branch and a pull request (PR) with review.</li>
+    <li>Commit source-format metadata, tests, scripts and config; ignore local files (<code>.sfdx/</code>, <code>.sf/</code>, <code>node_modules/</code>) and never commit secrets or auth files.</li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Branch</th><th>Purpose</th><th>Org it deploys to</th></tr></thead>
+    <tbody>
+      <tr><td><code>feature/PT-123-expense-entry</code></td><td>One user story</td><td>Developer sandbox / scratch org</td></tr>
+      <tr><td><code>develop</code> (or <code>integration</code>)</td><td>Combined features</td><td>Integration/QA sandbox</td></tr>
+      <tr><td><code>release/2026.12</code> or <code>uat</code></td><td>Release candidate</td><td>UAT / staging</td></tr>
+      <tr><td><code>main</code></td><td>What's in production</td><td>Production</td></tr>
+      <tr><td><code>hotfix/PT-456</code></td><td>Urgent production fix, from main</td><td>Hotfix sandbox → production, then merged back to develop</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>GitFlow</b> (above) suits scheduled releases; <b>trunk-based</b> development (short-lived branches merged to main often, with feature flags) suits teams releasing frequently.</li>
+    <li>Merge conflicts in Salesforce metadata are common in profiles, layouts and flows: keep changes small, use permission sets, and deploy flows as whole versions.</li>
+    <li><b>Back-promote</b> hotfixes into lower branches so they aren't overwritten by the next release.</li>
+    <li>Rollback: Salesforce has no automatic undo. Redeploy the previous version from Git, use destructive changes for new components, and keep data backups.</li>
+  </ul>
+</section>
+
+<!-- 07 -->
+<section id="cicd">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>CI/CD pipelines and tools</h2></div>
+  <div class="flow"><span>PR opened</span><i>▸</i><span>CI: static analysis + validate against the target org + run tests</span><i>▸</i><span>Review &amp; approve</span><i>▸</i><span>Merge</span><i>▸</i><span class="end">CD: deploy (or quick deploy) to that branch's org</span></div>
+  <ul>
+    <li><b>Continuous integration</b>: every PR is checked automatically (Salesforce Code Analyzer, Prettier/ESLint, Jest, validation deploy with tests).</li>
+    <li><b>Continuous delivery</b>: merges deploy automatically to the matching org; production usually needs an approval step.</li>
+    <li>Authenticate the pipeline with the <b>JWT Bearer flow</b> (Day 18): a Connected App or External Client App with a certificate and a dedicated CI user. Store the key in the CI tool's secrets.</li>
+    <li><b>Delta deployments</b> deploy only what changed between two commits (the <code>sfdx-git-delta</code> plugin generates package.xml and destructiveChanges.xml from a Git diff).</li>
+    <li>Common CI tools: GitHub Actions, GitLab CI, Azure DevOps, Bitbucket Pipelines, Jenkins.</li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Commercial tool</th><th>Known for</th></tr></thead>
+    <tbody>
+      <tr><td><b>Copado</b></td><td>Salesforce-native release management: user stories, pipelines, quality gates, test automation; popular in enterprises</td></tr>
+      <tr><td><b>Gearset</b></td><td>Metadata comparison between any two orgs or Git, easy deployments, rollback, backups, CI jobs</td></tr>
+      <tr><td><b>AutoRABIT, Flosum, Blue Canvas</b></td><td>Other Salesforce DevOps platforms with similar features</td></tr>
+      <tr><td><b>Salesforce DevOps Center</b></td><td>Free, simpler, Git-backed pipelines</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Commands and project files</h2></div>
+
+  <h3>1. Project files</h3>
+  <script type="text/plain" class="code" data-lang="json" data-title="sfdx-project.json">
+{
+  "packageDirectories": [
+    { "path": "force-app", "default": true }
+  ],
+  "name": "project-tracker",
+  "namespace": "",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "62.0"
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="manifest/package.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Project__c</members>
+        <members>Expense__c</members>
+        <name>CustomObject</name>
+    </types>
+    <types>
+        <members>*</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>ExpenseTrigger</members>
+        <members>ProjectTrigger</members>
+        <name>ApexTrigger</name>
+    </types>
+    <types>
+        <members>expenseEntry</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>Project_Tracker_Setting__mdt.Default</members>
+        <name>CustomMetadata</name>
+    </types>
+    <types>
+        <members>Project_Tracker_User</members>
+        <name>PermissionSet</name>
+    </types>
+    <version>62.0</version>
+</Package>
+  </script>
+  <script type="text/plain" class="code" data-lang="json" data-title="config/project-scratch-def.json">
+{
+  "orgName": "Project Tracker Dev",
+  "edition": "Developer",
+  "features": ["EnableSetPasswordInApi"],
+  "settings": {
+    "lightningExperienceSettings": { "enableS1DesktopEnabled": true },
+    "securitySettings": { "passwordPolicies": { "enableSetPasswordInApi": true } }
+  }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="plaintext" data-title=".forceignore and .gitignore (key lines)">
+# .forceignore: files the CLI never deploys or retrieves
+**/jsconfig.json
+**/.eslintrc.json
+**/__tests__/**
+**/profiles/**
+
+# .gitignore: never commit local state or secrets
+.sf/
+.sfdx/
+node_modules/
+*.key
+auth*.txt
+.env
+  </script>
+
+  <h3>2. Org-based workflow: retrieve, commit, deploy</h3>
+  <script type="text/plain" class="code" data-lang="bash" data-title="Day-to-day CLI commands">
+# Authenticate (browser login); -a gives the org an alias
+sf org login web --alias dev   --instance-url https://test.salesforce.com    # sandbox
+sf org login web --alias prod  --instance-url https://login.salesforce.com   # production / Dev Edition
+sf org list
+
+# Create a project and a manifest of everything you've built in the org
+sf project generate --name project-tracker --manifest
+cd project-tracker
+sf project generate manifest --from-org dev --name manifest/package.xml   # (then trim it)
+
+# Retrieve source from the org
+sf project retrieve start --manifest manifest/package.xml --target-org dev
+sf project retrieve start --metadata ApexClass:ProjectsService --target-org dev   # one component
+
+# Deploy to another org
+sf project deploy start --source-dir force-app --target-org uat
+sf project deploy start --metadata ApexClass:ProjectsService LightningComponentBundle:expenseEntry --target-org uat
+
+# See what would change before deploying (orgs with source tracking)
+sf project deploy preview --target-org dev
+
+# Run tests
+sf apex run test --test-level RunLocalTests --code-coverage --result-format human --wait 20 --target-org uat
+  </script>
+
+  <h3>3. Production: validate, quick deploy, specified tests</h3>
+  <script type="text/plain" class="code" data-lang="bash" data-title="Release commands">
+# Validate days before the release (nothing is saved)
+sf project deploy validate --manifest manifest/package.xml --target-org prod \
+  --test-level RunSpecifiedTests \
+  --tests ExpenseEntryControllerTest --tests ExpenseTriggerHandlerTest --tests ProjectsServiceTest
+# → prints a job Id like 0AfXXXXXXXXXXXXXXX
+
+# In the release window: deploy that validated job without re-running tests (within 10 days)
+sf project deploy quick --job-id 0AfXXXXXXXXXXXXXXX --target-org prod
+
+# Or a normal deployment with all local tests
+sf project deploy start --manifest manifest/package.xml --target-org prod --test-level RunLocalTests
+
+# Long deployments: check or resume
+sf project deploy report --job-id 0AfXXXXXXXXXXXXXXX
+sf project deploy resume --job-id 0AfXXXXXXXXXXXXXXX
+  </script>
+
+  <h3>4. Deleting components</h3>
+  <script type="text/plain" class="code" data-lang="xml" data-title="manifest/destructiveChanges.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>OldExpenseHelper</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Expense__c.Legacy_Code__c</members>
+        <name>CustomField</name>
+    </types>
+</Package>
+  </script>
+  <script type="text/plain" class="code" data-lang="bash" data-title="Deploy with deletions">
+# Post-destructive: deploy package.xml first, then delete (when new code stops referencing the old)
+sf project deploy start --manifest manifest/package.xml \
+  --post-destructive-changes manifest/destructiveChanges.xml \
+  --target-org uat --test-level RunLocalTests
+
+# Delta from Git: build package.xml + destructiveChanges.xml from the last release tag
+sf plugins install sfdx-git-delta
+sf sgd source delta --from "release-2026.11" --to HEAD --output-dir delta
+sf project deploy start --manifest delta/package/package.xml \
+  --post-destructive-changes delta/destructiveChanges/destructiveChanges.xml --target-org uat
+  </script>
+
+  <h3>5. Scratch org workflow</h3>
+  <script type="text/plain" class="code" data-lang="bash" data-title="Source-driven development">
+# Once: authorise the Dev Hub (production or a Developer Edition with Dev Hub enabled)
+sf org login web --alias devhub --set-default-dev-hub
+
+# Per feature: a fresh org from the definition file
+sf org create scratch --definition-file config/project-scratch-def.json \
+  --alias pt-feature --duration-days 7 --set-default
+
+sf project deploy start                       # push source (tracked)
+sf org assign permset --name Project_Tracker_User
+sf data import tree --plan data/sample-data-plan.json
+sf org open
+
+# ... make changes in the org (e.g. a field in Setup) ...
+sf project retrieve preview                   # what changed in the org?
+sf project retrieve start                     # pull tracked changes back to source
+
+sf org delete scratch --target-org pt-feature --no-prompt
+  </script>
+
+  <h3>6. Unlocked package</h3>
+  <script type="text/plain" class="code" data-lang="bash" data-title="Create, version, install">
+sf package create --name ProjectTracker --package-type Unlocked --path force-app --target-dev-hub devhub
+# adds the package and a 0Ho Id to sfdx-project.json
+
+sf package version create --package ProjectTracker --installation-key-bypass \
+  --code-coverage --wait 30 --target-dev-hub devhub
+# → Subscriber Package Version Id 04tXXXXXXXXXXXXXXX (alias ProjectTracker@1.0.0-1)
+
+sf package install --package "ProjectTracker@1.0.0-1" --target-org uat --wait 20
+
+sf package version promote --package "ProjectTracker@1.0.0-1" --target-dev-hub devhub   # releasable to production
+  </script>
+
+  <h3>7. A GitHub Actions pipeline</h3>
+  <script type="text/plain" class="code" data-lang="yaml" data-title=".github/workflows/validate-and-deploy.yml">
+name: Salesforce CI/CD
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0                       # full history for delta deployments
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install CLI, plugins and tools
+        run: |
+          npm install --global @salesforce/cli
+          echo y | sf plugins install sfdx-git-delta
+          npm ci
+
+      - name: Lint and LWC unit tests
+        run: |
+          npm run lint
+          npm run test:unit -- --coverage
+
+      - name: Static analysis
+        run: |
+          sf plugins install code-analyzer
+          sf code-analyzer run --workspace force-app --severity-threshold 2
+
+      - name: Authenticate to the target org (JWT)
+        run: |
+          echo "${{ secrets.SF_JWT_KEY }}" > server.key
+          sf org login jwt --client-id "${{ secrets.SF_CLIENT_ID }}" --jwt-key-file server.key \
+            --username "${{ (github.base_ref == 'main' || github.ref_name == 'main') && secrets.PROD_USERNAME || secrets.UAT_USERNAME }}" \
+            --instance-url "${{ secrets.SF_INSTANCE_URL }}" --alias target
+          rm server.key
+
+      - name: Build delta package
+        run: sf sgd source delta --from "origin/${{ github.base_ref || 'main' }}" --to HEAD --output-dir delta
+
+      - name: Validate (pull requests)
+        if: github.event_name == 'pull_request'
+        run: |
+          sf project deploy validate --manifest delta/package/package.xml \
+            --post-destructive-changes delta/destructiveChanges/destructiveChanges.xml \
+            --test-level RunLocalTests --target-org target --wait 60
+
+      - name: Deploy (after merge)
+        if: github.event_name == 'push'
+        run: |
+          sf project deploy start --manifest delta/package/package.xml \
+            --post-destructive-changes delta/destructiveChanges/destructiveChanges.xml \
+            --test-level RunLocalTests --target-org target --wait 60
+  </script>
+  <p class="explain">Simplified for learning: real pipelines use separate jobs and GitHub environments per org (with required reviewers for production), and on push compare against the previous commit or release tag instead of the base branch.</p>
+
+  <h3>8. A SandboxPostCopy class</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="SandboxSetup.cls">
+// Setup → Sandboxes → Create/Refresh → "Apex Class: SandboxSetup"
+global class SandboxSetup implements SandboxPostCopy {
+
+    global void runApexClass(SandboxContext context) {
+        System.debug('Sandbox ' + context.sandboxName() + ' (' + context.sandboxId() + ') created from '
+            + context.organizationId());
+
+        // Org-specific settings (data doesn't deploy, so set it here)
+        Automation_Settings__c org = Automation_Settings__c.getOrgDefaults();
+        org.Bypass_Triggers__c = false;
+        upsert org;
+
+        // Seed test data in metadata-only sandboxes
+        if ([SELECT COUNT() FROM Project__c] == 0) {
+            insert new Project__c(Name = 'P-DEMO', Project_Title__c = 'Demo project',
+                                  Budget__c = 100000, Status__c = 'In Progress');
+        }
+        // Long-running work (data masking, large loads): enqueue a Queueable or Batch from here
+    }
+}
+
+@isTest
+private class SandboxSetupTest {
+    @isTest
+    static void runsWithoutErrors() {
+        Test.testSandboxPostCopyScript(new SandboxSetup(),
+            UserInfo.getOrganizationId(), UserInfo.getOrganizationId(), 'uat');
+        Assert.areEqual(1, [SELECT COUNT() FROM Project__c]);
+    }
+}
+  </script>
+</section>
+
+<!-- 09 -->
+<section id="bugs">
+  <div class="sechead"><span class="label">09 · Interview drill</span><h2>Spot the problem</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAllB" type="button">Show all answers</button>
+    <button class="btn" id="closeAllB" type="button">Hide all answers</button>
+  </div>
+  <div id="bugList"></div>
+</section>
+
+<!-- 10 -->
+<section id="lab">
+  <div class="sechead"><span class="label">10 · Hands-on (about 3 hours)</span><h2>Lab: from org to Git to a second org</h2></div>
+  <ol class="steps">
+    <li><b>Tools.</b> Install the Salesforce CLI, VS Code with the Salesforce Extension Pack, Git and Node. Run <code>sf version</code>.</li>
+    <li><b>Second org.</b> Sign up for a second free Developer Edition (your "UAT"), or enable Dev Hub in your Developer Edition and create a scratch org.</li>
+    <li><b>Retrieve.</b> Log in to your main org, generate a manifest from it, trim it to your Project Tracker components, and retrieve.</li>
+    <li><b>Git.</b> <code>git init</code>, add <code>.gitignore</code>, commit on <code>main</code>, push to GitHub (you may already have this from Day 21).</li>
+    <li><b>Validate.</b> <code>sf project deploy validate</code> to the second org with <code>RunLocalTests</code>. Fix missing dependencies (fields, Custom Metadata records, permission sets) until it passes.</li>
+    <li><b>Quick deploy.</b> Use the job Id from the validation with <code>sf project deploy quick</code>.</li>
+    <li><b>Specified tests.</b> Change one class on a <code>feature/</code> branch and deploy it with <code>RunSpecifiedTests</code> naming only its test class. Then try a test that doesn't cover it and read the coverage error.</li>
+    <li><b>Delete.</b> Remove an unused class with destructiveChanges.xml.</li>
+    <li><b>Post-deployment steps.</b> Write down what you had to do by hand in the second org (permission set assignment, Named Credential secrets, cache partition, data). That's your release checklist.</li>
+    <li><b>Change set (admin practice).</b> If you have a sandbox, create an outbound change set with one field and one layout and deploy it, to compare the experience.</li>
+    <li><b>Optional CI.</b> Add the GitHub Actions workflow with JWT auth (Day 18's Connected App) and watch a PR validate automatically.</li>
+  </ol>
+</section>
+
+<!-- 11 -->
+<section id="interview">
+  <div class="sechead"><span class="label">11 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 12 -->
+<section id="recap">
+  <div class="sechead"><span class="label">12 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Saying change sets can delete components.</li>
+    <li>Thinking RunSpecifiedTests only needs 75% org-wide (it's per class and trigger in the deployment).</li>
+    <li>Forgetting quick deploy expires after 10 days.</li>
+    <li>Treating an org as the source of truth instead of Git.</li>
+    <li>Committing auth files or private keys.</li>
+    <li>Deploying profiles and expecting everything to be overwritten.</li>
+    <li>Forgetting flows deploy inactive.</li>
+    <li>No post-deployment checklist for data and secrets.</li>
+    <li>Not back-promoting hotfixes.</li>
+    <li>Using a Partial Copy sandbox for performance testing.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>Sandboxes</b>Developer 200 MB/1 day; Dev Pro 1 GB/1 day; Partial 5 GB + template/5 days; Full all data/29 days.</div>
+    <div><b>Scratch orgs</b>Temporary, from a Dev Hub and definition file, 1–30 days, source tracking.</div>
+    <div><b>Change sets</b>Related orgs only, no deletes, no version control; DevOps Center replaces them.</div>
+    <div><b>CLI</b>retrieve start, deploy start/validate/quick, package.xml, destructiveChanges, delta deploys.</div>
+    <div><b>Test levels</b>NoTestRun, RunSpecifiedTests (75% each), RunLocalTests (default prod), RunAllTestsInOrg.</div>
+    <div><b>Packages</b>Unmanaged (samples), unlocked (internal modules), managed (ISV, namespace, IP protection).</div>
+    <div><b>Git</b>Feature → develop → release/UAT → main; hotfix from main and back-promote; PR reviews.</div>
+    <div><b>CI/CD</b>PR: analysis + validate + tests; merge: deploy; JWT auth; Copado, Gearset as commercial options.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 25)</span>
+    <p>Industry clouds and AI (match the job description): OmniStudio, Revenue Cloud/CPQ basics, Agentforce, Einstein and Prompt Builder, and Experience Cloud.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '').replace(/<\\\/script>/g, '</' + 'script>');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const p = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  p.appendChild(code); fig.append(cap, p); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+function wire(openId, closeId, host) {
+  document.getElementById(openId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+  document.getElementById(closeId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+}
+
+const BUGS = [
+ ["Easy", `An admin plans to remove an obsolete field from production by adding it to a change set.`,
+  `<p>Change sets <b>can't delete</b> components. Delete it manually in production (after checking dependencies), or deploy a <code>destructiveChanges.xml</code> with the CLI.</p>`],
+ ["Easy", `A developer runs <code>git add .</code> and pushes, including <code>.sfdx/</code>, <code>server.key</code> and <code>auth.txt</code>.`,
+  `<p>Local state and <b>credentials</b> are now in the repository. Remove them, <b>rotate the key and certificate</b>, and add them to <code>.gitignore</code>; store secrets in the CI tool's secret store.</p>`],
+ ["Easy", `UAT testers can't find realistic accounts in their brand-new Developer Pro sandbox.`,
+  `<p>Developer and Developer Pro sandboxes copy <b>metadata only</b>. Use a Partial Copy (with a template) or Full sandbox, or load test data with a post-copy script or data plan.</p>`],
+ ["Medium", `<code>sf project deploy start --test-level RunSpecifiedTests --tests ProjectsServiceTest</code> deploys ProjectsService and ExpenseTriggerHandler, and fails on coverage even though org-wide coverage is 88%.`,
+  `<p>With RunSpecifiedTests, <b>each</b> class and trigger in the deployment needs 75% coverage <b>from the specified tests</b>. Add <code>ExpenseTriggerHandlerTest</code>.</p>`],
+ ["Medium", `A release was validated on Monday; on the following Friday week the team tries to quick deploy it.`,
+  `<p>Quick deploy is only available for <b>10 days</b> after a successful validation (and only if the components haven't changed). Validate again.</p>`],
+ ["Medium", `A new record-triggered flow works in UAT but does nothing after the production deployment.`,
+  `<p>Flows deploy to production as <b>inactive</b> by default. Activate it as a post-deployment step, or enable "Deploy processes and flows as active" with flow test coverage.</p>`],
+ ["Medium", `A hotfix was deployed straight to production. In the next release, the bug reappears.`,
+  `<p>The fix wasn't <b>merged back</b> into develop/release branches, so the next deployment overwrote it. Always commit hotfixes to a hotfix branch and back-promote.</p>`],
+ ["Hard", `Two developers both change the Admin profile in their branches; merging creates conflicts and the deployment removes field permissions.`,
+  `<p>Profiles are huge, conflict-prone files, and deploying one only covers components in the package. Move access to <b>permission sets</b> (and permission set groups), keep profiles minimal, and deploy smaller changes.</p>`],
+ ["Hard", `The team does performance testing of a batch job on a Partial Copy sandbox and is surprised when it times out in production.`,
+  `<p>Partial Copy holds a sample (up to 10,000 records per object, 5 GB). Use a <b>Full</b> sandbox for performance and volume testing (Day 22).</p>`],
+ ["Hard", `The CI pipeline deploys with an admin user's username and password stored in a pipeline variable.`,
+  `<p>Use the <b>JWT Bearer flow</b> with a certificate, a Connected App and a dedicated, minimally permissioned CI user. No passwords, no personal accounts.</p>`]
+];
+wire('openAllB', 'closeAllB', renderQA('bugList', BUGS, 'b'));
+
+const QA = [
+ ["Basic","Full vs Partial vs Developer sandbox?",
+  `<p>Developer and Developer Pro copy metadata only (200 MB and 1 GB of data storage, refresh daily) and suit development. Partial Copy adds a sample of data chosen by a sandbox template (5 GB, up to 10,000 records per object, refresh every 5 days) and suits QA. Full copies all data and metadata (same storage as production, refresh every 29 days) and suits UAT, staging, performance testing and training.</p>`],
+ ["Basic","What are change sets and their limitations?",
+  `<p>Point-and-click deployments between related orgs through deployment connections. They can't delete components, have no version control or rollback, are manual and error-prone for large releases, and don't support every metadata type. DevOps Center or CLI-based pipelines are preferred.</p>`],
+ ["Basic","How do you deploy only specific tests?",
+  `<p>Use the RunSpecifiedTests test level: in the CLI, <code>--test-level RunSpecifiedTests --tests ClassA --tests ClassB</code>; in a change set, "Run specified tests". Each Apex class and trigger in the deployment must reach 75% coverage from those tests.</p>`],
+ ["Intermediate","What is the difference between validate and quick deploy?",
+  `<p>Validation is a check-only deployment that compiles and runs tests without saving changes. If it succeeds with tests, it can be quick deployed within 10 days without running tests again, which shortens production release windows.</p>`],
+ ["Intermediate","What is a scratch org and how is it different from a sandbox?",
+  `<p>A temporary org (1–30 days) created from a Dev Hub using a definition file, starting empty and built from source in Git, with source tracking. Sandboxes are copies of production (metadata, and data for Partial/Full) that persist until refreshed. Scratch orgs suit source-driven and package development; sandboxes suit testing with production configuration and data.</p>`],
+ ["Intermediate","What is package.xml and destructiveChanges.xml?",
+  `<p>package.xml is a manifest listing metadata types and members to retrieve or deploy. destructiveChanges.xml lists components to delete, applied before (pre) or after (post) the main deployment. Post-destructive is common when new code replaces old.</p>`],
+ ["Intermediate","Unlocked vs managed packages?",
+  `<p>Unlocked packages are for internal development: versioned and upgradeable, metadata visible and editable in the org, namespace optional. Managed packages are for ISVs: namespace required, code hidden and components locked, upgradeable, licence management and AppExchange security review.</p>`],
+ ["Intermediate","What is DevOps Center?",
+  `<p>Salesforce's free replacement for change sets: work items, automatic change tracking in development orgs, commits to GitHub or Bitbucket branches from the UI, and pipelines of stages that promote changes between orgs. It lets admins and developers share one Git-based process.</p>`],
+ ["Advanced","Describe a CI/CD pipeline you'd set up for Salesforce.",
+  `<p>Git branches per environment; on every PR, CI runs linting, Jest, Salesforce Code Analyzer and a validation deploy (delta, RunLocalTests) against the target org; after review and merge, CD deploys to that org; production uses a validated build quick deployed after approval. Authentication with JWT and a dedicated CI user, secrets in the CI vault, and a post-deployment checklist for data and manual steps.</p>`],
+ ["Advanced","Which branching strategy would you use?",
+  `<p>For scheduled releases with several teams, GitFlow: feature branches into develop (integration org), release branches into UAT, main for production, hotfix branches from main merged back. For frequent small releases, trunk-based with short-lived branches and feature flags. Either way: PR reviews and automated validation.</p>`],
+ ["Advanced","How do you roll back a bad deployment?",
+  `<p>Salesforce has no automatic rollback. Redeploy the previous version from Git (a tag of the last release), delete new components with destructive changes, deactivate new flows, restore data from backups if needed. Tools like Gearset offer rollback from deployment snapshots. Prevention: validation, smaller releases, feature flags in Custom Metadata.</p>`],
+ ["Scenario","Your team still uses change sets and releases often break. What do you propose?",
+  `<p>Move to version control: retrieve the org into Git, introduce DevOps Center (or a CLI pipeline for developers), sandboxes per stage, PR reviews, automated validation with tests and static analysis, a release calendar with validate-early and quick-deploy, and a documented pre/post-deployment checklist. Roll out gradually, starting with one team.</p>`],
+ ["Scenario","A release needs a new field, a trigger change, a permission set update, Custom Metadata records and a Named Credential. What's your plan?",
+  `<p>Put the field, trigger, tests, permission set and Custom Metadata records in Git and one manifest; validate in UAT and production with RunSpecifiedTests or RunLocalTests; quick deploy in the window. Post-deployment: enter Named Credential secrets, assign the permission set, activate flows if any, smoke-test with a test user, and monitor logs. Document rollback steps beforehand.</p>`]
+];
+wire('openAll', 'closeAll', renderQA('qa', QA, 'q'));
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

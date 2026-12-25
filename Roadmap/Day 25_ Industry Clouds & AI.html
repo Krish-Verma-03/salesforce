@@ -1,0 +1,753 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 25: Industry Clouds &amp; AI</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<style>p code,li code,td code,.a code,summary code{overflow-wrap:anywhere;word-break:break-word}details.qa summary{grid-template-columns:auto minmax(0,1fr) auto}details.qa summary>span:nth-child(2){overflow-wrap:anywhere}</style>
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 25 contents</span>
+  <a href="#jd"><span>01</span>Match the JD</a>
+  <a href="#omni"><span>02</span>OmniStudio</a>
+  <a href="#omnivs"><span>03</span>OmniStudio vs Flow &amp; Apex</a>
+  <a href="#rev"><span>04</span>Revenue Cloud &amp; CPQ</a>
+  <a href="#ai"><span>05</span>Einstein &amp; Prompt Builder</a>
+  <a href="#agent"><span>06</span>Agentforce</a>
+  <a href="#exp"><span>07</span>Experience Cloud</a>
+  <a href="#code"><span>08</span>Code examples</a>
+  <a href="#bugs"><span>09</span>Spot the bug</a>
+  <a href="#lab"><span>10</span>Hands-on lab</a>
+  <a href="#interview"><span>11</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>12</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 4 · Advanced, DevOps &amp; interview mode</span>
+  <h1>Day 25: Industry clouds &amp; AI</h1>
+  <p class="lede">Many job descriptions add one product on top of core development: OmniStudio, Revenue Cloud/CPQ, Agentforce, or Experience Cloud. You don't need to be an expert in all four, but you must speak confidently about the one your JD names and know the basics of the others. Today gives you the vocabulary, the architecture, the "when would you use it" answers and the code touchpoints for each. Your project guides for <b>OmniStudio</b> and <b>Revenue Cloud</b> go deeper.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can answer "OmniScript vs Screen Flow?" and "Integration Procedure vs Apex callout?".</div>
+    <div><b>You can explain</b>Revenue Cloud vs CPQ, Prompt Builder, Agentforce topics and actions, and Experience Cloud security.</div>
+    <div><b>You can show</b>Where Apex and LWC plug into each product.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="jd">
+  <div class="sechead"><span class="label">01 · Strategy</span><h2>Match the job description</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>If the JD mentions…</th><th>Focus today on</th><th>Deep-dive guide</th></tr></thead>
+    <tbody>
+      <tr><td>OmniStudio, Vlocity, Industries (Communications, Media, Energy, Insurance, Health, Public Sector, Financial Services Cloud)</td><td>Section 02–03 and code 1–3</td><td>OmniStudio_Zero_to_Interview_Ready.md</td></tr>
+      <tr><td>CPQ, Steelbrick, quoting, billing, Revenue Cloud, RLM, subscriptions</td><td>Section 04 and code 4</td><td>Revenue_Cloud_FastTrack_Guide.md</td></tr>
+      <tr><td>Agentforce, Einstein, generative AI, Prompt Builder, Data Cloud / Data 360</td><td>Sections 05–06 and code 5–7</td><td>Salesforce docs and Trailhead (changes every release)</td></tr>
+      <tr><td>Experience Cloud, Community, partner portal, customer portal</td><td>Section 07 and code 8</td><td>Day 3–4 and Day 20 security pages</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="label">Products change fast</span>
+    <p>Salesforce renames and ships features three times a year, especially in AI. Don't bluff exact names; say "in the current release it's X; I'd confirm against the release notes". That's an expert answer.</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="omni">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>OmniStudio</h2></div>
+  <p>A declarative, JSON-driven toolkit (from the Vlocity acquisition) for guided, industry-grade experiences. Everything passes data as <b>JSON</b>, and every component is versioned metadata.</p>
+  <div class="flow"><span>FlexCards &amp; OmniScripts (UI, run as LWC)</span><i>▸</i><span>Integration Procedures (server orchestration)</span><i>▸</i><span>Data Mappers · Expression Sets · Decision Matrices</span><i>▸</i><span class="end">Salesforce data · Apex · external APIs</span></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Component</th><th>Runs</th><th>Purpose</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><b>OmniScript</b></td><td>Browser (LWC)</td><td>Guided multi-step process: steps, inputs, conditional blocks, actions</td><td>Insurance claim wizard, quote wizard</td></tr>
+      <tr><td><b>FlexCard</b></td><td>Browser (LWC)</td><td>Contextual card showing data with actions, with "states" for different conditions</td><td>Customer 360 card, renewal card on Account</td></tr>
+      <tr><td><b>Integration Procedure (IP)</b></td><td>Server</td><td>Runs many steps (data reads, callouts, transforms, caching) in <b>one</b> server call and returns one JSON</td><td>Get customer summary from Salesforce + billing API</td></tr>
+      <tr><td><b>Data Mapper</b> (formerly DataRaptor)</td><td>Server</td><td><b>Extract</b> (multi-object read), <b>Turbo Extract</b> (fast single-object read), <b>Transform</b> (reshape JSON, no database), <b>Load</b> (insert/update/upsert)</td><td>Read Account + Contacts; save form data</td></tr>
+      <tr><td><b>Expression Set / Decision Matrix</b> (Business Rules Engine)</td><td>Server</td><td>Versioned, effective-dated calculations and lookup tables</td><td>Discount by region and tier, eligibility</td></tr>
+      <tr><td><b>Document Generation</b></td><td>Browser or server</td><td>Word/PowerPoint templates filled from data</td><td>Quote proposal, contract</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>OmniScripts and IPs are identified by <b>Type / SubType / Language</b> (e.g. <code>Project / Close / English</code>); only one version can be active.</li>
+    <li>The OmniScript's whole state is the <b>Data JSON</b>; merge fields like <code>%CustomerInfo:Region%</code> read it. Actions use Send/Response JSON paths to keep payloads small.</li>
+    <li><b>Two runtimes</b>: the older managed package (namespaces like <code>omnistudio</code>, <code>vlocity_cmt</code>; deployed with the IDX Build Tool) and the <b>standard runtime</b> (native, no namespace, deployed as normal metadata with the CLI). New projects use standard.</li>
+    <li>Apex extension point: a class implementing <code>System.Callable</code> (standard runtime) or <code>VlocityOpenInterface2</code> (package), called as a <b>Remote Action</b>.</li>
+    <li>IP power features: Cache Block (Platform Cache), Try-Catch, Conditional and Loop blocks, <b>Chainable</b> settings that split work across transactions before limits are hit, Fire and Forget.</li>
+    <li>Security: enable <b>Check Field Level Security</b> on Data Mappers, use Required Permission on IPs exposed to portals, and never trust JSON from the browser.</li>
+  </ul>
+</section>
+
+<!-- 03 -->
+<section id="omnivs">
+  <div class="sechead"><span class="label">03 · Interview focus</span><h2>OmniScript vs Screen Flow, IP vs Apex callout</h2></div>
+  <h3>OmniScript vs Screen Flow</h3>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Screen Flow</th><th>OmniScript</th></tr></thead>
+    <tbody>
+      <tr><td>Licence</td><td>Every org</td><td>Needs OmniStudio (Industries clouds, some Revenue Cloud editions)</td></tr>
+      <tr><td>Best for</td><td>Simple to moderate, record-centric, admin-owned processes</td><td>Complex, branded, multi-step guided experiences with heavy integration</td></tr>
+      <tr><td>Data model</td><td>Flow variables and records</td><td>One JSON document passed through all steps</td></tr>
+      <tr><td>Integration</td><td>Actions, Apex, HTTP callouts, External Services</td><td>IPs designed for many calls and transforms in one round trip, caching, chaining</td></tr>
+      <tr><td>Channels</td><td>Lightning pages, Experience Cloud, utility bar</td><td>Same, plus external websites (OmniOut); save-and-resume built in</td></tr>
+      <tr><td>Logic and records</td><td>Strong: record-triggered automation, decisions, loops</td><td>UI-focused; back-end logic lives in IPs and Expression Sets</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Integration Procedure vs Apex callout</h3>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Integration Procedure</th><th>Apex callout</th></tr></thead>
+    <tbody>
+      <tr><td>Built by</td><td>Configuration (declarative), maintainable by OmniStudio developers</td><td>Code, needs tests and deployments</td></tr>
+      <tr><td>Strength</td><td>Orchestrating several reads, callouts and transforms in one server call; built-in caching, try-catch, chaining across transactions</td><td>Complex logic, loops, heavy computation, fine control over errors, retries and performance</td></tr>
+      <tr><td>Callouts</td><td>HTTP Action with a Named Credential</td><td>HttpRequest with a Named Credential (Day 18)</td></tr>
+      <tr><td>Testing</td><td>Preview with sample JSON and a debug log</td><td>Apex tests with HttpCalloutMock</td></tr>
+      <tr><td>Use</td><td>Default inside OmniStudio projects</td><td>When the IP can't express it; call Apex <b>from</b> the IP as a Remote Action</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"Declarative first: an Integration Procedure orchestrates the data and callouts in one server call with caching and error handling, and anyone on the team can maintain it. When I need logic the IP can't express, I write a small Callable Apex class and call it from the IP as a Remote Action."</p>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="rev">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Revenue Cloud and CPQ basics</h2></div>
+  <p>Quote-to-cash: <b>configure</b> products, <b>price</b> them, <b>quote</b>, get approval, order, then contract, bill and renew.</p>
+  <div class="flow"><span>Product &amp; Price Book</span><i>▸</i><span>Opportunity</span><i>▸</i><span>Quote + lines (configure, price, approve, document)</span><i>▸</i><span>Order</span><i>▸</i><span class="end">Contract / Assets → Billing → Renewal</span></div>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Salesforce CPQ (legacy)</th><th>Revenue Cloud (Revenue Lifecycle Management / Revenue Cloud Advanced)</th></tr></thead>
+    <tbody>
+      <tr><td>Delivery</td><td>Managed packages: <code>SBQQ</code> (CPQ), <code>blng</code> (Billing), <code>sbaa</code> (Advanced Approvals)</td><td>Native features in core, enabled by licence</td></tr>
+      <tr><td>Quote objects</td><td><code>SBQQ__Quote__c</code>, <code>SBQQ__QuoteLine__c</code></td><td>Standard <code>Quote</code>, <code>QuoteLineItem</code></td></tr>
+      <tr><td>Pricing</td><td>Fixed price waterfall + Price Rules + JavaScript Quote Calculator Plugin (QCP)</td><td><b>Pricing Procedures</b> (Expression Sets) + Decision Tables: you design the waterfall</td></tr>
+      <tr><td>Configuration rules</td><td>Product Rules: Validation, Alert, Selection, Filter</td><td>Configurator rules, Constraint Modeling Language</td></tr>
+      <tr><td>After the sale</td><td>Subscriptions + Assets</td><td>Everything is an <b>Asset</b> with time-sliced state (Asset-Based Ordering)</td></tr>
+      <tr><td>Status</td><td>End of sale for new customers; existing customers still supported</td><td>Where new investment (and Agentforce) lands</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Vocabulary you'll be tested on</h3>
+  <ul>
+    <li><b>Product, Price Book, Price Book Entry</b>: what you sell and the price lists (the Standard Price Book must have an entry first).</li>
+    <li><b>Bundle</b>: a parent product with options/components (e.g. laptop + warranty + dock).</li>
+    <li><b>CPQ price waterfall</b>: List → Special → Prorated → Regular → Customer → Partner → Net.</li>
+    <li><b>Discounts</b> (tiers 1–10 at ₹10, 11–50 at ₹8; quantity 30): <b>volume/range</b> = all 30 at ₹8 = ₹240; <b>tiered/slab</b> = 10×₹10 + 20×₹8 = ₹260; <b>block</b> = one flat price for the 11–50 block.</li>
+    <li><b>Primary quote</b> syncs its lines to the Opportunity's products.</li>
+    <li><b>Amendment</b> (change mid-term, prorated and co-termed to the contract end date), <b>renewal</b>, <b>co-termination</b>.</li>
+    <li><b>MRR/ARR</b>: monthly/annual recurring revenue; <b>Advance vs Arrears</b> billing.</li>
+    <li>Golden rule: never change quote lines with raw DML or Data Loader; use the calculator or APIs, otherwise pricing is skipped and totals are wrong.</li>
+  </ul>
+</section>
+
+<!-- 05 -->
+<section id="ai">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Einstein, the Trust Layer and Prompt Builder</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Kind of AI</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td><b>Predictive</b> (learns from your data, outputs scores and predictions)</td><td>Einstein Lead and Opportunity Scoring, Case Classification, Next Best Action, Einstein Discovery (now part of CRM Analytics/Tableau)</td></tr>
+      <tr><td><b>Generative</b> (large language models write text and take actions)</td><td>Prompt Builder, Agentforce agents, Einstein generative features in Sales and Service (email drafts, summaries)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Einstein Trust Layer</h3>
+  <p>The security wrapper between your data and the LLM:</p>
+  <ul>
+    <li><b>Grounding</b>: adds your CRM data to the prompt, respecting the running user's access.</li>
+    <li><b>Data masking</b>: replaces personal data (names, emails, phone numbers) before it leaves Salesforce.</li>
+    <li><b>Zero data retention</b>: partner LLM providers don't store your prompts or use them for training.</li>
+    <li><b>Toxicity detection</b> on responses, and an <b>audit trail</b> with feedback (stored in Data Cloud, recently rebranded Data 360).</li>
+  </ul>
+  <h3>Prompt Builder</h3>
+  <ul>
+    <li>Builds reusable <b>prompt templates</b>: instructions + <b>merge fields</b> pulling in record data ("grounding").</li>
+    <li>Template types: <b>Sales Email</b>, <b>Field Generation</b> (fills a field, e.g. a summary, from a button on the field), <b>Record Summary</b>, and <b>Flex</b> (any inputs, used from Flow, Apex or agents).</li>
+    <li>Grounding sources: record fields and related lists, <b>Flow</b> (template-triggered prompt flows), <b>Apex</b> (an <code>@InvocableMethod</code> with a prompt-template capability type), and Data Cloud retrievers for unstructured data.</li>
+    <li>Preview the resolved prompt and the response before activating; templates are versioned.</li>
+    <li>Called from Lightning pages, Flow (Prompt Template action), Apex (<code>ConnectApi.EinsteinLLM</code>), and as <b>agent actions</b>.</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section id="agent">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Agentforce</h2></div>
+  <p>Agentforce agents use an LLM to understand a request, decide what to do, and call <b>actions</b> that run your Flows, Apex and prompts, with the same security, data and business logic as the rest of the org.</p>
+  <div class="flow"><span>User message (chat, Slack, record page, API)</span><i>▸</i><span>Reasoning engine picks a topic</span><i>▸</i><span>Chooses and runs actions (Flow, Apex, prompt, API)</span><i>▸</i><span class="end">Grounded answer through the Trust Layer</span></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Building block</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><b>Agent</b></td><td>The assistant: an employee-facing agent (runs as the user) or a customer-facing service agent (runs as a dedicated agent user)</td></tr>
+      <tr><td><b>Topic</b></td><td>A job the agent can do ("Project budget questions"): classification description, scope, instructions, and the actions allowed</td></tr>
+      <tr><td><b>Action</b></td><td>What it can execute: Flows, invocable Apex, prompt templates, APIs/MuleSoft, standard actions. Labels and descriptions tell the LLM when to use it</td></tr>
+      <tr><td><b>Reasoning engine</b> (Atlas)</td><td>Plans which topic and actions to use, asks for missing inputs, and composes the answer</td></tr>
+      <tr><td><b>Agentforce Builder &amp; Agent Script</b></td><td>The newer builder lets you write agent logic in Agent Script, mixing fixed steps (always run this action first) with LLM reasoning for more predictable behaviour; the older builder has been retired</td></tr>
+      <tr><td><b>Testing Center</b> and Agentforce DX</td><td>Batch-test utterances against expected topics and actions; manage agents as metadata with the CLI</td></tr>
+      <tr><td><b>Data Cloud (Data 360)</b></td><td>Unified customer data and retrievers for knowledge, files and external data used for grounding</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Security</b>: the agent can only do what its actions allow and what its user can access. Use least-privilege permission sets for agent users, and user mode in Apex actions.</li>
+    <li><b>Determinism</b>: put business rules in actions (Flow/Apex), not in instructions; LLMs follow instructions probabilistically.</li>
+    <li>Good action design: one clear job per action, specific descriptions, explicit inputs and outputs, bulk-safe and fast.</li>
+  </ul>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"As a developer, my main Agentforce work is building reliable actions: invocable Apex and Flows with clear descriptions, user-mode security and predictable outputs. The agent decides when to call them; the business rules live in code and configuration I can test."</p>
+  </div>
+</section>
+
+<!-- 07 -->
+<section id="exp">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>Experience Cloud basics</h2></div>
+  <ul>
+    <li>Branded sites for <b>customers</b>, <b>partners</b> or the <b>public</b>, built with Experience Builder on templates: LWR templates such as Build Your Own (LWR) (fast, LWC only) or Aura templates like Customer Service and Partner Central.</li>
+    <li>LWCs appear in Experience Builder when their meta file includes the <code>lightningCommunity__Page</code> and <code>lightningCommunity__Default</code> targets.</li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Licence</th><th>Who</th><th>Record access</th></tr></thead>
+    <tbody>
+      <tr><td><b>Customer Community</b></td><td>High-volume customers (B2C)</td><td>No roles; <b>sharing sets</b> (records related to the user's account or contact) and share groups</td></tr>
+      <tr><td><b>Customer Community Plus</b></td><td>Customers needing reports or role-based sharing</td><td>Roles and sharing rules</td></tr>
+      <tr><td><b>Partner Community</b></td><td>Resellers, partners (leads, opportunities, deal registration)</td><td>Roles (up to 3 per partner account), sharing rules</td></tr>
+      <tr><td><b>Guest user</b></td><td>Not logged in</td><td>Very restricted: guest sharing rules only (read-only), no default access; secure guest record access is enforced</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>External users have separate <b>external OWDs</b> that can be more restrictive than internal ones.</li>
+    <li>Apex used by sites must be <code>with sharing</code> with user-mode queries, and must validate every input; guest-accessible Apex is a common security finding.</li>
+    <li>Other features: self-registration, SSO, audience targeting, Salesforce CMS, page variations, Experience Cloud site analytics.</li>
+  </ul>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Code examples: where developers plug in</h2></div>
+
+  <h3>1. A Callable Apex class for an Integration Procedure Remote Action</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectOmniService.cls (standard runtime)">
+// Called from an Integration Procedure or OmniScript Remote Action:
+//   Remote Class = ProjectOmniService, Remote Method = budgetHealth
+// (Managed package runtime uses omnistudio.VlocityOpenInterface2 with invokeMethod instead.)
+global with sharing class ProjectOmniService implements System.Callable {
+
+    public Object call(String action, Map<String, Object> args) {
+        Map<String, Object> input  = (Map<String, Object>) args.get('input');
+        Map<String, Object> output = (Map<String, Object>) args.get('output');
+
+        switch on action {
+            when 'budgetHealth' {
+                output.putAll(budgetHealth((String) input.get('ProjectId')));
+                return true;
+            }
+            when else {
+                throw new IllegalArgumentException('Unknown action: ' + action);
+            }
+        }
+    }
+
+    private Map<String, Object> budgetHealth(String projectId) {
+        // Never trust IDs from the browser: user mode enforces CRUD, FLS and sharing
+        List<Project__c> rows = [SELECT Budget__c, Spent__c, Budget_Status__c FROM Project__c
+                                 WHERE Id = :projectId WITH USER_MODE LIMIT 1];
+        if (rows.isEmpty()) {
+            return new Map<String, Object>{ 'Error' => 'Project not found or not accessible' };
+        }
+        Decimal budget = rows[0].Budget__c == null ? 0 : rows[0].Budget__c;
+        Decimal spent  = rows[0].Spent__c == null ? 0 : rows[0].Spent__c;
+        return new Map<String, Object>{
+            'Budget'       => budget,
+            'Spent'        => spent,
+            'Remaining'    => budget - spent,
+            'PercentUsed'  => budget == 0 ? 0 : (spent / budget * 100).setScale(1),
+            'Status'       => rows[0].Budget_Status__c
+        };
+    }
+}
+  </script>
+
+  <h3>2. Design of an Integration Procedure (configuration, shown as steps)</h3>
+  <script type="text/plain" class="code" data-lang="plaintext" data-title="IP: Project_GetSummary (Type Project, SubType GetSummary)">
+Input JSON:  { "ProjectId": "a01..." }
+
+1. Cache Block (org cache, key = ProjectId, 10 minutes)
+   1a. Turbo Extract  DM_Project_Get        → Project      (Name, Status, Budget, Spent, OwnerName)
+   1b. Extract        DM_Project_Expenses   → Expenses     (last 10 expenses, Category, Amount)
+   1c. Remote Action  ProjectOmniService.budgetHealth → Health
+2. Try-Catch Block
+   2a. HTTP Action    callout:PMO_System/v2/projects/{ProjectId}/milestones → Milestones
+       (on failure: Milestones = [], Warning = "PMO system unavailable")
+3. Response Action  → { Project, Expenses, Health, Milestones, Warning }
+
+Used by: a FlexCard on the Project page (data source = this IP)
+         and an OmniScript "Project / Close" (IP Action on step 1)
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="Calling an IP from Apex (managed package runtime)">
+Map<String, Object> input   = new Map<String, Object>{ 'ProjectId' => projectId };
+Map<String, Object> options = new Map<String, Object>();
+Map<String, Object> result  = (Map<String, Object>)
+    omnistudio.IntegrationProcedureService.runIntegrationService('Project_GetSummary', input, options);
+// The standard runtime exposes an equivalent service; check the docs for your org's runtime.
+  </script>
+
+  <h3>3. A custom LWC inside an OmniScript</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectRiskPicker.js">
+// Import path for the package runtime with the "omnistudio" namespace;
+// it differs by runtime/namespace, so check your org.
+import { LightningElement } from 'lwc';
+import { OmniscriptBaseMixin } from 'omnistudio/omniscriptBaseMixin';
+
+export default class ProjectRiskPicker extends OmniscriptBaseMixin(LightningElement) {
+    get budgetUsed() {
+        return this.omniJsonData?.Health?.PercentUsed ?? 0;     // read the OmniScript Data JSON
+    }
+
+    handleRiskChange(event) {
+        // Write back into the Data JSON so later steps and actions can use it
+        this.omniUpdateDataJson({ RiskLevel: event.detail.value });
+    }
+
+    handleNext() {
+        this.omniNextStep();
+    }
+}
+  </script>
+
+  <h3>4. CPQ: calculating a quote through the Quote API</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="CPQ Quote API (SBQQ.ServiceRouter)">
+// Never insert or update SBQQ__QuoteLine__c with DML and expect correct prices:
+// read the quote model, change it, calculate, then save through the API.
+String quoteJson = SBQQ.ServiceRouter.read('SBQQ.QuoteAPI.QuoteReader', quoteId);
+// ... deserialize into a QuoteModel wrapper and change quantities ...
+
+// The calculator is asynchronous: give it a callback class
+SBQQ.ServiceRouter.load('SBQQ.QuoteAPI.QuoteCalculator', null,
+    '{"quote":' + quoteJson + ', "callbackClass":"QuoteSaveCallback"}');
+
+public with sharing class QuoteSaveCallback implements SBQQ.CalculateCallback {
+    public void callback(String calculatedQuoteJson) {
+        SBQQ.ServiceRouter.save('SBQQ.QuoteAPI.QuoteSaver', calculatedQuoteJson);
+    }
+}
+// Revenue Cloud equivalent: the Place Sales Transaction API / invocable action,
+// which validates configuration, runs the pricing procedure and saves header + lines together.
+  </script>
+
+  <h3>5. An Apex action for Agentforce</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="GetProjectBudgetAction.cls">
+// Add as an action on a topic like "Project budget questions".
+// The label and descriptions are read by the LLM to decide when and how to call it.
+public with sharing class GetProjectBudgetAction {
+
+    public class Request {
+        @InvocableVariable(label='Project name or number' required=true
+            description='The project name (e.g. P-1001) or title the user is asking about')
+        public String projectName;
+    }
+
+    public class Response {
+        @InvocableVariable(description='Short budget summary to tell the user')
+        public String summary;
+        @InvocableVariable(description='Budget status: On Track, At Risk, Over Budget or No Budget')
+        public String status;
+    }
+
+    @InvocableMethod(label='Get Project Budget Status'
+        description='Returns budget, amount spent, remaining amount and budget status for one project the user can access.')
+    public static List<Response> run(List<Request> requests) {
+        Set<String> names = new Set<String>();
+        for (Request r : requests) names.add(r.projectName);
+
+        Map<String, Project__c> byName = new Map<String, Project__c>();
+        for (Project__c p : [SELECT Name, Project_Title__c, Budget__c, Spent__c, Budget_Status__c
+                             FROM Project__c
+                             WHERE Name IN :names OR Project_Title__c IN :names
+                             WITH USER_MODE]) {                // the agent sees only what its user can
+            byName.put(p.Name, p);
+            byName.put(p.Project_Title__c, p);
+        }
+
+        List<Response> out = new List<Response>();
+        for (Request r : requests) {                          // bulk-safe: one response per request
+            Response res = new Response();
+            Project__c p = byName.get(r.projectName);
+            if (p == null) {
+                res.summary = 'I could not find a project called "' + r.projectName + '" that you can access.';
+            } else {
+                Decimal budget = p.Budget__c == null ? 0 : p.Budget__c;
+                Decimal spent = p.Spent__c == null ? 0 : p.Spent__c;
+                res.status = p.Budget_Status__c;
+                res.summary = p.Project_Title__c + ': spent ₹' + spent.format() + ' of ₹' + budget.format()
+                    + ' (₹' + (budget - spent).format() + ' remaining). Status: ' + p.Budget_Status__c + '.';
+            }
+            out.add(res);
+        }
+        return out;
+    }
+}
+  </script>
+
+  <h3>6. Grounding a prompt template with Apex</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectPromptGrounding.cls">
+// For a Flex prompt template with API name Project_Status_Update and an input named "Project".
+// In the template, insert this class as a resource: {!$Apex:ProjectPromptGrounding.Prompt}
+public with sharing class ProjectPromptGrounding {
+
+    public class Request {
+        @InvocableVariable(required=true) public Project__c Project;
+    }
+    public class Response {
+        @InvocableVariable public String Prompt;
+    }
+
+    @InvocableMethod(CapabilityType='FlexTemplate://Project_Status_Update')
+    public static List<Response> getData(List<Request> requests) {
+        Id projectId = requests[0].Project.Id;
+        String text = '';
+        for (Expense__c e : [SELECT Name, Category__c, Amount__c, Expense_Date__c FROM Expense__c
+                             WHERE Project__c = :projectId WITH USER_MODE
+                             ORDER BY Expense_Date__c DESC LIMIT 10]) {
+            text += '- ' + e.Expense_Date__c + ': ' + e.Category__c + ' ₹' + e.Amount__c + ' (' + e.Name + ')\n';
+        }
+        Response r = new Response();
+        r.Prompt = String.isBlank(text) ? 'No expenses recorded yet.' : text;
+        return new List<Response>{ r };
+    }
+}
+  </script>
+
+  <h3>7. Calling a prompt template from Apex</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectSummaryService.cls">
+public with sharing class ProjectSummaryService {
+
+    @AuraEnabled
+    public static String summarise(Id projectId) {
+        ConnectApi.WrappedValue projectRef = new ConnectApi.WrappedValue();
+        projectRef.value = new Map<String, String>{ 'id' => projectId };
+
+        ConnectApi.EinsteinPromptTemplateGenerationsInput input = new ConnectApi.EinsteinPromptTemplateGenerationsInput();
+        input.isPreview = false;
+        input.inputParams = new Map<String, ConnectApi.WrappedValue>{ 'Input:Project' => projectRef };
+        input.additionalConfig = new ConnectApi.EinsteinLlmAdditionalConfigInput();
+        input.additionalConfig.applicationName = 'PromptBuilderPreview';
+
+        ConnectApi.EinsteinPromptTemplateGenerationsRepresentation result =
+            ConnectApi.EinsteinLLM.generateMessagesForPromptTemplate('Project_Status_Update', input);
+
+        // The Trust Layer has already masked personal data and checked toxicity
+        return result.generations.isEmpty() ? null : result.generations[0].text;
+    }
+}
+  </script>
+
+  <h3>8. An LWC and Apex safe for an Experience Cloud site</h3>
+  <script type="text/plain" class="code" data-lang="xml" data-title="partnerProjects.js-meta.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Partner Projects</masterLabel>
+    <targets>
+        <target>lightningCommunity__Page</target>
+        <target>lightningCommunity__Default</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightningCommunity__Default">
+            <property name="maxRows" type="Integer" default="20" label="Rows to show"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="PartnerProjectsController.cls">
+public with sharing class PartnerProjectsController {
+    // Logged-in partner users see only projects shared with them (roles, sharing rules, sharing sets).
+    // Guest users: don't expose this class to the guest profile at all.
+    @AuraEnabled(cacheable=true)
+    public static List<Project__c> myProjects(Integer maxRows) {
+        Integer n = (maxRows == null || maxRows < 1 || maxRows > 200) ? 20 : maxRows;   // validate input
+        return [SELECT Id, Name, Project_Title__c, Status__c, Budget_Status__c
+                FROM Project__c WITH USER_MODE
+                ORDER BY LastModifiedDate DESC LIMIT :n];
+    }
+}
+  </script>
+</section>
+
+<!-- 09 -->
+<section id="bugs">
+  <div class="sechead"><span class="label">09 · Interview drill</span><h2>Spot the bug</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAllB" type="button">Show all answers</button>
+    <button class="btn" id="closeAllB" type="button">Hide all answers</button>
+  </div>
+  <div id="bugList"></div>
+</section>
+
+<!-- 10 -->
+<section id="lab">
+  <div class="sechead"><span class="label">10 · Hands-on (about 2–3 hours)</span><h2>Lab: build one small example for your JD</h2></div>
+  <ol class="steps">
+    <li><b>Read the JD.</b> Highlight every product name and skill; pick the one cloud it emphasises most.</li>
+    <li><b>Get an org.</b> Trailhead Playgrounds and special Developer Editions exist for OmniStudio, Agentforce and Industries (search Trailhead for the product's "Quick Start" or the Agentforce developer edition sign-up).</li>
+    <li><b>OmniStudio path.</b> Build a Turbo Extract for Project, an IP <code>Project/GetSummary</code> using it plus the Callable class from example 1, and a FlexCard showing the result with a button that launches a two-step OmniScript.</li>
+    <li><b>Revenue Cloud / CPQ path.</b> Create three products and a bundle, a price book with entries, and a quote; try volume vs tiered discounts and calculate the results by hand first.</li>
+    <li><b>Agentforce path.</b> Deploy <code>GetProjectBudgetAction</code>, create a topic "Project budget questions" with clear instructions, add the action, and test five different phrasings in the builder. Check which ones choose the right action.</li>
+    <li><b>Prompt Builder path.</b> Create a Flex template "Project_Status_Update" grounded with example 6, preview it, then call it from example 7.</li>
+    <li><b>Experience Cloud path.</b> Create an LWR site, add the <code>partnerProjects</code> component, create a test partner or customer user, and confirm they see only their records.</li>
+    <li><b>Explain it.</b> Prepare a one-minute explanation of what you built and how it would scale in a real project.</li>
+  </ol>
+</section>
+
+<!-- 11 -->
+<section id="interview">
+  <div class="sechead"><span class="label">11 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 12 -->
+<section id="recap">
+  <div class="sechead"><span class="label">12 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Calling OmniStudio "just Flow with JSON".</li>
+    <li>Several Data Mapper calls from the browser instead of one IP.</li>
+    <li>Data Mappers without FLS checks on portals.</li>
+    <li>Using old names without knowing the new ones (DataRaptor → Data Mapper).</li>
+    <li>Updating CPQ quote lines with DML.</li>
+    <li>Saying CPQ is "end of life" (it's end of sale).</li>
+    <li>Putting business rules in agent instructions instead of actions.</li>
+    <li>Vague action descriptions.</li>
+    <li>Apex actions in system mode.</li>
+    <li>Exposing Apex to guest users without validation.</li>
+    <li>Assuming Customer Community users can have roles.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>OmniStudio</b>OmniScripts and FlexCards (UI) → Integration Procedures → Data Mappers and rules; JSON everywhere; Callable Apex as the hook.</div>
+    <div><b>OmniScript vs Flow</b>Complex, branded, integration-heavy guided UX vs simpler admin-built processes.</div>
+    <div><b>IP vs Apex</b>Declarative orchestration with caching and chaining vs code for what configuration can't do.</div>
+    <div><b>Revenue Cloud</b>Native quote-to-cash; Pricing Procedures; assets; APIs. CPQ = managed package, end of sale.</div>
+    <div><b>Trust Layer</b>Grounding, masking, zero retention, toxicity checks, audit.</div>
+    <div><b>Prompt Builder</b>Sales Email, Field Generation, Record Summary, Flex; ground with fields, Flow, Apex, Data Cloud.</div>
+    <div><b>Agentforce</b>Agent → topics → actions (Flow, Apex, prompts); reasoning engine; Agent Script; Testing Center.</div>
+    <div><b>Experience Cloud</b>Customer, Plus, Partner licences; sharing sets; guest user lockdown; LWC community targets.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 26)</span>
+    <p>Scenario-based questions: design problems, sharing scenarios, integration scenarios and how to structure your answers.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '').replace(/<\\\/script>/g, '</' + 'script>');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const p = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  p.appendChild(code); fig.append(cap, p); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+function wire(openId, closeId, host) {
+  document.getElementById(openId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+  document.getElementById(closeId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+}
+
+const BUGS = [
+ ["Easy", `An OmniScript step calls three separate Data Mapper actions and an HTTP action from the browser; the page feels slow.`,
+  `<p>Four round trips from the browser. Wrap them in <b>one Integration Procedure</b> (one server call), cache reference data, and return only the fields the UI needs.</p>`],
+ ["Easy", `A Data Mapper Extract used on a customer portal has "Check Field Level Security" turned off.`,
+  `<p>External users could receive fields they shouldn't see. Enable FLS checks on user-facing Data Mappers and add a Required Permission to the IP.</p>`],
+ ["Easy", `<code>update quoteLines;</code> on <code>SBQQ__QuoteLine__c</code> to apply a 10% discount in a batch.`,
+  `<p>DML bypasses the CPQ calculator, so net prices and totals become wrong. Use the <b>Quote API</b> (read → change → calculate → save) or mark quotes for recalculation.</p>`],
+ ["Medium", `An agent topic's instructions say "Never approve expenses over ₹50,000", and the action approves any expense it's given.`,
+  `<p>Instructions are followed probabilistically. Put the rule in the <b>action</b> (Apex/Flow checks the amount and refuses), and make the agent user's permissions match.</p>`],
+ ["Medium", `<code>@InvocableMethod(label='Do it' description='Action')</code> on an agent action; the agent rarely uses it, or uses it for the wrong questions.`,
+  `<p>The LLM chooses actions from their <b>labels and descriptions</b>. Describe exactly what it does, when to use it, and each input and output.</p>`],
+ ["Medium", `An Agentforce Apex action queries <code>[SELECT ... FROM Project__c WHERE Name = :name]</code> in a <code>without sharing</code> class.`,
+  `<p>Customers chatting with the service agent could get data about any project. Use <code>with sharing</code> and <code>WITH USER_MODE</code> so the agent only reaches what its user may access.</p>`],
+ ["Medium", `A team plans to give Customer Community users a role hierarchy to share cases with their managers.`,
+  `<p>Customer Community licences have <b>no roles</b>. Use sharing sets / share groups, or Customer Community Plus if role-based sharing is required.</p>`],
+ ["Hard", `A public site's guest user calls <code>@AuraEnabled getCase(Id caseId)</code>, which runs <code>without sharing</code> to "make it work".`,
+  `<p>Anyone on the internet can read any case by guessing Ids. Never use without sharing for guest Apex: use guest sharing rules, user mode, input validation, and ideally require login.</p>`],
+ ["Hard", `A Remote Action Apex class used by an OmniScript trusts <code>input.get('Discount')</code> sent from the browser and saves it.`,
+  `<p>The Data JSON can be edited in the browser. Recalculate or validate server-side (or call the pricing engine), and check the user's permissions.</p>`],
+ ["Hard", `A Pricing Procedure step reads a custom field <code>Region__c</code> on the quote, but it's always blank inside the procedure.`,
+  `<p>In Revenue Cloud, engines read data through the <b>Context Definition</b>. Clone the standard context definition, map the custom field, activate it, and set it as default.</p>`]
+];
+wire('openAllB', 'closeAllB', renderQA('bugList', BUGS, 'b'));
+
+const QA = [
+ ["Basic","What is OmniStudio and what are its main components?",
+  `<p>A declarative, JSON-based toolkit (from Vlocity) for guided digital experiences. OmniScripts and FlexCards form the UI layer; Integration Procedures and Data Mappers form the service layer; the Business Rules Engine (Expression Sets, Decision Matrices) and Document Generation complete it. Components are versioned and deployed as metadata in the standard runtime.</p>`],
+ ["Basic","OmniScript vs Screen Flow?",
+  `<p>Screen Flow suits simple to moderate, record-centric processes that admins own, and is available in every org. OmniScript suits complex, branded, multi-step guided experiences with heavy integration and reuse across channels (including external sites), where data flows as one JSON document. It needs OmniStudio licences.</p>`],
+ ["Intermediate","Integration Procedure vs Apex callout?",
+  `<p>An IP orchestrates several reads, callouts and transforms in one server call declaratively, with caching, try-catch and chaining across transactions, and is easy to maintain. Apex is better for complex logic or fine control. In OmniStudio projects I use IPs by default and call Callable Apex from them as Remote Actions when needed.</p>`],
+ ["Intermediate","What are the Data Mapper types?",
+  `<p>Extract reads multiple related objects with formulas; Turbo Extract is a fast single-object read; Transform reshapes JSON without touching the database; Load inserts, updates or upserts one or more objects.</p>`],
+ ["Intermediate","CPQ vs Revenue Cloud?",
+  `<p>Salesforce CPQ is a managed package with custom quote objects, a fixed price waterfall extended with Price Rules and a JavaScript plugin; it's end of sale for new customers. Revenue Cloud is native: standard Quote/Order/Asset objects, configurable Pricing Procedures, a constraint-based configurator, API-first transactions and native billing. Moving is a re-implementation, often done by renewing contracts into the new model.</p>`],
+ ["Intermediate","Explain volume, tiered and block pricing.",
+  `<p>With tiers 1–10 at ₹10 and 11–50 at ₹8 and a quantity of 30: volume (range) prices all 30 units at ₹8 = ₹240; tiered (slab) prices 10 at ₹10 and 20 at ₹8 = ₹260; block pricing charges one flat price for the 11–50 block regardless of the exact quantity.</p>`],
+ ["Intermediate","What is the Einstein Trust Layer?",
+  `<p>Salesforce's protection between CRM data and LLMs: secure grounding that respects user access, masking of personal data, zero data retention with model providers, toxicity detection, and an audit trail with feedback.</p>`],
+ ["Intermediate","What is Prompt Builder?",
+  `<p>A tool to create reusable prompt templates (Sales Email, Field Generation, Record Summary, Flex) grounded with record fields, related lists, Flow, Apex or Data Cloud data. Templates are previewed, versioned and used from pages, Flow, Apex or as agent actions.</p>`],
+ ["Advanced","How does an Agentforce agent work, and what do developers build?",
+  `<p>The agent receives a message, the reasoning engine classifies it into a topic, and the topic's instructions guide which actions to call (Flows, invocable Apex, prompt templates, APIs), asking for missing inputs and composing a grounded answer through the Trust Layer. Developers build reliable, secure, well-described actions, ground prompts, write tests in the Testing Center, and manage agents as metadata.</p>`],
+ ["Advanced","How do you make an agent reliable and safe?",
+  `<p>Keep business rules in actions rather than instructions; give each action one clear job with precise descriptions and inputs; run actions in user mode with a least-privilege agent user; use deterministic steps (Agent Script or flows) for must-happen sequences; test many phrasings in the Testing Center; monitor conversations and feedback after go-live.</p>`],
+ ["Intermediate","What are the Experience Cloud licence types and how is sharing different?",
+  `<p>Customer Community (high volume, no roles; access via sharing sets and share groups), Customer Community Plus (roles, sharing rules, reports), Partner Community (roles, partner features like leads and deal registration). External OWDs can be stricter than internal ones. Guest users get only read access through guest sharing rules.</p>`],
+ ["Advanced","How do you secure Apex used on an Experience Cloud site?",
+  `<p>with sharing and user-mode queries, input validation, no guest access unless essential (and then guest sharing rules only), Required Permissions for OmniStudio components, no sensitive logic or prices calculated in the browser, and regular security scans (Code Analyzer, Health Check, guest user access report).</p>`],
+ ["Scenario","An insurance company wants a guided claim form on its customer portal that checks policy status in an external system. Design it.",
+  `<p>An OmniScript on an Experience Cloud site with steps for policy, incident details and documents; an Integration Procedure that reads the policy with a Data Mapper (FLS on), calls the policy system with an HTTP Action through a Named Credential inside a try-catch, and caches reference data; a Data Mapper Load or Callable Apex to create the claim; Document Generation for a confirmation. Security: Customer Community users with sharing sets, Required Permission on the IP, server-side validation.</p>`],
+ ["Scenario","A sales VP wants reps to ask an assistant 'How is project P-1001 doing?' in Slack. How would you build it?",
+  `<p>An employee-facing Agentforce agent in Slack with a topic for project questions, an Apex action like GetProjectBudgetAction (user mode, clear description), a Flex prompt template grounded with recent expenses for a narrative summary, and test utterances in the Testing Center. Rules like approvals stay in actions; the agent only reports what the rep can access.</p>`]
+];
+wire('openAll', 'closeAll', renderQA('qa', QA, 'q'));
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

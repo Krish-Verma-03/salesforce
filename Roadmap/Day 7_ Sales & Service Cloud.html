@@ -1,0 +1,694 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 7: Sales &amp; Service Cloud</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+</style>
+
+
+<style>
+.check{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:6px 18px}
+.check label{display:flex;gap:9px;align-items:flex-start;cursor:pointer;padding:4px 0}
+.check input{margin-top:5px;width:16px;height:16px;accent-color:var(--tip);flex:none}
+.check input:checked+span{color:var(--muted);text-decoration:line-through}
+.progress-line{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+</style>
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 7 contents</span>
+  <a href="#leads"><span>01</span>Leads &amp; conversion</a>
+  <a href="#opps"><span>02</span>Opportunities</a>
+  <a href="#products"><span>03</span>Products, quotes, forecasts</a>
+  <a href="#cases"><span>04</span>Cases &amp; channels</a>
+  <a href="#rules"><span>05</span>Assignment &amp; escalation</a>
+  <a href="#sla"><span>06</span>Entitlements &amp; Omni</a>
+  <a href="#knowledge"><span>07</span>Knowledge &amp; console</a>
+  <a href="#code"><span>08</span>Code examples</a>
+  <a href="#lab"><span>09</span>Hands-on lab</a>
+  <a href="#interview"><span>10</span>Interview Q&amp;A</a>
+  <a href="#review"><span>11</span>Week 1 review</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 1 · Admin foundations</span>
+  <h1>Day 7: Sales &amp; Service Cloud</h1>
+  <p class="lede">The two clouds almost every Salesforce project touches. Interviewers expect you to know how a lead becomes a customer, how a deal is priced and forecast, and how a support case gets routed and tracked against an SLA. The second half of today is your Week 1 review: rapid-fire questions from Days 1–6 and a self-check list.</p>
+  <div class="goals">
+    <div><b>Sales Cloud</b>Lead → Account, Contact, Opportunity. Stages, products, price books, quotes, forecasts.</div>
+    <div><b>Service Cloud</b>Case channels, assignment and escalation rules, entitlements, Omni-Channel, Knowledge.</div>
+    <div><b>Week 1 review</b>24 rapid-fire questions and a checklist covering Days 1–6.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="leads">
+  <div class="sechead"><span class="label">01 · Sales Cloud</span><h2>Leads and lead conversion</h2></div>
+  <p>A <b>lead</b> is an unqualified prospect: someone who filled a form or was met at an event. When a sales rep qualifies them, they <b>convert</b> the lead.</p>
+  <div class="flow"><span>Lead (qualified)</span><i>▸ Convert ▸</i><span>Account</span><i>+</i><span>Contact</span><i>+</i><span class="end">Opportunity (optional)</span></div>
+
+  <h3>Getting leads in</h3>
+  <ul>
+    <li><b>Web-to-Lead</b>: an HTML form generated in Setup that posts to Salesforce. Limit of 500 leads per 24 hours; beyond that, use the API or a marketing tool.</li>
+    <li>Import Wizard, Data Loader, API integrations, Marketing Cloud / Account Engagement, manual entry.</li>
+    <li><b>Lead assignment rules</b> route new leads to users or queues; <b>auto-response rules</b> email the lead back.</li>
+    <li><b>Campaigns</b> track marketing efforts; <b>campaign members</b> link leads and contacts to them.</li>
+  </ul>
+
+  <h3>What conversion does (one transaction)</h3>
+  <ul>
+    <li>Creates a new <b>Account</b> or attaches to an existing one; creates or reuses a <b>Contact</b>; optionally creates an <b>Opportunity</b> with the Contact as a contact role.</li>
+    <li>Marks the lead <code>IsConverted = true</code> and fills <code>ConvertedAccountId</code>, <code>ConvertedContactId</code>, <code>ConvertedOpportunityId</code>.</li>
+    <li>Moves campaign memberships and open activities to the new records.</li>
+    <li>Converted leads are <b>read-only</b> and <b>can't be unconverted</b>.</li>
+  </ul>
+
+  <h3>Lead field mapping</h3>
+  <p>Standard fields map automatically. <b>Custom lead fields</b> are mapped in Setup → Lead → Fields → Map Lead Fields, to one custom field on Account, Contact or Opportunity. Each lead field maps to <b>only one</b> target, with a compatible type.</p>
+
+  <h3>Automation during conversion</h3>
+  <ul>
+    <li>Lead <b>update</b> triggers fire (IsConverted goes false → true).</li>
+    <li>Account/Contact/Opportunity <b>insert</b> triggers fire for new records, and validation rules on them can block conversion if "Enforce Validation and Triggers from Lead Convert" is on.</li>
+    <li>Duplicate rules on Account and Contact also run.</li>
+  </ul>
+  <div class="callout warn"><span class="label">Common conversion failure</span>
+    <p>A validation rule on Opportunity (e.g. "Next Step is required") fails during conversion because the field isn't on the lead. Fix the rule so it allows conversion, for example by checking a hidden mapped field <code>Created_From_Lead__c</code>, instead of turning the rule off.</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="opps">
+  <div class="sechead"><span class="label">02 · Sales Cloud</span><h2>Opportunities, stages and teams</h2></div>
+  <p>An <b>opportunity</b> is a potential deal with an Account. Its key fields are Stage, Amount, Close Date, Probability and Forecast Category.</p>
+  <ul>
+    <li>Each <b>Stage</b> value carries a default <b>Probability</b>, a <b>Forecast Category</b> and a type (Open, Closed/Won, Closed/Lost) that sets <code>IsClosed</code> and <code>IsWon</code>.</li>
+    <li><b>Sales processes</b> + <b>record types</b> give different stage sets (New Business vs Renewal, Day 1).</li>
+    <li><b>Path</b> shows the stages as a progress bar with <b>guidance for success</b> and key fields per stage.</li>
+    <li><b>Opportunity history</b> tracks Stage, Amount, Probability and Close Date changes automatically.</li>
+    <li><b>Contact roles</b> link Contacts to a deal (Decision Maker, Influencer…), with one primary.</li>
+  </ul>
+  <h3>Team selling and splits</h3>
+  <ul>
+    <li><b>Opportunity teams</b> give colleagues Read or Read/Write access with a team role (Day 4).</li>
+    <li><b>Opportunity splits</b> share credit among team members. <b>Revenue splits</b> must total 100%; <b>overlay splits</b> (e.g. for sales engineers) can exceed 100%.</li>
+    <li><b>Account teams</b> do the same at account level.</li>
+  </ul>
+</section>
+
+<!-- 03 -->
+<section id="products">
+  <div class="sechead"><span class="label">03 · Sales Cloud</span><h2>Products, price books, quotes and forecasts</h2></div>
+  <div class="flow"><span>Product2</span><i>▸</i><span>PricebookEntry (price)</span><i>◂</i><span>Pricebook2</span><i>▸ used on ▸</i><span class="end">OpportunityLineItem</span></div>
+  <ul>
+    <li>Every product needs an entry in the <b>Standard Price Book</b> before it can be added to a custom price book.</li>
+    <li>An opportunity uses <b>one price book</b>. Changing it removes existing products.</li>
+    <li>Once an opportunity has products, <b>Amount</b> is the sum of line items and becomes read-only.</li>
+    <li>A line item takes Quantity plus <b>either</b> UnitPrice <b>or</b> TotalPrice, not both.</li>
+    <li>With <b>multi-currency</b> (can't be disabled once on), you need one price book entry per product, per price book, per currency.</li>
+    <li><b>Product schedules</b> spread quantity or revenue over months (subscriptions, phased delivery).</li>
+  </ul>
+  <h3>Quotes, contracts and orders</h3>
+  <ul>
+    <li><b>Quotes</b> (enable in Setup) belong to an Opportunity. You can have many, but only one is <b>synced</b>: its line items sync with the opportunity's. Generate PDFs from quote templates.</li>
+    <li><b>Contracts</b> record agreements with an Account; <b>Orders</b> record what was bought and can be activated.</li>
+    <li>For complex configure-price-quote needs, companies use Salesforce CPQ or Revenue Cloud (see your Revenue Cloud guide in the project).</li>
+  </ul>
+  <h3>Collaborative Forecasts</h3>
+  <ul>
+    <li>Forecasts roll up opportunity amounts by <b>forecast category</b> through the <b>role hierarchy</b> (or territory hierarchy).</li>
+    <li>The five forecast categories are fixed: <b>Pipeline, Best Case, Commit, Closed, Omitted</b>. You can rename labels and map stages to them, but not add new ones.</li>
+    <li>Forecast types: opportunity revenue or quantity, product family, splits, territory, or a custom currency field. Managers can make <b>adjustments</b>; <b>quotas</b> are loaded per user.</li>
+  </ul>
+</section>
+
+<!-- 04 -->
+<section id="cases">
+  <div class="sechead"><span class="label">04 · Service Cloud</span><h2>Cases and how they arrive</h2></div>
+  <p>A <b>case</b> is a customer's question, issue or request. It links to a Contact and Account, has a Status, Priority and Origin, and closes when resolved.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Channel</th><th>How it works</th></tr></thead>
+    <tbody>
+      <tr><td><b>Email-to-Case</b></td><td>Customers email a support address that forwards to a Salesforce routing address; a case is created and replies thread into the same case. On-Demand Email-to-Case runs entirely on Salesforce</td></tr>
+      <tr><td><b>Web-to-Case</b></td><td>HTML form on your site; up to 5,000 cases per 24 hours</td></tr>
+      <tr><td><b>Messaging</b></td><td>WhatsApp, SMS, Facebook Messenger, Apple Messages, and Messaging for In-App and Web (replaces legacy Chat)</td></tr>
+      <tr><td><b>Voice</b></td><td>Service Cloud Voice with telephony partners</td></tr>
+      <tr><td><b>Experience Cloud</b></td><td>Customers log cases in a help portal, often after searching Knowledge (case deflection)</td></tr>
+      <tr><td><b>API / integrations</b></td><td>Other systems create cases through the REST or SOAP API</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Support processes</b> + record types give different status sets per case type.</li>
+    <li><b>Queues</b> hold unassigned cases (and leads, or custom objects); members pick work from the queue list view.</li>
+    <li><b>Case teams</b> add collaborators with predefined roles.</li>
+  </ul>
+</section>
+
+<!-- 05 -->
+<section id="rules">
+  <div class="sechead"><span class="label">05 · Service &amp; Sales</span><h2>Assignment, auto-response and escalation rules</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Rule</th><th>Objects</th><th>What it does</th><th>Active at once</th></tr></thead>
+    <tbody>
+      <tr><td><b>Assignment rule</b></td><td>Lead, Case</td><td>Sets the owner (user or queue) based on criteria. Entries evaluated in order; the first match wins</td><td>One per object</td></tr>
+      <tr><td><b>Auto-response rule</b></td><td>Lead, Case</td><td>Sends an email template to the customer who submitted</td><td>One per object</td></tr>
+      <tr><td><b>Escalation rule</b></td><td>Case</td><td>After a case is open for X hours (optionally in business hours), reassigns and/or notifies</td><td>One</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Assignment rules fire automatically for web-to-lead/case and email-to-case. In the UI, users tick "Assign using active assignment rule". From Apex you must ask for them explicitly (example 4).</li>
+    <li>In the order of execution (Day 6): assignment rules → auto-response rules → workflow → escalation rules, all after the after triggers.</li>
+    <li><b>Business hours</b> and <b>holidays</b> define working time for escalations and SLAs.</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section id="sla">
+  <div class="sechead"><span class="label">06 · Service Cloud</span><h2>Entitlements, milestones and Omni-Channel</h2></div>
+  <h3>Entitlements and milestones (SLAs)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Object</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>Entitlement</code></td><td>The customer's right to support (e.g. "Premium Support"), on an Account, Asset or Service Contract, with start and end dates</td></tr>
+      <tr><td>Entitlement process</td><td>A timeline of milestones with entry and exit criteria and business hours</td></tr>
+      <tr><td><code>MilestoneType</code></td><td>Reusable milestone, e.g. First Response in 1 hour, Resolution in 8 hours</td></tr>
+      <tr><td><code>CaseMilestone</code></td><td>The running timer on a case: target date, completed, violated, time remaining</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>A case only gets milestones if its <b><code>EntitlementId</code> is filled</b>. Usually a before-insert flow or trigger sets it automatically (example 5).</li>
+    <li>Milestone actions: <b>success</b>, <b>warning</b> (e.g. at 75% of time) and <b>violation</b>: field updates, email alerts, tasks.</li>
+    <li>Pause timers with <code>IsStopped</code> or by status ("Awaiting Customer").</li>
+    <li>Complete milestones by setting <code>CaseMilestone.CompletionDate</code>, typically when the first outbound email is sent.</li>
+  </ul>
+  <h3>Omni-Channel routing</h3>
+  <p>Omni-Channel pushes work to agents based on their availability and capacity, instead of agents picking from queues.</p>
+  <ul>
+    <li><b>Service channel</b> makes an object routable (Case, Lead, Messaging Session, custom objects).</li>
+    <li><b>Routing configuration</b>: priority, model (Least Active or Most Available), units of capacity per item.</li>
+    <li><b>Presence statuses</b> ("Available for Cases") and <b>presence configuration</b> (agent capacity).</li>
+    <li><b>Queue-based routing</b>: simple, but combinations of language × product × tier can explode into hundreds of queues.</li>
+    <li><b>Skills-based routing</b>: agents have skills with levels; work carries required skills. Configured with Omni-Channel flows (recommended) or Apex.</li>
+    <li>When an agent accepts the work, they become the record owner. Supervisors monitor with <b>Omni Supervisor</b>.</li>
+  </ul>
+</section>
+
+<!-- 07 -->
+<section id="knowledge">
+  <div class="sechead"><span class="label">07 · Service Cloud</span><h2>Knowledge, Service Console and productivity tools</h2></div>
+  <h3>Lightning Knowledge</h3>
+  <ul>
+    <li>Articles live in <code>Knowledge__kav</code>; article types are <b>record types</b>.</li>
+    <li>Lifecycle: <b>Draft → Published (Online) → Archived</b>. Only one draft per article; editing a published article creates a new draft version.</li>
+    <li>Visibility by <b>channel</b> (internal app, customer, partner, public) and by <b>data categories</b> (e.g. Product → Laptops), controlled by data category visibility on roles, profiles or permission sets.</li>
+    <li>Authors need the <b>Knowledge User</b> checkbox on their user record.</li>
+    <li>Agents attach articles to cases; customers find them in Experience Cloud, which deflects cases.</li>
+  </ul>
+  <h3>Service Console</h3>
+  <ul>
+    <li>A console app opens records in <b>workspace tabs and subtabs</b>, with split view and a <b>utility bar</b> (Omni-Channel, History, Macros, softphone).</li>
+    <li><b>Macros</b> run several steps with one click (e.g. insert email template, set status, send).</li>
+    <li><b>Quick Text</b> inserts standard phrases into emails and messages.</li>
+    <li>Developers control tabs from LWC with the <b>Workspace API</b> (<code>lightning/platformWorkspaceApi</code>).</li>
+  </ul>
+  <h3>Bots and AI</h3>
+  <p>Einstein Bots are being replaced by <b>Agentforce</b> service agents. Both call flows and invocable Apex (Day 5) as actions and hand over to a human through Omni-Channel.</p>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Code examples</h2></div>
+
+  <h3>1. Bulk lead conversion in Apex</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="LeadConversionService.cls">
+public with sharing class LeadConversionService {
+
+    // Convert qualified leads, attaching them to existing Accounts by email domain
+    public static List<Database.LeadConvertResult> convert(List<Lead> leads) {
+        // A converted status must be one where LeadStatus.IsConverted = true
+        String convertedStatus = [SELECT MasterLabel FROM LeadStatus
+                                  WHERE IsConverted = true LIMIT 1].MasterLabel;
+
+        // ONE query for all domains (bulk-safe)
+        Set<String> domains = new Set<String>();
+        for (Lead l : leads) {
+            if (l.Email != null) domains.add(l.Email.substringAfter('@').toLowerCase());
+        }
+        Map<String, Id> accountByDomain = new Map<String, Id>();
+        for (Account a : [SELECT Id, Email_Domain__c FROM Account WHERE Email_Domain__c IN :domains]) {
+            accountByDomain.put(a.Email_Domain__c.toLowerCase(), a.Id);
+        }
+
+        List<Database.LeadConvert> requests = new List<Database.LeadConvert>();
+        for (Lead l : leads) {
+            Database.LeadConvert lc = new Database.LeadConvert();
+            lc.setLeadId(l.Id);
+            lc.setConvertedStatus(convertedStatus);
+            String domain = l.Email == null ? null : l.Email.substringAfter('@').toLowerCase();
+            if (domain != null && accountByDomain.containsKey(domain)) {
+                lc.setAccountId(accountByDomain.get(domain));   // merge into existing account
+            }
+            lc.setDoNotCreateOpportunity(l.Rating != 'Hot');    // only hot leads get a deal
+            if (l.Rating == 'Hot') lc.setOpportunityName(l.Company + ' - New Business');
+            requests.add(lc);
+        }
+
+        // Max 100 LeadConvert objects per call; allOrNone=false keeps good rows
+        List<Database.LeadConvertResult> results = Database.convertLead(requests, false);
+        for (Database.LeadConvertResult r : results) {
+            if (!r.isSuccess()) System.debug('Convert failed: ' + r.getErrors()[0].getMessage());
+        }
+        return results;
+    }
+}
+  </script>
+  <p class="explain"><code>Email_Domain__c</code> is a custom field you'd add to Account. Use <code>setContactId</code> to attach to an existing Contact as well, avoiding duplicate contacts.</p>
+
+  <h3>2. Detecting conversion in a Lead trigger</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="LeadTrigger.trigger">
+trigger LeadTrigger on Lead (after update) {
+    List<Task> followUps = new List<Task>();
+    for (Lead l : Trigger.new) {
+        Lead old = Trigger.oldMap.get(l.Id);
+        // Converted in THIS transaction: IsConverted went false -> true
+        if (l.IsConverted && !old.IsConverted && l.ConvertedOpportunityId != null) {
+            followUps.add(new Task(
+                Subject      = 'Kick-off call',
+                WhatId       = l.ConvertedOpportunityId,
+                WhoId        = l.ConvertedContactId,
+                OwnerId      = l.OwnerId,
+                ActivityDate = Date.today().addDays(2)
+            ));
+        }
+    }
+    insert followUps;   // one DML for all converted leads
+}
+  </script>
+
+  <h3>3. Opportunity products in a test class</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="OpportunityProductTest.cls">
+@isTest
+private class OpportunityProductTest {
+    @isTest
+    static void amountIsSumOfLineItems() {
+        // The standard price book Id is available in tests without SeeAllData=true
+        Id stdPb = Test.getStandardPricebookId();
+
+        Product2 prod = new Product2(Name = 'Implementation Days', IsActive = true);
+        insert prod;
+        PricebookEntry pbe = new PricebookEntry(
+            Pricebook2Id = stdPb, Product2Id = prod.Id, UnitPrice = 1000, IsActive = true);
+        insert pbe;
+
+        Account acc = new Account(Name = 'Acme');
+        insert acc;
+        Opportunity opp = new Opportunity(Name = 'Acme - Rollout', AccountId = acc.Id,
+            StageName = 'Prospecting', CloseDate = Date.today().addDays(30), Pricebook2Id = stdPb);
+        insert opp;
+
+        insert new OpportunityLineItem(
+            OpportunityId = opp.Id, PricebookEntryId = pbe.Id,
+            Quantity = 12, UnitPrice = 950);          // UnitPrice OR TotalPrice, not both
+
+        Opportunity result = [SELECT Amount FROM Opportunity WHERE Id = :opp.Id];
+        Assert.areEqual(11400, result.Amount, 'Amount should be the sum of line items');
+    }
+}
+  </script>
+
+  <h3>4. Running case assignment rules from Apex</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="CaseService.cls">
+public with sharing class CaseService {
+    // Cases inserted from Apex do NOT run assignment rules unless you ask
+    public static void createWithAssignment(List<Case> cases) {
+        Database.DMLOptions opts = new Database.DMLOptions();
+        opts.assignmentRuleHeader.useDefaultRule = true;    // use the active rule
+        opts.emailHeader.triggerAutoResponseEmail = true;   // also send auto-response
+        for (Case c : cases) c.setOptions(opts);
+        insert cases;
+    }
+}
+  </script>
+
+  <h3>5. Auto-assigning entitlements and completing milestones</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="CaseEntitlementHandler.cls">
+public without sharing class CaseEntitlementHandler {
+
+    // BEFORE INSERT: without EntitlementId, no milestones are created
+    public static void assignEntitlements(List<Case> cases) {
+        Set<Id> accountIds = new Set<Id>();
+        for (Case c : cases) {
+            if (c.EntitlementId == null && c.AccountId != null) accountIds.add(c.AccountId);
+        }
+        if (accountIds.isEmpty()) return;
+
+        Map<Id, Id> entitlementByAccount = new Map<Id, Id>();
+        for (Entitlement e : [SELECT Id, AccountId FROM Entitlement
+                              WHERE AccountId IN :accountIds
+                                AND StartDate <= TODAY AND EndDate >= TODAY]) {
+            entitlementByAccount.put(e.AccountId, e.Id);
+        }
+        for (Case c : cases) {
+            if (c.EntitlementId == null) c.EntitlementId = entitlementByAccount.get(c.AccountId);
+        }
+    }
+
+    // Called from an AFTER INSERT trigger on EmailMessage: first outbound reply
+    // completes the "First Response" milestone
+    public static void completeFirstResponse(List<EmailMessage> emails) {
+        Set<Id> caseIds = new Set<Id>();
+        for (EmailMessage em : emails) {
+            if (!em.Incoming && em.ParentId != null
+                && em.ParentId.getSObjectType() == Case.SObjectType) {
+                caseIds.add(em.ParentId);
+            }
+        }
+        if (caseIds.isEmpty()) return;
+
+        List<CaseMilestone> open = [SELECT Id FROM CaseMilestone
+                                    WHERE CaseId IN :caseIds AND IsCompleted = false
+                                      AND MilestoneType.Name = 'First Response'];
+        for (CaseMilestone cm : open) cm.CompletionDate = System.now();
+        update open;
+    }
+}
+  </script>
+
+  <h3>6. Querying Knowledge by data category</h3>
+  <script type="text/plain" class="code" data-lang="sql" data-title="KnowledgeQuery.soql">
+SELECT Id, Title, UrlName, Summary
+FROM Knowledge__kav
+WHERE PublishStatus = 'Online' AND Language = 'en_US'
+WITH DATA CATEGORY Product__c AT Laptops__c
+ORDER BY LastPublishedDate DESC
+LIMIT 10
+  </script>
+  <p class="explain">Always filter on <code>PublishStatus</code> and <code>Language</code>. <code>AT</code>, <code>ABOVE</code>, <code>BELOW</code> and <code>ABOVE_OR_BELOW</code> navigate the category hierarchy. Use SOSL for full-text article search.</p>
+</section>
+
+<!-- 09 -->
+<section id="lab">
+  <div class="sechead"><span class="label">09 · Hands-on (about 2 hours)</span><h2>Lab: a mini Sales and Service setup</h2></div>
+  <p>Use a fresh Developer Edition org or your existing one; Sales and Service Cloud features are included.</p>
+  <ol class="steps">
+    <li><b>Leads.</b> Create a custom lead field <code>Budget_Range__c</code> and map it to a new Opportunity field. Create a lead assignment rule: Country = India → queue "India Sales", else → you. Generate a Web-to-Lead form and submit it from a local HTML file.</li>
+    <li><b>Convert.</b> Convert a lead in the UI and check the Account, Contact, Opportunity and mapped field. Then add a validation rule on Opportunity, see conversion fail, and fix the rule.</li>
+    <li><b>Opportunities.</b> Two record types and sales processes (New Business, Renewal) with different stages. Add a Path with guidance for two stages.</li>
+    <li><b>Products.</b> Create 3 products with standard prices and a custom price book "Partner Prices". Add products to an opportunity, enable Quotes, create two quotes, and sync one.</li>
+    <li><b>Forecasts.</b> Enable Collaborative Forecasts with the opportunity revenue type, make yourself a forecast user, and view the forecast by category.</li>
+    <li><b>Email-to-Case.</b> Set up On-Demand Email-to-Case with a routing address, send an email, and reply to see threading.</li>
+    <li><b>Case rules.</b> Case assignment rule: Priority = High → queue "Tier 2". Auto-response rule with a template. Escalation rule: High priority cases open 2 business hours → notify the queue owner.</li>
+    <li><b>Entitlements.</b> Enable Entitlement Management. Create milestone "First Response" (60 minutes) and an entitlement process with a warning at 75%. Create an Entitlement on an Account, then deploy example 5 and confirm new cases get milestones.</li>
+    <li><b>Omni-Channel.</b> Enable it, create a service channel for Case, a routing configuration, link it to the Tier 2 queue, and a presence status. Add Omni-Channel to a Service Console app and accept a case.</li>
+    <li><b>Knowledge.</b> Enable Lightning Knowledge, give yourself Knowledge User, create and publish an article in a "Laptops" data category, and attach it to a case. Run the example 6 query.</li>
+  </ol>
+</section>
+
+<!-- 10 -->
+<section id="interview">
+  <div class="sechead"><span class="label">10 · Interview prep</span><h2>Sales &amp; Service interview questions</h2></div>
+  <p>Answer out loud first, then open the model answer.</p>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 11 -->
+<section id="review">
+  <div class="sechead"><span class="label">11 · Week 1 review</span><h2>Rapid-fire review of Days 1–6</h2></div>
+  <p>Give each answer in one or two sentences. If you hesitate, revisit that day's page before Week 2.</p>
+  <div class="qa-tools">
+    <button class="btn" id="openAllR" type="button">Show all answers</button>
+    <button class="btn" id="closeAllR" type="button">Hide all answers</button>
+  </div>
+  <div id="rapid"></div>
+
+  <h3>Self-check: can you explain this without notes?</h3>
+  <p class="progress-line" id="checkCount">0 of 0 ticked</p>
+  <ul class="check" id="checklist"></ul>
+
+  <h3>Capstone: design it in 10 minutes</h3>
+  <div class="callout say"><span class="label">Practice prompt</span>
+    <p>"A consulting firm wants to track client projects in Salesforce. Each project belongs to an Account, has many team members (Contacts) and expenses. Managers see their team's projects; finance sees all budgets; interns never see budgets. Projects over ₹10 lakh need approval, and owners get a reminder a week before the end date. Walk me through your design."</p>
+    <p>Cover: objects and relationships (Day 1–2), roll-ups and validation (Day 2), profiles, permission sets and FLS (Day 3), OWD, roles and sharing rules (Day 4), flows (Day 5), approval process and reports (Day 6). You've built all of it in your labs.</p>
+  </div>
+  <div class="callout tip"><span class="label">Next (Day 8)</span>
+    <p>Week 2 starts: Apex language fundamentals. Data types, collections, OOP and exceptions.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const pre = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  pre.appendChild(code); fig.append(cap, pre); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+
+const QA = [
+ ["Basic","What happens when you convert a lead?",
+  `<p>In one transaction Salesforce creates or reuses an Account, creates or reuses a Contact, and optionally creates an Opportunity with the Contact as a contact role. The lead is marked converted with the new record IDs, campaign memberships and open activities move over, and the lead becomes read-only. Custom fields map according to lead field mapping.</p>`],
+ ["Basic","What's the difference between a lead and a contact?",
+  `<p>A lead is an unqualified prospect with company details on the same record and no Account. A contact is a qualified person linked to an Account. Leads become contacts through conversion.</p>`],
+ ["Basic","What are assignment, auto-response and escalation rules?",
+  `<p>Assignment rules set the owner of new leads or cases (user or queue) based on criteria, first match wins. Auto-response rules send an email template back to the submitter. Escalation rules reassign or notify when a case stays open past a time threshold, optionally within business hours. Each object has one active rule of each kind.</p>`],
+ ["Basic","What is Email-to-Case and Web-to-Case?",
+  `<p>Email-to-Case turns emails sent to a support address into cases and threads replies onto the same case. Web-to-Case is an HTML form that creates cases from your website, with a limit of 5,000 per 24 hours. Both run assignment and auto-response rules.</p>`],
+ ["Intermediate","Why can't a user add a product to an opportunity?",
+  `<p>Common reasons: the product has no active price book entry in the opportunity's price book; no standard price exists; the entry or product is inactive; with multi-currency, no entry exists in the opportunity's currency; or the user lacks permissions on products or price books.</p>`],
+ ["Intermediate","What's a synced quote?",
+  `<p>An opportunity can have many quotes, but only one syncs with it at a time. Line items on the synced quote and the opportunity stay in sync, so changes on one update the other. Syncing a different quote replaces the opportunity's products.</p>`],
+ ["Intermediate","Explain forecast categories.",
+  `<p>Pipeline, Best Case, Commit, Closed and Omitted. Each opportunity stage maps to one by default, and reps can override per opportunity. Forecasts roll up by category through the role hierarchy; Best Case usually includes Commit and Closed. You can rename the labels but can't add new categories.</p>`],
+ ["Intermediate","Revenue splits vs overlay splits?",
+  `<p>Both need team selling. Revenue splits divide real credit for the deal and must total 100%. Overlay splits give extra credit to supporting roles like sales engineers and can total more than 100%.</p>`],
+ ["Intermediate","How does a case get SLA timers?",
+  `<p>The case needs an EntitlementId pointing to an active entitlement with an entitlement process. When the case meets the process's entry criteria, milestones like First Response are created as CaseMilestone records with target dates based on business hours. Milestones complete when CompletionDate is set and can be paused with IsStopped or by status.</p>`],
+ ["Intermediate","Queue-based vs skills-based routing in Omni-Channel?",
+  `<p>Queue-based routes work in a queue to any available member, which is simple but leads to many queues when you need combinations like language and product. Skills-based matches required skills on the work to agents' skills and levels, with optional skills that drop after a timeout, configured through Omni-Channel flows or Apex.</p>`],
+ ["Advanced","What fires during lead conversion, and why do conversions fail?",
+  `<p>Lead update triggers fire (IsConverted flips); insert triggers, flows and validation rules fire on new Accounts, Contacts and Opportunities when "Enforce Validation and Triggers from Lead Convert" is on; duplicate rules run. Failures usually come from validation rules or required fields on the target objects, duplicate rules, or mapping type mismatches.</p>`],
+ ["Advanced","Do assignment rules run when you insert cases from Apex?",
+  `<p>No, not by default. Set <code>Database.DMLOptions.assignmentRuleHeader.useDefaultRule = true</code> (or a specific rule Id) and apply it with <code>setOptions</code> before insert. Similarly <code>emailHeader.triggerAutoResponseEmail</code> enables auto-responses.</p>`],
+ ["Scenario","Premium customers need a 1-hour first response in IST business hours, paused while waiting on the customer. Design it.",
+  `<p>Enable entitlements; create a Premium entitlement process with a First Response milestone of 60 minutes using IST business hours, warning actions at 75% to the team lead, and violation actions to escalate. Create entitlements on premium accounts. Auto-assign EntitlementId on case insert with a flow or trigger. Pause milestones when Status = Awaiting Customer. Complete First Response automatically on the first outbound email. Report on CaseMilestone IsViolated.</p>`],
+ ["Scenario","The sales team wants leads from India to go to one team and the rest round-robin. How?",
+  `<p>A lead assignment rule with an entry for Country = India assigned to an "India Sales" queue, and a final entry to a "Global Sales" queue. For true round-robin within the queue, use Omni-Channel routing for leads, a flow that assigns using a counter, or an AppExchange tool; assignment rules alone don't round-robin.</p>`]
+];
+const host = renderQA('qa', QA, 'q');
+document.getElementById('openAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+
+const RAPID = [
+ ["Day 1","Why do governor limits exist?", `<p>Because Salesforce is multi-tenant: orgs share resources, so limits stop one org's code from hurting others.</p>`],
+ ["Day 1","15- vs 18-character IDs?", `<p>15 is case-sensitive; 18 adds a checksum and is case-insensitive, safe for Excel and external systems.</p>`],
+ ["Day 1","Does hiding a field on the layout secure it?", `<p>No. Layouts only affect the record page. Field-level security controls access.</p>`],
+ ["Day 1","Dependent picklists: enforced on the API?", `<p>No, UI only. Use a validation rule to enforce it for integrations.</p>`],
+ ["Day 2","Three differences between lookup and master-detail?", `<p>Master-detail is required, deletes children with the parent, has no owner on the child (Controlled by Parent), and supports roll-up summaries. Lookup is optional with its own owner and sharing.</p>`],
+ ["Day 2","How many master-detail fields can an object have?", `<p>Two.</p>`],
+ ["Day 2","Validation rule returns true. What happens?", `<p>The save is blocked and the error message shows. True means the data is invalid.</p>`],
+ ["Day 2","How do you roll up over a lookup?", `<p>Record-triggered flow, Apex trigger with an aggregate query (handle reparenting and delete), or DLRS.</p>`],
+ ["Day 3","Profile vs permission set?", `<p>One profile per user with layouts, login hours and IPs; many permission sets that only add permissions and can expire.</p>`],
+ ["Day 3","What does muting do?", `<p>Removes permissions granted by other permission sets inside the same permission set group only.</p>`],
+ ["Day 3","Does Apex respect FLS by default?", `<p>No. Use WITH USER_MODE, AccessLevel.USER_MODE or Security.stripInaccessible.</p>`],
+ ["Day 3","Freeze vs deactivate?", `<p>Freeze blocks login but keeps the license; deactivate blocks login and frees the license. Users can't be deleted.</p>`],
+ ["Day 4","What can reduce record access below sharing?", `<p>Only restriction rules. Everything else in the sharing model adds access.</p>`],
+ ["Day 4","Do peers in the same role see each other's records?", `<p>Not through the hierarchy. Use a sharing rule or group.</p>`],
+ ["Day 4","What happens to manual shares on owner change?", `<p>They're deleted. Apex sharing reasons on custom objects survive.</p>`],
+ ["Day 4","with sharing enforces what?", `<p>Record-level sharing only, not object permissions or FLS.</p>`],
+ ["Day 5","Before-save vs after-save flow?", `<p>Before-save updates the same record without DML, fastest. After-save handles related records, actions and scheduled paths.</p>`],
+ ["Day 5","Number one flow anti-pattern?", `<p>Get/Update/Create/Delete Records inside a loop.</p>`],
+ ["Day 5","Why does an invocable method take a List?", `<p>Salesforce batches many flow interviews into one call, so the method must be bulk-safe.</p>`],
+ ["Day 5","What context do record-triggered flows run in?", `<p>System context without sharing.</p>`],
+ ["Day 6","Validation rules or before triggers first?", `<p>Before-save flows, then before triggers, then validation rules.</p>`],
+ ["Day 6","When are emails and async jobs run?", `<p>After the transaction commits. If it fails, they never run.</p>`],
+ ["Day 6","Import Wizard vs Data Loader record limits?", `<p>Import Wizard up to 50,000; Data Loader up to 5 million.</p>`],
+ ["Day 6","Static vs dynamic dashboard?", `<p>Static runs as one user for all viewers; dynamic runs as the logged-in user.</p>`]
+];
+const rhost = renderQA('rapid', RAPID, 'r');
+document.getElementById('openAllR').onclick = () => rhost.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAllR').onclick = () => rhost.querySelectorAll('details').forEach(d => d.open = false);
+
+const CHECK = [
+ "Multi-tenancy and metadata-driven design", "Record types vs page layouts vs Lightning pages",
+ "Dynamic Forms and compact layouts", "Global value sets and dependent picklists",
+ "Lookup vs master-detail, and converting between them", "Junction objects and primary master",
+ "Roll-up summaries and their limits", "Formula fields and cross-object formulas",
+ "Validation rules with a custom-permission bypass", "Login hours, IP ranges, trusted IPs, MFA",
+ "Profiles, permission sets, groups, muting", "Object permissions incl. View All / Modify All",
+ "Field-level security and how it combines with layouts", "OWD levels and Grant Access Using Hierarchies",
+ "Role hierarchy and sharing rules", "Manual sharing, teams, implicit sharing",
+ "Restriction vs scoping rules", "Apex managed sharing and share tables",
+ "All flow types and before vs after save", "Fault paths and bulk-safe flows",
+ "The full order of execution", "Approval processes",
+ "Matching and duplicate rules", "Data Loader vs Import Wizard, External ID upserts",
+ "Report types, formats, cross filters, buckets", "Static vs dynamic dashboards",
+ "Lead conversion and field mapping", "Products, price books, quotes, forecasts",
+ "Case channels and case rules", "Entitlements, milestones, Omni-Channel, Knowledge"
+];
+const KEY = 'day7-week1-check';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const ul = document.getElementById('checklist');
+CHECK.forEach((txt, i) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<label><input type="checkbox" id="chk${i}" ${saved[i] ? 'checked' : ''}><span>${txt}</span></label>`;
+  ul.appendChild(li);
+});
+function count() {
+  const n = ul.querySelectorAll('input:checked').length;
+  document.getElementById('checkCount').textContent = `${n} of ${CHECK.length} ticked`;
+}
+ul.addEventListener('change', e => {
+  const i = e.target.id.replace('chk', '');
+  if (e.target.checked) saved[i] = 1; else delete saved[i];
+  try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (err) {}
+  count();
+});
+count();
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

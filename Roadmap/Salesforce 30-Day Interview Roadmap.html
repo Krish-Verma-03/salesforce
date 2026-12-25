@@ -1,0 +1,280 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Salesforce 30-Day Interview Roadmap</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one column, four week bands, each day a collapsible row; reference panel at the end */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --admin:#7a4fd0; --admin-soft:#efe8fb; --dev:#0f8a6a; --dev-soft:#e2f4ee; --rev:#b5641a; --rev-soft:#fbeedf;
+  --done:#1f9d55;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --admin:#b49af0; --admin-soft:#2a2240; --dev:#4fcfa8; --dev-soft:#15302a; --rev:#e9a35f; --rev-soft:#33261a; --done:#4cd38a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --admin:#b49af0; --admin-soft:#2a2240; --dev:#4fcfa8; --dev-soft:#15302a; --rev:#e9a35f; --rev-soft:#33261a; --done:#4cd38a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:32px 64px}
+.wrap{max-width:920px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:800}
+h2{font-size:1.25rem;font-weight:800}
+.lede{color:var(--muted);max-width:64ch;margin:6px 0 0}
+.mono{font-family:var(--f-mono);font-size:.8rem}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+header{display:flex;flex-direction:column;gap:18px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end}
+.ctl{display:flex;flex-direction:column;gap:4px}
+input[type=date]{font:inherit;font-size:.95rem;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{font:600 .85rem var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.progress{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.bar{height:10px;background:var(--accent-soft);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.pct{font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums}
+.weekbars{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.wb{display:flex;flex-direction:column;gap:4px;font-size:.85rem}
+.wb .bar{height:6px}
+.daily{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.slot{border-top:3px solid var(--accent);background:var(--surface);padding:10px 12px;border-radius:0 0 8px 8px}
+.slot b{font-family:var(--f-display);display:block}
+.slot span{color:var(--muted);font-size:.88rem}
+section.week{display:flex;flex-direction:column;gap:10px}
+.weekhead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:8px}
+.weekhead p{margin:0;color:var(--muted);font-size:.95rem}
+details.day{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+details.day.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+details.day.complete summary .ttl{color:var(--muted)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;padding:12px 14px}
+summary::-webkit-details-marker{display:none}
+.dnum{font-family:var(--f-mono);font-weight:600;font-size:.8rem;text-align:center;line-height:1.2;min-width:52px;padding:6px 4px;border-radius:6px;background:var(--bg);font-variant-numeric:tabular-nums}
+.dnum small{display:block;font-weight:400;color:var(--muted);font-size:.7rem}
+.ttl{font-family:var(--f-display);font-weight:700;font-size:1rem;min-width:0}
+.meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.pill{font:600 .68rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 8px;border-radius:999px}
+.t-Admin{background:var(--admin-soft);color:var(--admin)}
+.t-Dev{background:var(--dev-soft);color:var(--dev)}
+.t-Review{background:var(--rev-soft);color:var(--rev)}
+.cnt{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.cnt.full{color:var(--done);font-weight:600}
+.body{padding:2px 14px 16px;display:grid;grid-template-columns:1.4fr 1fr;gap:16px 24px;border-top:1px dashed var(--line)}
+.body>div{min-width:0}
+.body h3{font-size:.72rem;font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 0 6px;font-weight:600}
+ul.topics{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+ul.topics label{display:flex;gap:9px;align-items:flex-start;cursor:pointer;padding:3px 0}
+ul.topics input{margin-top:5px;accent-color:var(--done);width:16px;height:16px;flex:none}
+ul.topics input:checked+span{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.lab{background:var(--bg);border-radius:8px;padding:10px 12px;font-size:.95rem}
+ol.qs{margin:0;padding-left:20px;font-size:.95rem;display:flex;flex-direction:column;gap:4px}
+.ref{font-family:var(--f-mono);font-size:.76rem;color:var(--accent);word-break:break-word}
+.refpanel{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card ol{margin:8px 0 0;padding-left:22px;font-size:.93rem;display:flex;flex-direction:column;gap:3px}
+.tbl{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.empty{color:var(--muted);font-style:italic;padding:8px 0}
+.reset{font:600 .8rem var(--f-body);background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;padding:0}
+@media (max-width:680px){
+  .body,.refpanel{grid-template-columns:1fr}
+  summary{grid-template-columns:auto 1fr}
+  .meta{grid-column:2;justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <span class="label">Admin + Developer · 30 days · basics to advanced</span>
+    <h1>Salesforce 30-Day Interview Roadmap</h1>
+    <p class="lede">Four themed weeks plus two days of mock interviews and final revision. Tick topics as you finish them; your progress stays in this browser. Each day lists the hands-on lab, the questions you should be able to answer, and the matching guide in your Interview Preparation project.</p>
+  </div>
+  <div class="controls">
+    <div class="ctl"><label class="label" for="start">Start date</label><input type="date" id="start"></div>
+    <div class="ctl"><span class="label">Show</span>
+      <div class="filters" role="group" aria-label="Filter days">
+        <button id="f-all" data-f="all" aria-pressed="true">All</button>
+        <button id="f-admin" data-f="Admin" aria-pressed="false">Admin</button>
+        <button id="f-dev" data-f="Dev" aria-pressed="false">Developer</button>
+        <button id="f-open" data-f="open" aria-pressed="false">Not finished</button>
+      </div>
+    </div>
+  </div>
+  <div class="progress">
+    <div class="bar"><i id="totbar"></i></div><span class="pct" id="totpct">0%</span>
+    <div class="weekbars" id="weekbars"></div>
+  </div>
+</header>
+
+<section>
+  <h2 style="margin-bottom:10px">A day's routine (≈4 hours)</h2>
+  <div class="daily">
+    <div class="slot"><b>1h · Concepts</b><span>Read the day's topics in your project guide and Salesforce docs.</span></div>
+    <div class="slot"><b>1.5h · Hands-on</b><span>Build the lab in a free Developer Edition org or Trailhead playground.</span></div>
+    <div class="slot"><b>45m · Interview Qs</b><span>Answer the listed questions out loud, then in writing.</span></div>
+    <div class="slot"><b>15m · Recap</b><span>Write 5 one-line notes; skim yesterday's notes too.</span></div>
+  </div>
+</section>
+
+<div id="weeks"></div>
+
+<section>
+  <h2 style="margin-bottom:10px">Must-know reference</h2>
+  <div class="refpanel">
+    <div class="card"><span class="label">Order of execution (save)</span>
+      <ol>
+        <li>Load record; apply new values; system validation</li>
+        <li>Before-save record-triggered flows</li>
+        <li><b>Before</b> triggers</li>
+        <li>System + custom validation rules</li>
+        <li>Duplicate rules</li>
+        <li>Record saved (not committed)</li>
+        <li><b>After</b> triggers</li>
+        <li>Assignment, auto-response rules</li>
+        <li>Workflow rules (field update re-runs update triggers once)</li>
+        <li>Escalation rules, processes, after-save flows</li>
+        <li>Entitlement rules; roll-up summaries recalc parent</li>
+        <li>Criteria-based sharing; commit; post-commit (emails, async)</li>
+      </ol>
+    </div>
+    <div class="card"><span class="label">Per-transaction governor limits</span>
+      <div class="tbl"><table>
+        <thead><tr><th>Limit</th><th>Sync</th><th>Async</th></tr></thead>
+        <tbody>
+          <tr><td>SOQL queries</td><td class="n">100</td><td class="n">200</td></tr>
+          <tr><td>Rows retrieved by SOQL</td><td class="n">50,000</td><td class="n">50,000</td></tr>
+          <tr><td>DML statements</td><td class="n">150</td><td class="n">150</td></tr>
+          <tr><td>Rows processed by DML</td><td class="n">10,000</td><td class="n">10,000</td></tr>
+          <tr><td>CPU time</td><td class="n">10 s</td><td class="n">60 s</td></tr>
+          <tr><td>Heap size</td><td class="n">6 MB</td><td class="n">12 MB</td></tr>
+          <tr><td>Callouts</td><td class="n">100</td><td class="n">100</td></tr>
+          <tr><td>@future calls</td><td class="n">50</td><td class="n">0 from future/batch</td></tr>
+          <tr><td>Queueable jobs enqueued</td><td class="n">50</td><td class="n">1</td></tr>
+          <tr><td>SOSL queries</td><td class="n">20</td><td class="n">20</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <p style="margin-top:14px"><button class="reset" id="reset">Clear all ticks</button></p>
+</section>
+</div>
+
+<script>
+const REF = "salesforce-bootcamp/";
+const WEEKS = [
+ {n:1,title:"Admin foundations & data model",goal:"Speak fluently about the platform, data model, security and declarative automation."},
+ {n:2,title:"Apex core & async",goal:"Write bulk-safe Apex, triggers, async jobs and tests without looking anything up."},
+ {n:3,title:"LWC, integration & secure code",goal:"Build an LWC backed by Apex and a callout, and explain every integration option."},
+ {n:4,title:"Advanced, DevOps & interview mode",goal:"Handle scale, architecture and scenario questions; rehearse under interview conditions."}
+];
+const DAYS = [
+// WEEK 1
+{w:1,t:"Admin",title:"Platform & objects",topics:["Multi-tenant architecture, metadata-driven platform, editions & orgs","Standard vs custom objects, field types, record types, page layouts, Lightning record pages","App Builder, compact layouts, dynamic forms","Picklists: global value sets, dependent picklists"],lab:"Create a 'Project' app with 2 custom objects, record types and a Lightning record page with dynamic forms.",qs:["What does multi-tenancy mean for how we write code?","Record type vs page layout: when do you need each?"],ref:"Chunk_01_Data_Model_and_Architecture.md"},
+{w:1,t:"Admin",title:"Relationships, formulas & validation",topics:["Lookup vs master-detail (delete, sharing, ownership, roll-ups)","Many-to-many with junction objects; hierarchical & external lookups","Roll-up summary fields and their limits","Formula fields, cross-object formulas, validation rules, Schema Builder"],lab:"Build a junction object between Project and Contact; add a roll-up summary and two validation rules.",qs:["Can you convert lookup to master-detail? What has to be true?","How do you roll up over a lookup relationship?"],ref:"Chunk_01_Data_Model_and_Architecture.md"},
+{w:1,t:"Admin",title:"Security I: who can see what object/field",topics:["Org access: login hours, IP ranges, MFA, session settings","Profiles vs permission sets vs permission set groups; muting","Object-level and field-level security","User management, freeze vs deactivate, delegated admin"],lab:"Create a minimum-access profile and grant all access through permission set groups.",qs:["Why is Salesforce moving permissions off profiles?","A user can't see a field. Walk me through troubleshooting."],ref:"Chunk_08_Security_Identity_Access.md"},
+{w:1,t:"Admin",title:"Security II: record-level sharing",topics:["OWD, grant access using hierarchies","Role hierarchy, sharing rules (owner & criteria based), manual sharing","Account/Opportunity/Case teams, territory management basics","Implicit sharing, restriction rules, sharing sets for Experience Cloud"],lab:"Set Opportunity OWD to Private, then open access back up with a role hierarchy and a criteria-based sharing rule.",qs:["OWD is Private but a user still sees a record. Why?","Difference between restriction rules and sharing rules?"],ref:"Chunk_08_Security_Identity_Access.md"},
+{w:1,t:"Admin",title:"Flows in depth",topics:["Record-triggered flows: before-save vs after-save","Screen, scheduled, autolaunched and platform-event flows; subflows","Fault paths, bulkification in flows, avoiding DML/queries in loops","Workflow/Process Builder retirement and migration"],lab:"Build a before-save flow that sets a field and an after-save flow that creates a Task, both with fault paths.",qs:["When would you choose a trigger over a flow?","Why is before-save faster than after-save?"],ref:"Chunk_10_Declarative_Automation.md"},
+{w:1,t:"Admin",title:"Order of execution, data & reports",topics:["Order of execution end to end (learn the reference card below)","Approval processes, duplicate and matching rules","Data Import Wizard vs Data Loader, upsert with external IDs","Report types, summary/matrix/joined reports, dashboards, dynamic dashboards"],lab:"Load 500 records with Data Loader using an external ID upsert, then build a matrix report and a dashboard.",qs:["Recite the order of execution.","Why use an external ID for data loads?"],ref:"Chunk_10_Declarative_Automation.md"},
+{w:1,t:"Admin",title:"Sales & Service Cloud + week review",topics:["Lead conversion, opportunity stages, products, price books, quotes, forecasting","Cases, assignment/escalation rules, Email-to-Case, Web-to-Case","Entitlements & milestones, Omni-Channel routing, Knowledge","Week 1 review: re-answer every question from days 1–6"],lab:"Configure Email-to-Case with an assignment rule and an entitlement process with one milestone.",qs:["What happens to fields on lead conversion?","How does Omni-Channel decide who gets a case?"],ref:"Chunk_05_Sales_Cloud.md · Chunk_06_Service_Cloud.md"},
+// WEEK 2
+{w:2,t:"Dev",title:"Apex language fundamentals",topics:["Primitive types, sObjects, List / Set / Map and when to use each","Classes, interfaces, abstract & virtual, inheritance, polymorphism","Static vs instance, constructors, access modifiers","Exceptions: built-in, custom, try/catch/finally"],lab:"Write a Map<Id, List<Contact>> builder and a custom exception class; run via Anonymous Apex.",qs:["Interface vs abstract class in Apex?","Why do maps matter for bulkification?"],ref:"Chunk_02_Apex_Programmatic_Core.md"},
+{w:2,t:"Dev",title:"SOQL & SOSL",topics:["Parent-to-child and child-to-parent relationship queries","Aggregate queries, GROUP BY, HAVING; LIMIT/OFFSET","Dynamic SOQL, bind variables, Database.queryWithBinds, SOQL injection","SOSL vs SOQL; FOR UPDATE record locking"],lab:"Write 10 queries covering each pattern, including one semi-join and one aggregate.",qs:["When is SOSL the better choice?","How do you prevent SOQL injection?"],ref:"Chunk_02_Apex_Programmatic_Core.md"},
+{w:2,t:"Dev",title:"DML, transactions & governor limits",topics:["DML statements vs Database methods, allOrNone, SaveResult","Savepoints and rollback; mixed DML error","Governor limits (reference card) and the Limits class","Bulkification patterns: no SOQL/DML in loops, collections first"],lab:"Refactor a deliberately bad loop with SOQL+DML inside it to stay within limits for 200 records.",qs:["insert vs Database.insert(list,false)?","What causes MIXED_DML_OPERATION and how do you fix it?"],ref:"Chunk_02_Apex_Programmatic_Core.md"},
+{w:2,t:"Dev",title:"Triggers & frameworks",topics:["Trigger events and context variables (new, old, newMap, oldMap, operationType)","One trigger per object + handler class framework","Recursion control, bypass via custom metadata / custom permission","addError, before vs after usage rules"],lab:"Build an Account trigger with a handler that rolls up open Opportunity amounts, recursion-safe and bulk-safe.",qs:["Why one trigger per object?","How do you stop a trigger from running recursively?"],ref:"Chunk_02_Apex_Programmatic_Core.md"},
+{w:2,t:"Dev",title:"Async Apex I: future & Queueable",topics:["@future: primitive params, callout=true, limits","Queueable: sObject params, chaining, job IDs","Transaction Finalizers for Queueable","Choosing between future and Queueable"],lab:"Convert an @future callout into a chained Queueable with a Finalizer that logs failures.",qs:["Why can't @future accept sObjects?","How many Queueables can you chain?"],ref:"Chunk_03_Asynchronous_Apex.md"},
+{w:2,t:"Dev",title:"Async Apex II: Batch & Schedulable",topics:["Batch: start/execute/finish, scope size, QueryLocator vs Iterable","Database.Stateful, Database.AllowsCallouts, chaining batches","Schedulable & cron expressions, Apex Flex Queue","Monitoring: AsyncApexJob, Apex Jobs page"],lab:"Write a batch that archives Cases older than 2 years, plus a scheduler that runs it nightly.",qs:["Max records a QueryLocator can return?","When do you need Database.Stateful?"],ref:"Chunk_03_Asynchronous_Apex.md"},
+{w:2,t:"Dev",title:"Apex testing + week review",topics:["@isTest, @testSetup, test data factory, SeeAllData","Test.startTest/stopTest and async in tests; System.runAs","HttpCalloutMock, StubProvider, Assert class","75% coverage rule vs meaningful assertions; Week 2 review"],lab:"Reach 90%+ coverage on your trigger, Queueable and batch with real assertions.",qs:["What does Test.stopTest do to async jobs?","How do you test a callout?"],ref:"Chunk_09_Testing_and_Code_Quality.md"},
+// WEEK 3
+{w:3,t:"Dev",title:"LWC fundamentals",topics:["Component bundle: HTML, JS, meta.xml, CSS","Decorators @api, @track, @wire; reactivity rules","Lifecycle hooks: constructor, connectedCallback, renderedCallback, disconnectedCallback, errorCallback","Template directives: lwc:if/elseif/else, for:each, iterator, lwc:ref"],lab:"Build a contact-card component exposed on record pages with a configurable @api property.",qs:["When is @track still needed?","Order of lifecycle hooks for parent and child?"],ref:"Chunk_04_LWC_and_Modern_UI.md"},
+{w:3,t:"Dev",title:"LWC data access",topics:["Lightning Data Service: lightning-record-form/edit/view","uiRecordApi: getRecord, updateRecord, getFieldValue","@wire Apex vs imperative Apex; cacheable=true; refreshApex","Error handling and loading states"],lab:"Build a datatable of related Opportunities with inline edit via LDS and refreshApex.",qs:["Wire vs imperative: which and why?","Why can't a cacheable method do DML?"],ref:"Chunk_04_LWC_and_Modern_UI.md"},
+{w:3,t:"Dev",title:"LWC communication & ecosystem",topics:["Child-to-parent CustomEvent; bubbles & composed","Parent-to-child via @api properties and methods","Lightning Message Service across DOM trees","Navigation, toasts, Shadow DOM, Jest basics, Aura vs LWC, Visualforce essentials"],lab:"Two unrelated components on one page talking via LMS; add one Jest test.",qs:["How do sibling components communicate?","When would you still use Aura or Visualforce?"],ref:"Chunk_04_LWC_and_Modern_UI.md"},
+{w:3,t:"Dev",title:"Integration I: callouts & APIs",topics:["REST vs SOAP; HttpRequest/HttpResponse; JSON serialize/deserialize","Named Credentials + External Credentials, Remote Site Settings","Apex REST (@RestResource) and SOAP web services","Connected Apps and OAuth flows (web server, JWT bearer, client credentials)"],lab:"Call a public REST API through a Named Credential and expose one @RestResource endpoint.",qs:["Why use Named Credentials?","Which OAuth flow for server-to-server?"],ref:"Chunk_07_Integration_and_Messaging_APIs.md"},
+{w:3,t:"Dev",title:"Integration II: events & bulk",topics:["Platform Events: publish/subscribe, publish behavior","Change Data Capture, Pub/Sub API, Streaming API","Bulk API 2.0, Composite API, Outbound Messages","Integration patterns: request-reply, fire-and-forget, batch sync, remote call-in; Salesforce Connect"],lab:"Publish a Platform Event from Apex and handle it with a trigger and a flow.",qs:["Platform Events vs CDC?","How do you integrate 5 million records nightly?"],ref:"Chunk_07_Integration_and_Messaging_APIs.md"},
+{w:3,t:"Dev",title:"Secure Apex & LWC",topics:["with / without / inherited sharing","CRUD/FLS: WITH USER_MODE, AccessLevel.USER_MODE, Security.stripInaccessible","Apex managed sharing (Share objects, row cause)","XSS, CSRF, Lightning Web Security, Shield basics"],lab:"Make your Week 2 classes respect sharing and FLS; write a test proving it with System.runAs.",qs:["Default sharing mode of a class with no keyword?","USER_MODE vs WITH SECURITY_ENFORCED?"],ref:"Chunk_08_Security_Identity_Access.md"},
+{w:3,t:"Review",title:"Mini project + week review",topics:["Build: LWC → Apex controller → callout → saves data → trigger → test class","Debugging: debug logs, checkpoints, Developer Console, VS Code Replay Debugger","Re-answer every question from days 15–20","Write a 2-minute explanation of your mini project's architecture"],lab:"Ship the end-to-end mini project in your dev org; push it to GitHub to show in interviews.",qs:["Walk me through a feature you built end to end.","How did you debug your last production issue?"],ref:"Salesforce_Master_Prep_Guide.md"},
+// WEEK 4
+{w:4,t:"Dev",title:"Large data volumes & performance",topics:["Selective queries, standard vs custom indexes, Query Plan tool","Data skew: account, ownership, lookup","Skinny tables, Big Objects, archiving strategy","Platform Cache, CPU time optimization"],lab:"Run the Query Plan tool on 3 queries and rewrite one non-selective query to be selective.",qs:["What makes a query selective?","How do you avoid ownership skew?"],ref:"Chunk_11_LDV_and_Optimization.md"},
+{w:4,t:"Dev",title:"Design patterns & architecture",topics:["Apex Enterprise Patterns: Service, Domain, Selector, Unit of Work (fflib)","Singleton, Factory, Strategy in Apex","Custom Metadata vs Custom Settings vs Custom Labels","SOLID, separation of concerns, code review checklist"],lab:"Refactor your trigger handler into Service + Selector classes; move config to Custom Metadata.",qs:["Custom metadata vs hierarchy custom setting?","Explain a design pattern you used."],ref:"Chunk_09_Testing_and_Code_Quality.md"},
+{w:4,t:"Both",title:"Deployment & DevOps",topics:["Sandbox types and refresh; change sets and their limits","Salesforce CLI, scratch orgs, source tracking, metadata API","Unlocked vs managed packages, DevOps Center","Git branching, CI/CD pipelines, Copado/Gearset awareness"],lab:"Retrieve your project with the CLI, commit to Git, and deploy to a second org with a validation run.",qs:["Full vs Partial vs Developer sandbox?","How do you deploy only specific tests?"],ref:"Chunk_12_Deployment_DevOps_Tools.md"},
+{w:4,t:"Both",title:"Industry clouds & AI (match the JD)",topics:["OmniStudio: FlexCards, OmniScripts, Integration Procedures, Data Mappers","Revenue Cloud / CPQ basics: products, pricing, quotes","Agentforce, Einstein, Prompt Builder fundamentals","Experience Cloud basics"],lab:"Skim the job description; pick the cloud it names and build one small example.",qs:["OmniScript vs Screen Flow?","Integration Procedure vs Apex callout?"],ref:"OmniStudio_Zero_to_Interview_Ready.md · Revenue_Cloud_FastTrack_Guide.md"},
+{w:4,t:"Review",title:"Scenario-based questions",topics:["Design: prevent duplicates, roll-up on lookup, approval with dynamic approvers","Sharing scenarios: give a team read access without changing OWD","Integration scenarios: retries, idempotency, error logging","Trigger vs flow vs batch decision questions"],lab:"Write a one-paragraph solution for 10 scenarios; time yourself at 3 minutes each.",qs:["A batch hits 'UNABLE_TO_LOCK_ROW'. What do you do?","Design a nightly sync from an ERP."],ref:"Salesforce_Master_Prep_Guide.md"},
+{w:4,t:"Dev",title:"Live coding drills",topics:["Write from blank: bulk trigger + handler (20 min)","Write from blank: batch class + test (20 min)","Write from blank: LWC with wire + imperative call (25 min)","Common traps: null checks, governor limits, sharing keywords"],lab:"Do each drill twice, no autocomplete the first time.",qs:["Write a trigger that prevents deleting an Account with open Cases.","Find the second-highest Amount without ORDER BY limits tricks."],ref:"Salesforce_Interview_Cheat_Sheet.md"},
+{w:4,t:"Review",title:"Mock interview 1: Admin + Apex",topics:["60-min mock: 20 admin, 30 Apex, 10 scenarios","Record yourself; note every hesitation","Build a gap list and revisit those topics","Re-memorize order of execution and limits"],lab:"Ask a colleague or use Claude to run a timed mock interview.",qs:["Tell me about yourself (90 seconds).","Explain sharing model to a non-technical person."],ref:"Salesforce_Interview_Cheat_Sheet.md"},
+{w:4,t:"Review",title:"Mock interview 2: LWC + integration",topics:["60-min mock: LWC, integration, security, DevOps","Prepare 3 STAR stories: a hard bug, a design decision, a conflict","Resume walkthrough: every line you can defend","Questions to ask the interviewer"],lab:"Second recorded mock; compare against mock 1.",qs:["Describe your most complex integration.","What would you improve in your last project?"],ref:"Salesforce_Master_Prep_Guide.md"},
+{w:4,t:"Review",title:"Final revision & rest",topics:["Read the cheat sheet once, top to bottom","Close the remaining gap-list items","Light review of your notes only, no new topics","Prepare interview setup, sleep early"],lab:"No lab. Rest is part of the plan.",qs:["Why Salesforce development?","Where do you see yourself in 2 years?"],ref:"Salesforce_Interview_Cheat_Sheet.md"}
+];
+DAYS.forEach((d,i)=>d.n=i+1);
+
+const KEY="sf30-ticks", SKEY="sf30-start";
+const load=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let ticks=load(KEY,{}); let start=load(SKEY,"2026-10-30"); let filter="all";
+const startEl=document.getElementById("start"); startEl.value=start;
+
+const fmt=d=>d.toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+const dow=d=>d.toLocaleDateString("en-IN",{weekday:"short"});
+function dateFor(n){const [y,m,dd]=start.split("-").map(Number);return new Date(y,m-1,dd+n-1)}
+function todayIdx(){const t=new Date();t.setHours(0,0,0,0);const [y,m,dd]=start.split("-").map(Number);return Math.round((t-new Date(y,m-1,dd))/864e5)+1}
+const doneCount=d=>d.topics.filter((_,i)=>ticks[d.n+"-"+i]).length;
+const trackMatch=d=>filter==="all"||filter==="open"?true:(d.t===filter||d.t==="Both");
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function render(){
+  const ti=todayIdx(); const host=document.getElementById("weeks"); const openSet=new Set([...host.querySelectorAll("details[open]")].map(e=>e.dataset.n));
+  const first=!host.dataset.done;
+  host.innerHTML="";
+  WEEKS.forEach(w=>{
+    const days=DAYS.filter(d=>d.w===w.n&&trackMatch(d)&&(filter!=="open"||doneCount(d)<d.topics.length));
+    const sec=document.createElement("section"); sec.className="week";
+    const s=dateFor(DAYS.find(d=>d.w===w.n).n), e=dateFor(DAYS.filter(d=>d.w===w.n).slice(-1)[0].n);
+    sec.innerHTML=`<div class="weekhead"><span class="label">Week ${w.n} · ${fmt(s)} – ${fmt(e)}</span><h2>${w.title}</h2><p>${w.goal}</p></div>`;
+    if(!days.length) sec.insertAdjacentHTML("beforeend",`<div class="empty">Nothing left here for this filter.</div>`);
+    days.forEach(d=>{
+      const dc=doneCount(d), full=dc===d.topics.length, dt=dateFor(d.n);
+      const el=document.createElement("details"); el.className="day"+(d.n===ti?" today":"")+(full?" complete":""); el.dataset.n=d.n;
+      if(openSet.has(String(d.n))||(first&&(d.n===ti||(ti<1&&d.n===1)))) el.open=true;
+      const tag=d.t==="Both"?`<span class="pill t-Admin">Admin</span><span class="pill t-Dev">Dev</span>`:`<span class="pill t-${d.t}">${d.t==="Dev"?"Developer":d.t}</span>`;
+      el.innerHTML=`<summary><span class="dnum">DAY ${d.n}<small>${dow(dt)} ${fmt(dt)}</small></span><span class="ttl">${esc(d.title)}${d.n===ti?' <span class="pill" style="background:var(--accent-soft);color:var(--accent)">Today</span>':''}</span><span class="meta">${tag}<span class="cnt${full?" full":""}">${dc}/${d.topics.length}</span></span></summary>
+      <div class="body"><div><h3>Topics</h3><ul class="topics">${d.topics.map((t,i)=>`<li><label><input type="checkbox" id="c${d.n}-${i}" data-k="${d.n}-${i}" ${ticks[d.n+"-"+i]?"checked":""}><span>${esc(t)}</span></label></li>`).join("")}</ul>
+      <h3>Hands-on lab</h3><div class="lab">${esc(d.lab)}</div></div>
+      <div><h3>Be ready to answer</h3><ol class="qs">${d.qs.map(q=>`<li>${esc(q)}</li>`).join("")}</ol>
+      <h3>Project guide</h3><div class="ref">${esc(d.ref)}</div></div></div>`;
+      sec.appendChild(el);
+    });
+    host.appendChild(sec);
+  });
+  host.dataset.done="1";
+  progress();
+}
+function progress(){
+  const all=DAYS.reduce((a,d)=>a+d.topics.length,0), done=DAYS.reduce((a,d)=>a+doneCount(d),0);
+  const p=Math.round(done/all*100); document.getElementById("totbar").style.width=p+"%";
+  document.getElementById("totpct").textContent=`${p}% · ${done}/${all} topics`;
+  document.getElementById("weekbars").innerHTML=WEEKS.map(w=>{const ds=DAYS.filter(d=>d.w===w.n);const a=ds.reduce((x,d)=>x+d.topics.length,0),b=ds.reduce((x,d)=>x+doneCount(d),0);const q=Math.round(b/a*100);return `<div class="wb"><span><b>Week ${w.n}</b> <span class="cnt">${q}%</span></span><div class="bar"><i style="width:${q}%"></i></div></div>`}).join("");
+}
+document.getElementById("weeks").addEventListener("change",e=>{
+  const k=e.target.dataset.k; if(!k) return; if(e.target.checked) ticks[k]=1; else delete ticks[k]; save(KEY,ticks);
+  const det=e.target.closest("details"); const d=DAYS[det.dataset.n-1]; const dc=doneCount(d), full=dc===d.topics.length;
+  const c=det.querySelector(".cnt"); c.textContent=`${dc}/${d.topics.length}`; c.classList.toggle("full",full); det.classList.toggle("complete",full); progress();
+});
+startEl.addEventListener("change",()=>{if(startEl.value){start=startEl.value;save(SKEY,start);render()}});
+document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.f;document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}));
+let armed=false; const rb=document.getElementById("reset");
+rb.addEventListener("click",()=>{if(!armed){armed=true;rb.textContent="Click again to clear every tick";setTimeout(()=>{armed=false;rb.textContent="Clear all ticks"},4000);return}ticks={};save(KEY,ticks);armed=false;rb.textContent="Clear all ticks";render()});
+render();
+</script>
+
+</body></html>

@@ -1,0 +1,474 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 30: Final Revision</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<style>
+p code,li code,td code{overflow-wrap:anywhere;word-break:break-word}
+.week{margin:18px 0}
+.week h3{margin-bottom:8px}
+.cl{list-style:none;padding:0;margin:8px 0}
+.cl li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:6px 0}
+.cl input{margin-top:4px;accent-color:var(--accent);flex:none;width:16px;height:16px}
+.cl li.done span{text-decoration:line-through;color:var(--muted)}
+.cl .tagx{font:600 .64rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:999px;background:var(--q-soft);color:var(--q);margin-right:6px}
+.cl .tagx.gap{background:var(--warn-soft);color:var(--warn)}
+.bar{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--tip);width:0;transition:width .3s}
+.paste{width:100%;min-height:120px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:400 .85rem/1.5 var(--f-mono);box-sizing:border-box}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+.muted{color:var(--muted)}
+.index{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:10px 0}
+.index a{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);text-decoration:none;font:500 .9rem/1.35 var(--f-body)}
+.index a:hover,.index a:focus-visible{border-color:var(--accent)}
+.index a b{display:block;font:700 .72rem var(--f-mono);color:var(--accent);letter-spacing:.04em;margin-bottom:2px}
+.wk{font:700 .78rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 4px}
+</style>
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 30 contents</span>
+  <a href="#today"><span>01</span>Today's plan</a>
+  <a href="#cheat"><span>02</span>One-pass cheat sheet</a>
+  <a href="#gaps"><span>03</span>Close the gap list</a>
+  <a href="#why"><span>04</span>The last two questions</a>
+  <a href="#setup"><span>05</span>Interview-day checklist</a>
+  <a href="#during"><span>06</span>During the interview</a>
+  <a href="#rest"><span>07</span>Rest</a>
+  <a href="#index"><span>08</span>All 30 days</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 4 · Advanced, DevOps &amp; interview mode</span>
+  <h1>Day 30: Final revision &amp; rest</h1>
+  <p class="lede">You've covered the platform, admin, Apex, async, testing, LWC, integration, security, scale, architecture, DevOps, industry clouds, scenarios, live coding and two mocks. Today is not for new topics. Read the cheat sheet once, close the remaining gaps, prepare your setup and your last two answers, and rest. A well-rested brain recalls far more than a tired one that crammed one more topic.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You've read the cheat sheet once and ticked off your gap list.</div>
+    <div><b>You have ready</b>Answers to "Why Salesforce?" and "Where in two years?", and a working interview setup.</div>
+    <div><b>You stop</b>Early in the evening, and sleep properly.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="today">
+  <div class="sechead"><span class="label">01 · Plan</span><h2>Today's plan</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>When</th><th>What</th><th>How long</th></tr></thead>
+    <tbody>
+      <tr><td>Morning</td><td>Read the cheat sheet below once, top to bottom. Mark anything that feels unfamiliar; don't go down rabbit holes</td><td class="n">60–90 min</td></tr>
+      <tr><td>Late morning</td><td>Close the gap list from both mocks (section 03): reread only the relevant section of that day's page and say the answer out loud</td><td class="n">2 h</td></tr>
+      <tr><td>Afternoon</td><td>Practise your intro, the two questions in section 04 and your three STAR stories once each, out loud</td><td class="n">45 min</td></tr>
+      <tr><td>Late afternoon</td><td>Interview-day checklist (section 05): test your setup, open the files you'll need</td><td class="n">30 min</td></tr>
+      <tr><td>Evening</td><td>Stop studying. Light activity, a proper meal, screens off early, sleep</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="label">No new topics today</span>
+    <p>If you meet something you've never studied, write it down for after the interview. Learning something new the night before mostly adds anxiety, not recall.</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="cheat">
+  <div class="sechead"><span class="label">02 · Read once</span><h2>One-pass cheat sheet</h2></div>
+  <p class="muted">For the long version, see <b>Salesforce_Interview_Cheat_Sheet.md</b> in your Interview Preparation project. Each day's page also ends with a one-minute recap.</p>
+
+  <div class="week">
+    <h3>Week 1 · Admin foundations</h3>
+    <div class="recap">
+      <div><b>Data model</b>Standard vs custom objects; lookup (loose, own sharing) vs master-detail (cascade delete, inherited sharing, roll-ups); junction object for many-to-many; External ID for upserts.</div>
+      <div><b>Formulas &amp; validation</b>Formulas calculate on read; roll-ups only on master-detail; validation rules return TRUE to block; bypass with <code>$Permission</code>.</div>
+      <div><b>Object &amp; field access</b>One profile + many permission sets/groups; FLS is real security, page layouts aren't.</div>
+      <div><b>Record sharing</b>OWD → role hierarchy → sharing rules → teams/manual → Apex managed sharing. Sharing only opens access; restriction rules narrow it.</div>
+      <div><b>Flows</b>Before-save for same-record updates (fast, no DML); after-save for related records; async paths; fault paths; one dominant automation per object.</div>
+      <div><b>Order of execution</b>Before-save flows → before triggers → validation → duplicates → save → after triggers → assignment/auto-response → workflow → escalation → after-save flows → roll-ups → sharing → commit → post-commit.</div>
+      <div><b>Data &amp; reports</b>Import Wizard (≤50k, simple) vs Data Loader (≤5M, all objects, delete/export); report formats; custom report types.</div>
+      <div><b>Sales &amp; Service</b>Lead conversion; stages, forecasts, price books; cases via email/web, assignment and escalation rules, Omni-Channel, entitlements.</div>
+    </div>
+  </div>
+
+  <div class="week">
+    <h3>Week 2 · Apex</h3>
+    <div class="recap">
+      <div><b>Language</b>Collections: List (order), Set (unique, Id filters), Map (lookups); static vs instance; exceptions and custom exceptions; <code>==</code> on strings is case-insensitive.</div>
+      <div><b>SOQL &amp; SOSL</b>Binds, relationship queries (<code>Account.Name</code>, subqueries), aggregates with GROUP BY; SOSL across objects; user mode.</div>
+      <div><b>DML &amp; limits</b>Partial success with <code>Database.*(…, false)</code>; savepoints; mixed DML → async; 100 SOQL, 150 DML, 50k rows, 10k DML rows, 10 s CPU, 6 MB heap.</div>
+      <div><b>Triggers</b>One trigger per object → handler; before = validate/set; after = related records; compare oldMap; bulk pattern; recursion guard with a Set.</div>
+      <div><b>Async</b>@future (simple), Queueable (chaining, finalizers, callouts), Batch (50M, Stateful, scope ≤2,000), Schedulable (cron).</div>
+      <div><b>Testing</b>75% minimum; @testSetup; startTest/stopTest; 200-record bulk, negative and runAs tests; HttpCalloutMock; real assertions; no SeeAllData.</div>
+      <div><b>Callouts in transactions</b>Callout before DML; no synchronous callouts in triggers; "uncommitted work pending" → reorder or go async.</div>
+      <div><b>Review traps</b>SOQL/DML in loops, null lookups, empty list <code>[0]</code>, static Boolean guards, missing sharing keyword.</div>
+    </div>
+  </div>
+
+  <div class="week">
+    <h3>Week 3 · LWC, integration &amp; secure code</h3>
+    <div class="recap">
+      <div><b>LWC basics</b>HTML + JS + meta; lifecycle constructor → connected → rendered → disconnected; @api public; fields reactive on reassign; lwc:if, for:each with key.</div>
+      <div><b>LWC data</b>LDS and record forms first; @wire (cacheable, reactive) vs imperative (DML); refreshApex; notifyRecordUpdateAvailable.</div>
+      <div><b>LWC communication</b>@api down, CustomEvent up, LMS across the page; NavigationMixin; toasts; Jest with jest.mock and wire emit.</div>
+      <div><b>Callouts</b>Named + External Credentials; check status codes; 100 callouts/120 s; Continuation for slow UI calls; Apex REST with lists and versioned URLs.</div>
+      <div><b>OAuth</b>JWT Bearer or Client Credentials for servers; Web Server + PKCE for users; never Username-Password; dedicated integration user.</div>
+      <div><b>Events &amp; bulk</b>Platform Events (business events; after commit vs immediately) vs CDC (data changes); Pub/Sub API; Bulk API 2.0; Composite (25 subrequests / 200 records).</div>
+      <div><b>Security</b>with/without/inherited sharing; USER_MODE vs SECURITY_ENFORCED; stripInaccessible; injection → binds; XSS → no innerHTML; LWS.</div>
+      <div><b>Mini project</b>LWC → Apex → callout → insert as user → trigger recalculates → LDS refresh → tests at every layer.</div>
+    </div>
+  </div>
+
+  <div class="week">
+    <h3>Week 4 · Advanced, DevOps &amp; interview mode</h3>
+    <div class="recap">
+      <div><b>Large data volumes</b>Selective: standard index &lt;30% + 15% (cap 1M), custom &lt;10% + 5% (cap 333,333); Query Plan cost &lt;1; skew &gt;10k; skinny tables; Big Objects; Platform Cache.</div>
+      <div><b>Patterns</b>Service, Domain, Selector, Unit of Work; Singleton, Factory, Strategy; CMDT for deployable config, hierarchy settings for per-user toggles, labels for text; SOLID.</div>
+      <div><b>DevOps</b>Developer/Pro/Partial/Full sandboxes; change sets can't delete; RunSpecifiedTests = 75% per class; validate then quick deploy within 10 days; Git + CI/CD with JWT.</div>
+      <div><b>Industry &amp; AI</b>OmniStudio (OmniScript, FlexCard, Integration Procedure, Data Mapper); Revenue Cloud vs CPQ; Trust Layer; Prompt Builder; Agentforce topics and actions; Experience Cloud licences.</div>
+      <div><b>Scenarios</b>Clarify → options → recommend → risks &amp; scale → test &amp; monitor; declarative first, code when volume, complexity or integration demand it.</div>
+      <div><b>Live coding</b>Restate, outline, code out loud, walk through 200 records and a null, describe tests.</div>
+      <div><b>Behavioural</b>90-second intro; STAR stories with a number and a lesson; defend every resume line; ask 2–3 questions.</div>
+      <div><b>When unsure</b>"I haven't used that exact feature; here's how I'd approach it and how I'd confirm in the documentation."</div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section id="gaps">
+  <div class="sechead"><span class="label">03 · Close the gaps</span><h2>Your remaining gap list</h2></div>
+  <p>Paste the gap lists you copied from the Day 28 and Day 29 pages (or type one topic per line). Then build a checklist and tick items off as you close them. Saved in this browser only.</p>
+  <textarea class="paste" id="pasteBox" aria-label="Paste your gap lists" placeholder="Mock interview 1 — gap list&#10;&#10;Day 6: Order of execution, data &amp; reports&#10;  [GAP] Walk through the order of execution.&#10;Day 12: Future &amp; Queueable&#10;  [SHAKY] Future vs Queueable vs Batch vs Schedulable?"></textarea>
+  <div class="row">
+    <button class="btn" id="buildBtn" type="button">Build checklist</button>
+    <button class="btn" id="clearBtn" type="button">Clear checklist</button>
+    <span class="muted" id="progText"></span>
+  </div>
+  <div class="bar" aria-hidden="true"><i id="progBar"></i></div>
+  <ul class="cl" id="gapChecklist"></ul>
+  <p class="explain">For each item: open that day's page (section 08), reread only the relevant section, close it, and answer out loud in under two minutes. Tick it only when the spoken answer is clean. Gaps first, then shaky items.</p>
+</section>
+
+<!-- 04 -->
+<section id="why">
+  <div class="sechead"><span class="label">04 · Openers</span><h2>The last two questions</h2></div>
+  <h3>"Why Salesforce development?"</h3>
+  <div class="callout say"><span class="label">Structure: what draws you → evidence → what's next</span>
+    <p>"I like that Salesforce development sits right next to the business: the code I write changes how sales and support teams work every day, and I can see the impact quickly. I enjoy the mix of declarative tools and code: deciding when a flow is enough and when the problem needs Apex, an LWC or an integration. In my work at Cloudanalogy I've [one concrete example: e.g. built an integration or trigger framework that saved the team X hours a week]. And the platform keeps moving, with LWC, Agentforce and Data Cloud, so there's always something worth getting better at."</p>
+  </div>
+  <ul>
+    <li>Make it personal and specific; replace the bracket with your own example.</li>
+    <li>Avoid "it pays well" or "I got placed on a Salesforce project" as the whole answer, even if true; say what keeps you there.</li>
+  </ul>
+
+  <h3>"Where do you see yourself in two years?"</h3>
+  <div class="callout say"><span class="label">Structure: deepen → widen → contribute</span>
+    <p>"In two years I'd like to be the developer the team relies on for the hardest technical problems: integrations, performance at scale, and design decisions. I'm working towards [Platform Developer II / a specific certification] and want to take on more architecture work: leading the design of features, reviewing code and mentoring newer developers. Ideally that grows here, on projects like [something from the job description]."</p>
+  </div>
+  <ul>
+    <li>Show ambition that fits the role; tie it to their company, not to leaving it.</li>
+    <li>Name concrete steps (a certification, owning a module, mentoring) rather than a title.</li>
+  </ul>
+</section>
+
+<!-- 05 -->
+<section id="setup">
+  <div class="sechead"><span class="label">05 · Preparation</span><h2>Interview-day checklist</h2></div>
+  <p>Tick these off this afternoon. Saved in this browser.</p>
+  <div class="wk">Online interview</div>
+  <ul class="cl" id="setupList"></ul>
+  <div class="wk">Have open or at hand</div>
+  <ul class="cl" id="openList"></ul>
+  <div class="wk">For an in-person interview</div>
+  <ul class="cl" id="personList"></ul>
+</section>
+
+<!-- 06 -->
+<section id="during">
+  <div class="sechead"><span class="label">06 · Tactics</span><h2>During the interview</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Situation</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>Any technical question</td><td>Direct answer first, then an example, then a trade-off. Stop at about two minutes and let them follow up</td></tr>
+      <tr><td>A scenario</td><td>Ask 1–2 clarifying questions, then options → recommendation → risks → testing</td></tr>
+      <tr><td>Live coding</td><td>Restate, outline as comments, code while talking, walk through with 200 records and a null</td></tr>
+      <tr><td>You don't know</td><td>"I haven't worked with that directly. Based on how X works, I'd expect…, and I'd confirm in the documentation." Never bluff names or numbers</td></tr>
+      <tr><td>You blank</td><td>"Let me think about that for a moment." Take a breath, restate the question, start from what you do know</td></tr>
+      <tr><td>You realise you made a mistake</td><td>Correct it calmly: "Actually, let me correct that…". It shows exactly the judgement they want</td></tr>
+      <tr><td>A behavioural question</td><td>STAR, with "I" for your actions, a number in the result, and a lesson</td></tr>
+      <tr><td>The end</td><td>Ask 2–3 prepared questions; thank them; send a short thank-you note afterwards if appropriate</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 07 -->
+<section id="rest">
+  <div class="sechead"><span class="label">07 · Rest</span><h2>Rest is part of the plan</h2></div>
+  <ul>
+    <li><b>Stop early.</b> Set a time this evening after which you don't open notes.</li>
+    <li><b>Sleep.</b> Memory consolidates during sleep; a full night does more for recall than another hour of revision.</li>
+    <li><b>Move and eat well.</b> A walk, a normal meal, water. Avoid unusual amounts of caffeine tomorrow.</li>
+    <li><b>Morning of the interview.</b> Skim only your intro, STAR stories and the order-of-execution cards. Arrive or log in 10 minutes early.</li>
+    <li><b>Keep perspective.</b> One interview is one conversation. You've done 30 days of real preparation, and that shows in how you think, not in reciting every limit.</li>
+  </ul>
+</section>
+
+<!-- 08 -->
+<section id="index">
+  <div class="sechead"><span class="label">08 · Reference</span><h2>All 30 days</h2></div>
+  <p>Every page from the plan, for closing gaps today and for revision after the interview. Links open in a new tab.</p>
+  <div id="dayIndex"></div>
+  <div class="callout tip"><span class="label">You're ready</span>
+    <p>Thirty days ago this was a list of topics. Now it's a set of skills you've practised out loud, in code and under time pressure. All the best for the interview, Gaurav.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+const $ = id => document.getElementById(id);
+function esc(s) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+/* ---------- Gap checklist ---------- */
+let gaps = load('day30-gaps', { raw: '', items: [] });
+$('pasteBox').value = gaps.raw;
+
+function parseGaps(text) {
+  const items = []; let day = '';
+  text.split('\n').forEach(line => {
+    const t = line.trim();
+    if (!t || /gap list/i.test(t) || /^no gaps/i.test(t)) return;
+    const dm = t.match(/^Day\s+\d+.*$/i);
+    if (dm && !/\[(GAP|SHAKY)\]/i.test(t)) { day = t; return; }
+    const m = t.match(/^\[(GAP|SHAKY)\]\s*(.+)$/i);
+    if (m) items.push({ kind: m[1].toLowerCase(), text: m[2], day, done: false });
+    else items.push({ kind: 'item', text: t.replace(/^[-*•]\s*/, ''), day, done: false });
+  });
+  // Gaps first, then shaky, then other items
+  const order = { gap: 0, shaky: 1, item: 2 };
+  return items.sort((a, b) => order[a.kind] - order[b.kind]);
+}
+function renderGaps() {
+  const host = $('gapChecklist'); host.innerHTML = '';
+  gaps.items.forEach((it, i) => {
+    const li = document.createElement('li'); if (it.done) li.className = 'done';
+    const id = 'gap' + i;
+    li.innerHTML = `<input type="checkbox" id="${id}" ${it.done ? 'checked' : ''}>
+      <label for="${id}"><span>${it.kind !== 'item' ? `<span class="tagx ${it.kind}">${it.kind}</span>` : ''}${esc(it.text)}</span>
+      ${it.day ? `<br><small class="muted">${esc(it.day)}</small>` : ''}</label>`;
+    li.querySelector('input').addEventListener('change', e => {
+      it.done = e.target.checked; li.classList.toggle('done', it.done); store('day30-gaps', gaps); progress();
+    });
+    host.appendChild(li);
+  });
+  progress();
+}
+function progress() {
+  const n = gaps.items.length, d = gaps.items.filter(i => i.done).length;
+  $('progBar').style.width = n ? (d / n * 100) + '%' : '0';
+  $('progText').textContent = n ? `${d} of ${n} closed` + (d === n ? ' · all done' : '') : '';
+}
+$('buildBtn').onclick = () => {
+  const raw = $('pasteBox').value;
+  const prevDone = new Set(gaps.items.filter(i => i.done).map(i => i.text));
+  gaps = { raw, items: parseGaps(raw).map(i => ({ ...i, done: prevDone.has(i.text) })) };
+  store('day30-gaps', gaps); renderGaps();
+};
+$('clearBtn').onclick = () => { gaps = { raw: '', items: [] }; $('pasteBox').value = ''; store('day30-gaps', gaps); renderGaps(); };
+$('pasteBox').addEventListener('input', () => { gaps.raw = $('pasteBox').value; store('day30-gaps', gaps); });
+renderGaps();
+
+/* ---------- Interview-day checklists ---------- */
+const LISTS = {
+  setupList: [
+    'Test the video link or app (Teams, Zoom, Meet) on the device you will use',
+    'Camera at eye level, face lit from the front, plain background',
+    'Headphones with a microphone; test audio levels',
+    'Stable internet; a phone hotspot as backup',
+    'Screen sharing works; close notifications, chat apps and unrelated tabs',
+    'Laptop charged and plugged in',
+    'Quiet room booked; people at home know the time'
+  ],
+  openList: [
+    'Your resume (the exact version they have) and the job description',
+    'Your Salesforce dev org logged in, and your GitHub Project Tracker repo',
+    'VS Code or a plain editor ready for live coding (font size large enough to share)',
+    'Your three STAR stories and your 90-second intro (to skim beforehand, not read during)',
+    'Your 2–3 questions for the interviewer',
+    'Water, a pen and paper for notes'
+  ],
+  personList: [
+    'Route and travel time checked; plan to arrive 15 minutes early',
+    'ID, printed resume, any documents they asked for',
+    'Interviewer names and the reception contact number',
+    'Clothes chosen the night before'
+  ]
+};
+const checks = load('day30-checks', {});
+Object.entries(LISTS).forEach(([hostId, items]) => {
+  const host = $(hostId);
+  items.forEach((text, i) => {
+    const key = hostId + i;
+    const li = document.createElement('li'); if (checks[key]) li.className = 'done';
+    li.innerHTML = `<input type="checkbox" id="${key}" ${checks[key] ? 'checked' : ''}><label for="${key}"><span>${text}</span></label>`;
+    li.querySelector('input').addEventListener('change', e => {
+      checks[key] = e.target.checked; li.classList.toggle('done', e.target.checked); store('day30-checks', checks);
+    });
+    host.appendChild(li);
+  });
+});
+
+/* ---------- Index of all days ---------- */
+const BASE = 'https://claude.ai/artifact/';
+const WEEKS = [
+ ['Roadmap', [[0, 'Salesforce 30-Day Interview Roadmap', 'SdmEYGzuh7V53MKmUZG51F']]],
+ ['Week 1 · Admin foundations', [
+  [1,'Platform & objects','4v2ZVqDybrziYdf6ja8YWU'],[2,'Relationships, formulas & validation','FspcMRRpNiDMBs9L8nDEus'],
+  [3,'Security I: object & field access','En9jZCVNbDd1hRAxeoEKFu'],[4,'Security II: record sharing','MGCaHkfrj6njMbap35Q1Gr'],
+  [5,'Flows in depth','TjLaYnS2XaRxwAyWuoufpU'],[6,'Order of execution, data & reports','YZTHr1cnfrf5PAT5VQfTMV'],
+  [7,'Sales & Service Cloud','JRECCooxpr3SwTkogqEKK5']]],
+ ['Week 2 · Apex', [
+  [8,'Apex fundamentals','2hFEKV9R8G71X4cGLC9MZJ'],[9,'SOQL & SOSL','3FoC5y1idMseBxGvTb35v6'],
+  [10,'DML, transactions & limits','UmQEQAjFX8dCpdxAF9QJk9'],[11,'Triggers & frameworks','XZqCHnJrPTmfErjksSEqfG'],
+  [12,'Async Apex I: future & Queueable','GYMD69ysUk7GjJ79dAVc6u'],[13,'Async Apex II: Batch & Schedulable','Jn3grK7PemqXSQSjN2eWeo'],
+  [14,'Apex testing','JCZYRAWhaHUqJAt11kn5HD']]],
+ ['Week 3 · LWC, integration & secure code', [
+  [15,'LWC fundamentals','ErSd1fK3nGZjpoCSweDSWs'],[16,'LWC data access','1ix73Gcs9Ecyt845K5kyDo'],
+  [17,'LWC communication & ecosystem','A92KTBUrwP1paoyemKxtTg'],[18,'Integration I: callouts & APIs','Un31Q74TtpJeeet4aLQsmY'],
+  [19,'Integration II: events & bulk','9kxHFBjBaLyYqUf8vKYkmR'],[20,'Secure Apex & LWC','NQzUux7Q69fD2fiW5Bpmd4'],
+  [21,'Mini project & week review','Rgjp1VDxxEuYrc6fUxqSgm']]],
+ ['Week 4 · Advanced, DevOps & interview mode', [
+  [22,'Large data volumes & performance','4V6xajwfeuKpjj5jiPF4Dk'],[23,'Design patterns & architecture','PRag41oQSYSa7iz5ado2ez'],
+  [24,'Deployment & DevOps','3xEC4nNfKbXv1bNWtQfSQ3'],[25,'Industry clouds & AI','L1YfjTmMdjQpVZNDQL9jur'],
+  [26,'Scenario-based questions','Ms4a1ZCbQxJtjJAgTzyrs6'],[27,'Live coding drills','1gvfnoguGc7jLfX5oAs8p5'],
+  [28,'Mock interview 1: Admin + Apex','3TZ9SiLxN2soofqA6tf6aR'],[29,'Mock interview 2: LWC + integration','Yb4jdmZ4xm5JcqJHgza4HG'],
+  [30,'Final revision & rest (this page)',null]]]
+];
+$('dayIndex').innerHTML = WEEKS.map(([title, days]) => `
+  <div class="wk">${title}</div>
+  <div class="index">${days.map(([n, name, id]) => id
+    ? `<a href="${BASE + id}" target="_blank" rel="noopener"><b>${n ? 'DAY ' + n : 'PLAN'}</b>${name}</a>`
+    : `<a href="#today"><b>DAY ${n}</b>${name}</a>`).join('')}</div>`).join('');
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

@@ -1,0 +1,697 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 5: Flows in Depth</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+</style>
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 5 contents</span>
+  <a href="#types"><span>01</span>Flow types</a>
+  <a href="#elements"><span>02</span>Elements &amp; resources</a>
+  <a href="#record"><span>03</span>Record-triggered flows</a>
+  <a href="#screen"><span>04</span>Screen flows</a>
+  <a href="#scheduled"><span>05</span>Scheduled &amp; event flows</a>
+  <a href="#errors"><span>06</span>Fault paths &amp; debugging</a>
+  <a href="#bulk"><span>07</span>Bulkification &amp; best practices</a>
+  <a href="#code"><span>08</span>Code examples</a>
+  <a href="#lab"><span>09</span>Hands-on lab</a>
+  <a href="#interview"><span>10</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>11</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 1 · Admin foundations</span>
+  <h1>Day 5: Flows in Depth</h1>
+  <p class="lede">Flow is Salesforce's declarative automation tool, and since Workflow Rules and Process Builder reached end of support (31 December 2025) it's the only one. Admin interviews test what flows can do; developer interviews test when to choose a flow over Apex, and how the two work together.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can pick the right flow type and explain before-save vs after-save.</div>
+    <div><b>You can design</b>Bulk-safe flows with entry conditions, fault paths and scheduled paths.</div>
+    <div><b>You can code</b>Invocable Apex for flows, launch flows from Apex, and LWCs inside screen flows.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="types">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>Flow types and when to use each</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Type</th><th>Starts when</th><th>User sees it?</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><b>Screen flow</b></td><td>A user launches it (button, quick action, Lightning page, utility bar, Experience site)</td><td>Yes</td><td>Guided "Log an Expense" wizard</td></tr>
+      <tr><td><b>Record-triggered flow</b></td><td>A record is created, updated or deleted</td><td>No</td><td>Set Priority on save; create a Task when Status = On Hold</td></tr>
+      <tr><td><b>Schedule-triggered flow</b></td><td>At a set time: once, daily or weekly</td><td>No</td><td>Nightly: mark overdue projects</td></tr>
+      <tr><td><b>Platform event-triggered flow</b></td><td>A platform event message is published</td><td>No</td><td>React to <code>Order_Shipped__e</code> from an ERP</td></tr>
+      <tr><td><b>Autolaunched flow (no trigger)</b></td><td>Called by another flow (subflow), Apex, REST API, a button or an Agentforce action</td><td>No</td><td>Reusable "Calculate project health" logic</td></tr>
+      <tr><td><b>Orchestration</b></td><td>Record change or manual; coordinates multiple flows in stages with steps for different users</td><td>Partly</td><td>Multi-department onboarding with approvals</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout tip"><span class="label">Approvals</span>
+    <p>Classic approval processes still exist (Day 6), and Flow Approval Processes built with Flow Orchestration are the newer option. Know both exist.</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="elements">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>Building blocks: elements and resources</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Group</th><th>Elements</th><th>What they do</th></tr></thead>
+    <tbody>
+      <tr><td><b>Interaction</b></td><td>Screen, Action, Subflow</td><td>Show UI, call Apex/email/Slack/external actions, call another flow</td></tr>
+      <tr><td><b>Logic</b></td><td>Assignment, Decision, Loop, Collection Sort, Collection Filter, Transform</td><td>Set variables, branch, iterate, shape collections without loops</td></tr>
+      <tr><td><b>Data</b></td><td>Create, Get, Update, Delete Records, Roll Back Records</td><td>Each one is a SOQL query or DML statement that counts toward governor limits</td></tr>
+      <tr><td><b>Error</b></td><td>Custom Error (record-triggered flows)</td><td>Block the save with a message, like <code>addError()</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Resources</h3>
+  <ul>
+    <li><b>Variable</b> (single value, record, or collection). Tick <i>Available for input/output</i> to pass values in and out of the flow.</li>
+    <li><b>Constant</b>, <b>Formula</b> (same syntax as formula fields), <b>Text Template</b> (rich text for emails).</li>
+    <li><b>Choice / Record Choice Set / Collection Choice Set</b> for screen picklists and radio buttons.</li>
+  </ul>
+
+  <h3>Global variables you'll use constantly</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Variable</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>$Record</code></td><td>The record that triggered the flow (new values)</td></tr>
+      <tr><td><code>$Record__Prior</code></td><td>The values before the update (like <code>Trigger.old</code>). Empty on create</td></tr>
+      <tr><td><code>$User</code>, <code>$Profile</code>, <code>$UserRole</code></td><td>The running user</td></tr>
+      <tr><td><code>$Permission.Name</code></td><td>Custom permission check (e.g. bypass)</td></tr>
+      <tr><td><code>$Flow.CurrentDateTime</code>, <code>$Flow.CurrentDate</code></td><td>Now and today</td></tr>
+      <tr><td><code>$Flow.FaultMessage</code></td><td>Error text inside a fault path</td></tr>
+      <tr><td><code>$Label</code>, <code>$Setup</code>, <code>$Api</code></td><td>Custom labels, hierarchy custom settings, session/API info</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 03 -->
+<section id="record">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>Record-triggered flows</h2></div>
+  <p>The workhorse. You choose the object, the event (created, updated, created or updated, deleted), entry conditions, and how it's optimised.</p>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Before-save<br><span class="label">"Fast Field Updates"</span></th><th>After-save<br><span class="label">"Actions and Related Records"</span></th></tr></thead>
+    <tbody>
+      <tr><td>Use for</td><td>Updating fields on the <b>same record</b></td><td>Creating/updating <b>other</b> records, sending emails, calling Apex, callouts via async path</td></tr>
+      <tr><td>Speed</td><td>Very fast: no extra DML, changes go straight into the save</td><td>Slower: updates need another DML and can re-fire automation</td></tr>
+      <tr><td>Allowed elements</td><td>Assignment, Decision, Loop, Get Records, Formula, Custom Error</td><td>Everything</td></tr>
+      <tr><td>Record Id available?</td><td>Not on create (record not saved yet)</td><td>Yes</td></tr>
+      <tr><td>Apex equivalent</td><td>Before trigger</td><td>After trigger</td></tr>
+    </tbody>
+  </table></div>
+  <p>There's also a <b>before-delete</b> option: run logic (or block with Custom Error) just before a record is deleted.</p>
+
+  <h3>Entry conditions: run only when it matters</h3>
+  <ul>
+    <li>Set conditions on the Start element so the flow doesn't even start for irrelevant records. This saves CPU time.</li>
+    <li>"When to run the flow for updated records": <b>Every time a record is updated and meets the condition</b>, or <b>Only when a record is updated to meet the condition requirements</b>. The second behaves like <code>ISCHANGED</code>: it fires once when the record moves into the condition, not on every later save.</li>
+    <li>Use <code>$Record__Prior</code> in Decisions to compare old and new values.</li>
+  </ul>
+
+  <h3>Scheduled paths and the asynchronous path</h3>
+  <ul>
+    <li><b>Scheduled path</b> (after-save only): run later, relative to a date field or the trigger time. "7 days before End Date, email the owner." If the record no longer meets the entry conditions when the time comes, the path is cancelled (when using "only when updated to meet the condition").</li>
+    <li><b>Run Asynchronously</b> path: runs right after the transaction commits, in a separate transaction with its own limits. Use it for callouts and heavy work.</li>
+    <li>Pending scheduled paths are visible in Setup → Time-Based Workflow / Paused and Failed Flow Interviews.</li>
+  </ul>
+
+  <h3>Where flows sit in the order of execution</h3>
+  <div class="flow"><span>Before-save flows</span><i>▸</i><span>Before triggers</span><i>▸</i><span>Validation rules</span><i>▸</i><span>Save</span><i>▸</i><span>After triggers</span><i>▸</i><span>…</span><i>▸</i><span class="end">After-save flows</span></div>
+  <p>Several flows on the same object and timing run in the order set by <b>Trigger Order</b> (1–2,000) on each flow. Use <b>Flow Trigger Explorer</b> to see every flow on an object in run order.</p>
+
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"For same-record field updates I use a before-save flow, because it needs no extra DML and runs up to about ten times faster. For anything touching other records, emails or actions, I use after-save. Entry conditions keep the flow from running needlessly, and $Record__Prior lets me react only to real changes."</p>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="screen">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Screen flows</h2></div>
+  <ul>
+    <li><b>Launch from</b>: Lightning record/app/home pages (Flow component), quick actions, utility bar, Experience Cloud pages, custom buttons (URL), or an LWC with <code>lightning-flow</code>.</li>
+    <li><b>recordId</b>: create a text variable named exactly <code>recordId</code>, available for input. Lightning pages and quick actions fill it automatically.</li>
+    <li><b>Components</b>: text, number, date, picklists, lookups, data tables, file upload, sections with columns, and custom LWCs.</li>
+    <li><b>Reactive screens</b>: components update immediately when other components on the same screen change, without clicking Next. Conditional visibility hides components based on values.</li>
+    <li><b>Input validation</b> on components (a formula that must be true), plus Decisions after the screen.</li>
+    <li><b>Navigation</b>: control Next, Previous, Pause and Finish buttons per screen.</li>
+  </ul>
+
+  <h3>Run context: whose permissions?</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Flow</th><th>Runs in by default</th></tr></thead>
+    <tbody>
+      <tr><td>Screen flows, autolaunched flows started by a user</td><td><b>User context</b>: respects the user's object permissions, FLS and sharing</td></tr>
+      <tr><td>Record-triggered, schedule-triggered, platform event flows</td><td><b>System context</b> without sharing</td></tr>
+    </tbody>
+  </table></div>
+  <p>In the flow's Advanced settings you can switch a screen flow to "System Context With Sharing" or "Without Sharing". Do it deliberately: a system-context screen flow on a guest-user site can expose data.</p>
+</section>
+
+<!-- 05 -->
+<section id="scheduled">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Schedule-triggered and platform event flows</h2></div>
+  <h3>Schedule-triggered</h3>
+  <ul>
+    <li>Frequency: once, daily or weekly at a set time. For hourly, use Apex scheduling or several flows.</li>
+    <li>If you pick an object and filter, the flow runs <b>once per matching record</b>, processed in batches, with <code>$Record</code> as the current record.</li>
+    <li>Without an object, it runs once and you query what you need.</li>
+    <li>Runs as the Automated Process user (or the user configured in Process Automation Settings).</li>
+    <li>Good for nightly cleanup. For millions of records or complex logic, Batch Apex (Day 13) is safer.</li>
+  </ul>
+  <h3>Platform event-triggered</h3>
+  <ul>
+    <li>Subscribes to a platform event. Each message gives you <code>$Record</code> with the event fields.</li>
+    <li>Runs asynchronously in its own transaction, as the Automated Process user.</li>
+    <li>Used for event-driven integrations: an external system publishes, Salesforce reacts (Day 19).</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section id="errors">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Fault paths, errors and debugging</h2></div>
+  <h3>Fault paths</h3>
+  <p>Any data element or action can fail (validation rule, locked row, required field missing). Drag a <b>Fault connector</b> from the element to error handling: log the error, notify an admin, or show a friendly message. Without one, the user sees "An unhandled fault has occurred in this flow", and the admin who last modified the flow gets an error email.</p>
+  <ul>
+    <li><code>$Flow.FaultMessage</code> holds the error text.</li>
+    <li>A common pattern: a reusable <b>error-logging subflow</b> that creates an <code>Error_Log__c</code> record, called from every fault path.</li>
+    <li><b>Custom Error</b> element: in record-triggered flows, stops the save and shows a message on the page or a field. It rolls back the whole transaction, just like a validation rule.</li>
+    <li><b>Roll Back Records</b> in screen flows undoes DML done earlier in the same transaction.</li>
+  </ul>
+  <h3>Transactions in flows</h3>
+  <p>A flow's data changes are committed when the transaction ends. In screen flows, each screen ends a transaction: work done before a screen is committed, and an error later won't undo it unless you roll back. Plan screens accordingly.</p>
+  <h3>Debugging</h3>
+  <ul>
+    <li><b>Debug</b> button in Flow Builder: run with test input, optionally <i>as another user</i>, with changes rolled back, and see each element's values.</li>
+    <li><b>Flow tests</b>: saved test cases with assertions for record-triggered flows, runnable before deploying.</li>
+    <li>Debug logs show <code>FLOW_ELEMENT_BEGIN</code>/<code>END</code> events with the Workflow log category.</li>
+    <li>Setup → <b>Paused and Failed Flow Interviews</b> for waiting scheduled paths and failures.</li>
+  </ul>
+</section>
+
+<!-- 07 -->
+<section id="bulk">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>Bulkification and best practices</h2></div>
+  <p>Flows run inside the same transaction as Apex and share the same governor limits (100 SOQL, 150 DML). When 200 records are saved together, Salesforce batches the flow interviews so that a single <b>Get Records</b> or <b>Update Records</b> element runs once for all 200. That only works if the element isn't inside a loop.</p>
+
+  <h3>The number one flow mistake</h3>
+  <p><b>Bad</b>: a data element inside a loop. 200 records × 1 Update = 200 DML statements, so the flow fails after 150.</p>
+  <div class="flow"><span>Loop over records</span><i>▸</i><span style="border-color:var(--warn);color:var(--warn)">Update Records (inside loop)</span><i>▸</i><span>next item</span></div>
+  <p><b>Good</b>: change values in the loop, collect them, and update once after the loop.</p>
+  <div class="flow"><span>Loop over records</span><i>▸</i><span>Assignment: set fields</span><i>▸</i><span>Assignment: add to collection</span><i>▸</i><span class="end">After loop: one Update Records</span></div>
+  <p>Even better, avoid the loop: <b>Collection Filter</b>, <b>Transform</b>, or an <b>Update Records</b> element with filter conditions often replace loops entirely.</p>
+
+  <h3>Best practices checklist</h3>
+  <ul>
+    <li>Prefer before-save for same-record updates.</li>
+    <li>Tight entry conditions; "only when updated to meet the condition" where possible.</li>
+    <li>No Get/Create/Update/Delete inside loops.</li>
+    <li>Fault paths on every data element and action.</li>
+    <li>No hardcoded IDs. Get records by DeveloperName, or use custom metadata, custom labels or custom settings.</li>
+    <li>Reuse logic with subflows; keep each flow focused.</li>
+    <li>Use Trigger Order when several flows share an object. Teams either keep one flow per object per timing, or many small flows with clear order; both are accepted if consistent.</li>
+    <li>Add a bypass: entry condition <code>NOT($Permission.Bypass_Automation)</code> for data loads.</li>
+    <li>Descriptions on every flow and element, and meaningful API names.</li>
+    <li>Deploy as active versions carefully; only one version is active at a time.</li>
+  </ul>
+
+  <h3>Flow or Apex?</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Choose Flow when</th><th>Choose Apex when</th></tr></thead>
+    <tbody>
+      <tr><td>Logic is straightforward and admins will maintain it</td><td>Complex logic, heavy data volumes, or performance-critical paths</td></tr>
+      <tr><td>Same-record updates, simple related-record changes, notifications</td><td>Complex callouts, parsing, sophisticated error handling and retries</td></tr>
+      <tr><td>Guided UI for users (screen flows)</td><td>Logic needing maps, sets, recursion control or reuse across many entry points</td></tr>
+      <tr><td>Scheduled jobs on modest volumes</td><td>Millions of records (Batch Apex)</td></tr>
+    </tbody>
+  </table></div>
+  <p>The best answer is often <b>both</b>: a flow orchestrates and calls an <b>invocable Apex</b> action for the hard part.</p>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Code examples</h2></div>
+
+  <h3>1. Invocable Apex: give flows a custom action</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectHealthAction.cls">
+public with sharing class ProjectHealthAction {
+
+    // Input from the flow. Each flow interview sends one Request.
+    public class Request {
+        @InvocableVariable(label='Project Id' required=true)
+        public Id projectId;
+        @InvocableVariable(label='Warn when budget used is above (%)')
+        public Decimal thresholdPercent;
+    }
+
+    // Output back to the flow
+    public class Result {
+        @InvocableVariable(label='Health')
+        public String health;
+        @InvocableVariable(label='Budget used (%)')
+        public Decimal percentUsed;
+    }
+
+    // One @InvocableMethod per class. Input and output are LISTS:
+    // when 200 records fire a flow, Salesforce passes all 200 requests in ONE call.
+    @InvocableMethod(label='Calculate Project Health'
+                     description='Returns On track, At risk or Over budget'
+                     category='Projects')
+    public static List<Result> calculate(List<Request> requests) {
+        Set<Id> ids = new Set<Id>();
+        for (Request r : requests) ids.add(r.projectId);
+
+        // ONE query for all requests (bulk-safe)
+        Map<Id, Project__c> projects = new Map<Id, Project__c>([
+            SELECT Id, Budget__c, Total_Expenses__c
+            FROM Project__c WHERE Id IN :ids WITH USER_MODE
+        ]);
+
+        List<Result> results = new List<Result>();
+        for (Request r : requests) {           // results must match the order of requests
+            Project__c p = projects.get(r.projectId);
+            Result res = new Result();
+            Decimal threshold = r.thresholdPercent == null ? 80 : r.thresholdPercent;
+
+            if (p == null || p.Budget__c == null || p.Budget__c == 0) {
+                res.health = 'No budget';
+            } else {
+                Decimal spent = p.Total_Expenses__c == null ? 0 : p.Total_Expenses__c;
+                res.percentUsed = (spent / p.Budget__c * 100).setScale(1);
+                res.health = res.percentUsed > 100 ? 'Over budget'
+                           : res.percentUsed > threshold ? 'At risk'
+                           : 'On track';
+            }
+            results.add(res);
+        }
+        return results;
+    }
+}
+  </script>
+  <p class="explain">In Flow Builder, add an <b>Action</b> element, search "Calculate Project Health", map inputs, and store outputs in variables. Throwing an exception from the method sends the flow down its fault path with the message in <code>$Flow.FaultMessage</code>. For callouts, add <code>callout=true</code> to the annotation.</p>
+
+  <h3>2. Testing the invocable method</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectHealthActionTest.cls">
+@isTest
+private class ProjectHealthActionTest {
+    @isTest
+    static void classifiesBudgetUsage() {
+        Project__c p = new Project__c(Project_Title__c = 'Test', Budget__c = 1000);
+        insert p;
+        insert new Expense__c(Name = 'Big', Amount__c = 900, Project__c = p.Id); // roll-up trigger from Day 2
+
+        ProjectHealthAction.Request req = new ProjectHealthAction.Request();
+        req.projectId = p.Id;
+        req.thresholdPercent = 80;
+
+        Test.startTest();
+        List<ProjectHealthAction.Result> res =
+            ProjectHealthAction.calculate(new List<ProjectHealthAction.Request>{ req });
+        Test.stopTest();
+
+        Assert.areEqual('At risk', res[0].health);
+        Assert.areEqual(90.0, res[0].percentUsed);
+    }
+}
+  </script>
+
+  <h3>3. Starting an autolaunched flow from Apex</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="RunFlowFromApex.apex">
+// Flow API name: Notify_Project_Team (autolaunched, no trigger)
+// Variables 'recordId' (input) and 'messageSent' (output) must be marked
+// "Available for input" / "Available for output" in the flow.
+Map<String, Object> inputs = new Map<String, Object>{
+    'recordId' => [SELECT Id FROM Project__c LIMIT 1].Id
+};
+
+// Dynamic: flow name chosen at runtime
+Flow.Interview interview = Flow.Interview.createInterview('Notify_Project_Team', inputs);
+interview.start();
+Boolean sent = (Boolean) interview.getVariableValue('messageSent');
+System.debug('Message sent: ' + sent);
+
+// Static alternative (compile-time check that the flow exists):
+// Flow.Interview.Notify_Project_Team f = new Flow.Interview.Notify_Project_Team(inputs);
+// f.start();
+  </script>
+  <p class="explain">The flow runs synchronously inside the current transaction and shares its governor limits. Don't call it inside a loop over records; pass a collection variable instead.</p>
+
+  <h3>4. A custom LWC inside a screen flow</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="regionPicker.js">
+import { LightningElement, api } from 'lwc';
+import { FlowAttributeChangeEvent, FlowNavigationNextEvent } from 'lightning/flowSupport';
+
+export default class RegionPicker extends LightningElement {
+    @api selectedRegion;            // output to the flow
+    @api required = false;          // input from the flow
+    @api availableActions = [];     // filled by the flow runtime: NEXT, BACK, FINISH...
+
+    regions = ['APAC', 'EMEA', 'North America', 'LATAM'];
+
+    handleClick(event) {
+        this.selectedRegion = event.target.dataset.region;
+        // Tell the flow the value changed (required for outputs)
+        this.dispatchEvent(new FlowAttributeChangeEvent('selectedRegion', this.selectedRegion));
+    }
+
+    handleNext() {
+        if (this.availableActions.includes('NEXT')) {
+            this.dispatchEvent(new FlowNavigationNextEvent());
+        }
+    }
+
+    // Called by the flow when the user clicks Next. Block navigation if invalid.
+    @api
+    validate() {
+        if (this.required && !this.selectedRegion) {
+            return { isValid: false, errorMessage: 'Pick a region to continue.' };
+        }
+        return { isValid: true };
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="regionPicker.html">
+<template>
+    <div class="slds-button-group" role="group">
+        <template for:each={regions} for:item="region">
+            <button key={region} class="slds-button slds-button_neutral"
+                    data-region={region} onclick={handleClick}>
+                {region}
+            </button>
+        </template>
+    </div>
+    <template lwc:if={selectedRegion}>
+        <p class="slds-m-top_small">Selected: {selectedRegion}</p>
+        <lightning-button class="slds-m-top_small" label="Continue" onclick={handleNext}></lightning-button>
+    </template>
+</template>
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="regionPicker.js-meta.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightning__FlowScreen</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__FlowScreen">
+            <property name="selectedRegion" type="String" label="Selected region" role="outputOnly"/>
+            <property name="required" type="Boolean" label="Required" role="inputOnly"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>
+  </script>
+
+  <h3>5. Launching a screen flow from an LWC</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="logExpenseLauncher.js">
+import { LightningElement, api } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+
+export default class LogExpenseLauncher extends LightningElement {
+    @api recordId;          // Project Id from the record page
+    showFlow = false;
+
+    get flowInputs() {
+        return [{ name: 'recordId', type: 'String', value: this.recordId }];
+    }
+
+    openFlow() {
+        this.showFlow = true;
+    }
+
+    handleStatusChange(event) {
+        if (event.detail.status === 'FINISHED') {
+            const out = event.detail.outputVariables || [];
+            const amount = out.find(v => v.name === 'loggedAmount')?.value;
+            this.showFlow = false;
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Expense logged', message: `Amount: ${amount}`, variant: 'success'
+            }));
+        }
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="logExpenseLauncher.html">
+<template>
+    <lightning-card title="Expenses">
+        <lightning-button slot="actions" label="Log expense" onclick={openFlow}></lightning-button>
+        <template lwc:if={showFlow}>
+            <lightning-flow
+                flow-api-name="Log_Expense"
+                flow-input-variables={flowInputs}
+                onstatuschange={handleStatusChange}>
+            </lightning-flow>
+        </template>
+    </lightning-card>
+</template>
+  </script>
+</section>
+
+<!-- 09 -->
+<section id="lab">
+  <div class="sechead"><span class="label">09 · Hands-on (about 2 hours)</span><h2>Lab: automate the Project Tracker with flows</h2></div>
+  <ol class="steps">
+    <li><b>Before-save flow.</b> Add <code>Priority__c</code> (High, Medium, Low) to Project. Record-triggered, created or updated, <i>Fast Field Updates</i>: Decision on Budget (&gt; 100,000 High, &gt; 25,000 Medium, else Low), Assignment to <code>$Record.Priority__c</code>. No Update Records element needed.</li>
+    <li><b>Custom Error.</b> In the same flow or a new before-save one: if Status changes to Completed and <code>Total_Expenses__c</code> is blank, show a Custom Error on Status. Compare with doing it as a validation rule.</li>
+    <li><b>After-save flow with change detection.</b> When Status changes to On Hold (use "only when updated to meet the condition"), create a Task for the owner due in 2 days. Add a fault path to an error-logging subflow.</li>
+    <li><b>Error-logging subflow.</b> Create <code>Error_Log__c</code> (Message long text, Flow Name text, Record Id text). Build an autolaunched flow with input variables that creates one log. Call it from every fault path.</li>
+    <li><b>Scheduled path.</b> In an after-save flow on Project: 7 days before End Date, if Status isn't Completed, send an email alert to the owner.</li>
+    <li><b>Screen flow.</b> "Log Expense" quick action on Project: <code>recordId</code> input, screen with Name, Amount, Date and Status, input validation (Amount &gt; 0), Create Records, then a confirmation screen. Output variable <code>loggedAmount</code>.</li>
+    <li><b>Schedule-triggered flow.</b> Nightly at 01:00: Projects where End Date &lt; today and Status = In Progress → set Status to On Hold.</li>
+    <li><b>Bulk test.</b> Use Data Loader or Execute Anonymous to update 200 Projects at once. Confirm nothing fails. Then deliberately put an Update Records inside a loop in a copy of a flow and watch it break.</li>
+    <li><b>Apex + flow.</b> Deploy <code>ProjectHealthAction</code> and call it from an after-save flow to fill a <code>Health_Status__c</code> text field. Deploy the screen-flow LWC and add it to the Log Expense flow.</li>
+    <li><b>Explore.</b> Open Flow Trigger Explorer for Project and set Trigger Order. Debug one flow as Ravi with rollback on.</li>
+  </ol>
+</section>
+
+<!-- 10 -->
+<section id="interview">
+  <div class="sechead"><span class="label">10 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <p>Answer out loud first, then open the model answer. Aim for 30–60 seconds per answer.</p>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 11 -->
+<section id="recap">
+  <div class="sechead"><span class="label">11 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Putting Get/Update/Create/Delete Records inside a loop.</li>
+    <li>Using an after-save flow with Update Records on <code>$Record</code> when a before-save flow would do.</li>
+    <li>Expecting the record Id in a before-save flow on create.</li>
+    <li>Forgetting that record-triggered flows run in system context and ignore the user's permissions.</li>
+    <li>No fault paths, so users see "An unhandled fault has occurred".</li>
+    <li>Hardcoding record type or queue IDs in a flow.</li>
+    <li>Saying flows have their own governor limits. They share the transaction's limits with Apex.</li>
+    <li>Making an invocable method accept a single record instead of a List.</li>
+    <li>Forgetting that Workflow Rules and Process Builder are retired; new automation goes in Flow.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>Flow types</b>Screen, record-triggered, scheduled, platform event, autolaunched, orchestration.</div>
+    <div><b>Before-save</b>Same-record updates, no DML, fastest, runs before Apex before-triggers.</div>
+    <div><b>After-save</b>Related records, actions, emails, scheduled and async paths.</div>
+    <div><b>Change detection</b>$Record__Prior and "only when updated to meet the condition".</div>
+    <div><b>Errors</b>Fault paths, $Flow.FaultMessage, Custom Error element, logging subflow.</div>
+    <div><b>Bulk-safe</b>No data elements in loops. Collect, then one DML. Same limits as Apex.</div>
+    <div><b>Context</b>Screen flows: user context. Triggered flows: system context.</div>
+    <div><b>With Apex</b>@InvocableMethod with Lists; Flow.Interview to start flows; LWC in flow screens.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 6)</span>
+    <p>Order of execution end to end, approval processes, duplicate and matching rules, data import tools, reports and dashboards.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const pre = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  pre.appendChild(code); fig.append(cap, pre); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+const QA = [
+ ["Basic","What types of flows are there?",
+  `<p>Screen flows (user-facing), record-triggered flows (on create, update, delete; before-save or after-save), schedule-triggered flows (once, daily, weekly), platform event-triggered flows, autolaunched flows with no trigger (called from other flows, Apex, REST or buttons), and orchestrations that coordinate several flows in stages.</p>`],
+ ["Basic","Before-save vs after-save record-triggered flows?",
+  `<p>Before-save ("Fast Field Updates") updates fields on the triggering record before it's saved, without an extra DML, so it's much faster; it can't create or update other records or call actions. After-save ("Actions and Related Records") runs after the save, has the record Id, and can create or update related records, send emails, call Apex and use scheduled or async paths.</p>`],
+ ["Basic","What are $Record and $Record__Prior?",
+  `<p><code>$Record</code> holds the triggering record's current values; <code>$Record__Prior</code> holds the values before the update, like <code>Trigger.old</code>. Use them in Decisions to act only when a field really changed. $Record__Prior is empty on create.</p>`],
+ ["Basic","Why did Salesforce retire Workflow Rules and Process Builder?",
+  `<p>To consolidate on one automation tool. Flow is faster (especially before-save), more capable (loops, screens, scheduled paths, error handling) and easier to maintain in one place. Support for Workflow Rules and Process Builder ended on 31 December 2025; existing ones should be migrated with the Migrate to Flow tool.</p>`],
+ ["Intermediate","When would you choose Apex over a flow?",
+  `<p>When logic is complex (nested data structures, recursion control, heavy calculations), when volumes are large or performance is critical, for complex callouts with retries and parsing, or when the same logic is reused across many entry points. Often the best design is a flow that calls an invocable Apex method for the hard part, so admins can still see and adjust the process.</p>`],
+ ["Intermediate","How do you make a flow bulk-safe?",
+  `<p>Never put Get, Create, Update or Delete Records inside a loop. Inside the loop, use Assignments to change values and add records to a collection, then do one DML after the loop. Prefer Collection Filter, Transform, or Update Records with conditions to avoid loops. Use entry conditions so the flow doesn't run needlessly. Remember flows share governor limits with Apex in the same transaction.</p>`],
+ ["Intermediate","What is a fault path and how do you handle errors in flows?",
+  `<p>A fault connector from a data element or action that runs when it fails. You can log <code>$Flow.FaultMessage</code> to an error object via a reusable subflow, notify an admin, or show a friendly screen. Without one, users see an unhandled fault message and the admin gets an email. In record-triggered flows, the Custom Error element blocks the save with a message, like <code>addError()</code>.</p>`],
+ ["Intermediate","What are scheduled paths?",
+  `<p>Parts of an after-save record-triggered flow that run later, relative to a date field or the trigger time, such as "7 days before End Date". They run in a separate transaction. If the record no longer meets the entry conditions when the time comes, the path can be cancelled. Pending paths appear under Paused and Failed Flow Interviews.</p>`],
+ ["Intermediate","In what context do flows run?",
+  `<p>Screen flows and user-started autolaunched flows run in user context by default, respecting permissions and sharing; you can change them to system context with or without sharing. Record-triggered, scheduled and platform event flows run in system context without sharing. Choose system context deliberately, especially on public sites.</p>`],
+ ["Intermediate","How do you control the order of multiple flows on the same object?",
+  `<p>Set the Trigger Order value (1–2,000) on each record-triggered flow; flows with the same timing run in that order. Flow Trigger Explorer shows all flows on an object and their order. Some teams prefer one flow per object per timing to avoid ordering questions; others use small focused flows with explicit ordering.</p>`],
+ ["Advanced","How do you write an invocable method for flows, and why does it take a List?",
+  `<p>A public static method annotated <code>@InvocableMethod</code>, one per class, taking a List of inputs and returning a List of outputs in the same order. Use wrapper classes with <code>@InvocableVariable</code> for multiple fields. It takes a List because when many records trigger the flow, Salesforce batches all interviews into one call, so you must query and DML once for the whole list.</p>`],
+ ["Advanced","How do you start a flow from Apex?",
+  `<p>Use <code>Flow.Interview.createInterview('Flow_API_Name', inputsMap)</code> and call <code>start()</code>, or the typed <code>new Flow.Interview.Flow_API_Name(inputs)</code>. Read outputs with <code>getVariableValue()</code>. Variables must be available for input/output. It runs in the same transaction and shares limits.</p>`],
+ ["Advanced","How do you put a custom LWC on a flow screen?",
+  `<p>Add the <code>lightning__FlowScreen</code> target, define <code>@api</code> properties and expose them in <code>targetConfig</code> with <code>role="inputOnly"</code> or <code>"outputOnly"</code>. Fire <code>FlowAttributeChangeEvent</code> when an output changes, use <code>FlowNavigationNextEvent</code> to move on, and implement an <code>@api validate()</code> method to block navigation when input is invalid.</p>`],
+ ["Advanced","A record-triggered flow and an Apex trigger update the same field. Which wins?",
+  `<p>It depends on timing. Before-save flows run before Apex before-triggers, so a before trigger can overwrite a before-save flow's value. After-save flows run after after-triggers. An after-save flow that updates the record causes another save cycle where triggers fire again. Avoid having two tools own the same field; pick one and document it.</p>`],
+ ["Scenario","When an Opportunity closes as won, create a Project and five onboarding Tasks. Flow or Apex? Design it.",
+  `<p>A flow fits: after-save record-triggered flow on Opportunity, entry condition StageName = Closed Won with "only when updated to meet the condition". Create Records for the Project, then build a collection of five Tasks with Assignments (template data in custom metadata) and one Create Records. Add fault paths to a logging subflow and a bypass permission for data loads.</p>`],
+ ["Scenario","A flow works for single records but fails during a Data Loader update of 10,000 records. Why?",
+  `<p>Likely a Get or Update Records inside a loop, or per-record DML adding up to more than 150 DML or 100 SOQL in a 200-record batch. Other causes: recursion where an after-save update re-fires the flow, or another automation plus the flow exceeding CPU time. Fix by moving data elements out of loops, adding entry conditions, avoiding recursive updates, and adding a bypass permission for bulk loads.</p>`],
+ ["Scenario","Users should get an email 3 days before a contract's end date, unless it was renewed. How?",
+  `<p>After-save record-triggered flow on Contract with entry conditions (Status = Activated and Renewed = false, run "only when updated to meet the condition"). Add a scheduled path 3 days before End Date that sends the email. Because the path is re-evaluated, if Renewed becomes true first the path won't send. For large backlogs of existing records, a schedule-triggered flow can catch records created before the flow existed.</p>`]
+];
+const host = document.getElementById('qa');
+QA.forEach(([lvl, q, a], i) => {
+  const d = document.createElement('details'); d.className = 'qa'; d.id = 'q' + (i + 1);
+  d.innerHTML = `<summary><span class="n">Q${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+  host.appendChild(d);
+});
+document.getElementById('openAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

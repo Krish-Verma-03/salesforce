@@ -1,0 +1,791 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 23: Design Patterns</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<style>p code,li code,td code,.a code,summary code{overflow-wrap:anywhere;word-break:break-word}</style>
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 23 contents</span>
+  <a href="#why"><span>01</span>Why layers</a>
+  <a href="#aep"><span>02</span>Enterprise patterns</a>
+  <a href="#gof"><span>03</span>Singleton, Factory, Strategy</a>
+  <a href="#config"><span>04</span>Metadata vs settings vs labels</a>
+  <a href="#solid"><span>05</span>SOLID &amp; testability</a>
+  <a href="#review"><span>06</span>Code review checklist</a>
+  <a href="#code"><span>07</span>Code examples</a>
+  <a href="#bugs"><span>08</span>Spot the bug</a>
+  <a href="#lab"><span>09</span>Hands-on lab</a>
+  <a href="#interview"><span>10</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>11</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 4 · Advanced, DevOps &amp; interview mode</span>
+  <h1>Day 23: Design patterns &amp; architecture</h1>
+  <p class="lede">Senior interviews move from "can you write a trigger" to "how would you structure this codebase". Today covers the Apex Enterprise Patterns (Selector, Domain, Service, Unit of Work), the classic patterns that appear most in Salesforce code (Singleton, Factory, Strategy), choosing between Custom Metadata, Custom Settings and Custom Labels, and the SOLID principles and review checklist behind good Apex.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can explain each enterprise layer and what belongs in it.</div>
+    <div><b>You can refactor</b>A trigger handler into Service + Domain + Selector, with config in Custom Metadata.</div>
+    <div><b>You can answer</b>"Explain a design pattern you used" with a real example from your Project Tracker.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="why">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>Why separate code into layers</h2></div>
+  <p>The same business rule ("a project can't be closed with unapproved expenses") might be needed by a trigger, an LWC, a REST endpoint, a batch job and a flow. If the rule lives inside one of them, it gets copied, and the copies drift. Layers give each kind of code one home.</p>
+  <div class="flow"><span>Callers: trigger, LWC controller, Apex REST, Batch, Invocable</span><i>▸</i><span>Service: business operations, transactions</span><i>▸</i><span>Domain: rules for one object</span><i>▸</i><span class="end">Selector: all queries · Unit of Work: all DML</span></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Without layers</th><th>With layers</th></tr></thead>
+    <tbody>
+      <tr><td>Queries with different field lists spread everywhere ("SObject row was retrieved without querying the requested field")</td><td>One Selector per object with a consistent field list</td></tr>
+      <tr><td>Business rules copied into triggers, controllers and batches</td><td>Rules in the Domain, operations in the Service, called by everyone</td></tr>
+      <tr><td>DML scattered, partial saves on errors</td><td>Unit of Work commits once, in the right order, all or nothing</td></tr>
+      <tr><td>Tests need lots of data in the database</td><td>Layers can be replaced with stubs in unit tests</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout tip"><span class="label">Be pragmatic</span>
+    <p>A 3-class org doesn't need the full framework. Interviewers like candidates who know the patterns <b>and</b> when not to use them: start with a trigger handler + service + selector, and add domain classes and Unit of Work as the codebase grows.</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="aep">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>Apex Enterprise Patterns</h2></div>
+  <p>Based on Martin Fowler's enterprise patterns, adapted for Salesforce by Andrew Fawcett. The open-source <b>fflib</b> libraries (<code>fflib-apex-common</code>, <code>fflib-apex-mocks</code>) implement them.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Layer</th><th>Responsibility</th><th>Rules</th><th>fflib base class</th><th>Naming</th></tr></thead>
+    <tbody>
+      <tr><td><b>Service</b></td><td>Business operations ("close projects", "approve expenses"): coordinates selectors, domains, callouts and the Unit of Work</td><td>Stateless, bulkified (takes sets/lists), owns the transaction, no UI or HTTP knowledge</td><td>Plain class + interface</td><td><code>ProjectsService</code></td></tr>
+      <tr><td><b>Domain</b></td><td>Behaviour and validation for a <b>list</b> of one object's records; trigger logic lives here</td><td>Works on records it's given; doesn't query (asks a selector) or commit (uses the Unit of Work)</td><td><code>fflib_SObjectDomain</code></td><td><code>Projects</code> (plural)</td></tr>
+      <tr><td><b>Selector</b></td><td>All SOQL for one object</td><td>Consistent field list, security (user mode), sorting; returns records</td><td><code>fflib_SObjectSelector</code></td><td><code>ProjectsSelector</code></td></tr>
+      <tr><td><b>Unit of Work</b></td><td>Collects inserts, updates and deletes, resolves parent–child Ids, commits once with a savepoint</td><td>One per service operation</td><td><code>fflib_SObjectUnitOfWork</code></td><td>Created by an application factory</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Separation of concerns</b>: callers only handle input/output (parse JSON, show errors); everything else is delegated.</li>
+    <li>An <b>Application</b> class holds factories for each layer, so tests can swap implementations with mocks (<code>Application.Service.setMock(...)</code> in fflib).</li>
+    <li>Triggers become one line: <code>fflib_SObjectDomain.triggerHandler(Projects.class);</code></li>
+  </ul>
+</section>
+
+<!-- 03 -->
+<section id="gof">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>Classic patterns in Apex</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Pattern</th><th>Idea</th><th>Salesforce use</th></tr></thead>
+    <tbody>
+      <tr><td><b>Singleton</b></td><td>One instance per transaction, created lazily</td><td>Loading configuration or describe results once instead of in every loop; caching record type Ids. Static variables only live for one transaction</td></tr>
+      <tr><td><b>Factory</b></td><td>A method decides which class to create</td><td><code>Type.forName(className).newInstance()</code> driven by Custom Metadata; returning a mock in tests</td></tr>
+      <tr><td><b>Strategy</b></td><td>Interchangeable algorithms behind one interface</td><td>Different approval rules per expense category, different pricing per region, different integration per system</td></tr>
+      <tr><td><b>Facade</b></td><td>Simple interface over a complex subsystem</td><td><code>ExchangeRateClient</code>, <code>PmoClient</code> (Day 18)</td></tr>
+      <tr><td><b>Decorator / wrapper</b></td><td>Add data or behaviour around an object</td><td>Wrapper classes combining a record with UI flags (e.g. "selected", "canEdit") for an LWC table</td></tr>
+      <tr><td><b>Builder</b></td><td>Build complex objects step by step</td><td>Test data builders: <code>new ProjectBuilder().withBudget(1000).withExpenses(5).build()</code></td></tr>
+      <tr><td><b>Observer / publish-subscribe</b></td><td>Notify interested parties of events</td><td>Platform Events (Day 19), Lightning Message Service (Day 17)</td></tr>
+      <tr><td><b>Bulk state transition</b></td><td>Act only on records whose state changed, in bulk</td><td>Trigger handlers comparing <code>Trigger.oldMap</code> (Day 11)</td></tr>
+      <tr><td><b>Dependency injection</b></td><td>Pass dependencies in rather than creating them</td><td>Swapping selectors or callouts in tests; Apex Stub API (<code>Test.createStub</code>); config-driven trigger actions</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 04 -->
+<section id="config">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Custom Metadata vs Custom Settings vs Custom Labels</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Custom Metadata Types (<code>__mdt</code>)</th><th>Hierarchy Custom Settings</th><th>List Custom Settings</th><th>Custom Labels</th></tr></thead>
+    <tbody>
+      <tr><td>Records are</td><td><b>Metadata</b>: deployed and packaged with code</td><td>Data: must be loaded in each org</td><td>Data</td><td>Metadata</td></tr>
+      <tr><td>Levels</td><td>One set of records</td><td><b>Org default → profile → user</b>; <code>getInstance()</code> returns the most specific</td><td>Named rows</td><td>One value per language</td></tr>
+      <tr><td>Read in Apex</td><td><code>X__mdt.getAll()</code>, <code>getInstance('Name')</code>: no SOQL used</td><td><code>X__c.getInstance()</code>, <code>getOrgDefaults()</code>: cached, no SOQL</td><td><code>X__c.getAll()</code></td><td><code>System.Label.Name</code></td></tr>
+      <tr><td>Change from Apex</td><td>Only via Metadata API (<code>Metadata.Operations.enqueueDeployment</code>), not DML</td><td>Normal DML</td><td>Normal DML</td><td>No</td></tr>
+      <tr><td>Formulas, validation rules, flows</td><td>Yes (<code>$CustomMetadata</code>)</td><td>Yes (<code>$Setup</code>)</td><td>No</td><td>Yes (<code>$Label</code>)</td></tr>
+      <tr><td>Relationships</td><td>To other CMDT, object and field definitions</td><td>No</td><td>No</td><td>No</td></tr>
+      <tr><td>In tests</td><td>Records visible; can't insert (inject or use existing records)</td><td>Must insert test data</td><td>Must insert</td><td>Visible</td></tr>
+      <tr><td>Best for</td><td>App configuration that should move with deployments: thresholds, mappings, routing rules, feature switches, integration endpoints paths</td><td>Values that differ per user or profile, or change at runtime: <b>bypass flags</b>, per-user preferences</td><td>Legacy; prefer CMDT (creating new list settings is disabled by default)</td><td>User-facing text, translated: error messages, button text in LWC</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Custom Permissions</b> (<code>FeatureManagement.checkPermission('Bypass_Expense_Rules')</code>) are another good way to switch behaviour per user, granted through permission sets.</li>
+    <li>Never hardcode Ids, usernames, URLs or thresholds in code. Record type Ids: <code>Schema.SObjectType.Project__c.getRecordTypeInfosByDeveloperName().get('Internal').getRecordTypeId()</code>.</li>
+  </ul>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"Configuration that must be identical in every environment and deploy with the code goes in Custom Metadata. Values that vary per user or profile, or that admins toggle at runtime like a bypass flag, go in a hierarchy custom setting. Translatable text goes in Custom Labels."</p>
+  </div>
+</section>
+
+<!-- 05 -->
+<section id="solid">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>SOLID principles and testability</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Principle</th><th>Meaning</th><th>Apex example</th></tr></thead>
+    <tbody>
+      <tr><td><b>S</b>ingle responsibility</td><td>A class has one reason to change</td><td>The selector changes when fields change; the service when the business process changes. No 3,000-line trigger handlers</td></tr>
+      <tr><td><b>O</b>pen/closed</td><td>Extend without modifying existing code</td><td>Add a new expense category strategy and a CMDT record; no <code>if/else</code> edits</td></tr>
+      <tr><td><b>L</b>iskov substitution</td><td>Subtypes must work wherever the parent type is used</td><td>Every <code>ExpenseApprovalStrategy</code> returns a decision and never throws for valid input</td></tr>
+      <tr><td><b>I</b>nterface segregation</td><td>Small, focused interfaces</td><td><code>Database.Batchable</code> and <code>Database.Stateful</code> are separate; don't force classes to implement methods they don't need</td></tr>
+      <tr><td><b>D</b>ependency inversion</td><td>Depend on abstractions, not concrete classes</td><td>The service depends on an <code>ExchangeRateProvider</code> interface; tests pass in a fake</td></tr>
+    </tbody>
+  </table></div>
+  <p>Also: <b>DRY</b> (don't repeat yourself), <b>KISS</b> (keep it simple), <b>YAGNI</b> (don't build what isn't needed yet).</p>
+  <h3>Making code testable</h3>
+  <ul>
+    <li>Instance methods behind interfaces can be replaced; static methods can't be stubbed.</li>
+    <li>A <code>@TestVisible</code> static field holding an instance lets tests inject a fake.</li>
+    <li>The <b>Apex Stub API</b> (<code>System.StubProvider</code> + <code>Test.createStub</code>) creates mocks of non-static classes at runtime; fflib ApexMocks builds on it.</li>
+    <li>Unit tests with stubs are fast; keep some integration tests that use real DML too.</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section id="review">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>A code review checklist</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Area</th><th>Check</th></tr></thead>
+    <tbody>
+      <tr><td>Bulk &amp; limits</td><td>No SOQL/DML in loops; works for 200 records; selective queries; no recursion</td></tr>
+      <tr><td>Security</td><td>Sharing keyword declared; user mode for user data; no injection; no secrets; no <code>innerHTML</code></td></tr>
+      <tr><td>Design</td><td>Right layer (queries in selectors, rules in domain, process in service); one trigger per object; no duplicate automation with flows</td></tr>
+      <tr><td>Config</td><td>No hardcoded Ids, URLs, thresholds or emails; CMDT/labels/settings used</td></tr>
+      <tr><td>Errors</td><td>Exceptions caught where they can be handled; useful messages; logging; no empty catch blocks</td></tr>
+      <tr><td>Async &amp; integration</td><td>Callouts outside triggers; retries and idempotency; Named Credentials</td></tr>
+      <tr><td>Tests</td><td>Positive, negative, bulk and permission tests; real assertions; no <code>SeeAllData=true</code>; mocks for callouts</td></tr>
+      <tr><td>Readability</td><td>Clear names, small methods, comments explain <i>why</i>; static analysis (Code Analyzer/PMD) clean</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 07 -->
+<section id="code">
+  <div class="sechead"><span class="label">07 · Developer</span><h2>Code examples: refactoring the Project Tracker</h2></div>
+  <p class="explain">Goal: "Close projects" can be triggered from an LWC button, a nightly batch and the REST API. Rule: a project can only be closed when all its expenses are approved, and closing creates a close-out task.</p>
+
+  <h3>1. Selector: every Project query in one place</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectsSelector.cls">
+public inherited sharing virtual class ProjectsSelector {
+
+    // Factory with an injection point for tests
+    @TestVisible private static ProjectsSelector instance;
+    public static ProjectsSelector newInstance() {
+        if (instance == null) instance = new ProjectsSelector();
+        return instance;
+    }
+
+    // One field list for every query: no "field was not queried" errors
+    public virtual List<Project__c> selectById(Set<Id> ids) {
+        return [SELECT Id, Name, Project_Title__c, Status__c, Budget__c, Spent__c, OwnerId
+                FROM Project__c WHERE Id IN :ids WITH USER_MODE];
+    }
+
+    public virtual List<Project__c> selectByIdWithExpenses(Set<Id> ids) {
+        return [SELECT Id, Name, Project_Title__c, Status__c, Budget__c, Spent__c, OwnerId,
+                       (SELECT Id, Amount__c, Approval_Status__c FROM Expenses__r)
+                FROM Project__c WHERE Id IN :ids WITH USER_MODE];
+    }
+
+    public virtual Database.QueryLocator queryLocatorReadyToClose() {
+        return Database.getQueryLocator([SELECT Id FROM Project__c
+            WHERE Status__c = 'In Progress' AND End_Date__c < TODAY]);
+    }
+}
+  </script>
+  <p class="explain"><code>Expenses__r</code> is the child relationship name of <code>Expense__c.Project__c</code>; check yours in the field's settings.</p>
+
+  <h3>2. Domain: rules for a list of Projects</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="Projects.cls">
+public inherited sharing class Projects {
+
+    private final List<Project__c> records;
+    public Projects(List<Project__c> records) { this.records = records; }
+
+    // Validation used by the service (and by the trigger on before update)
+    public Map<Id, String> validateCanClose() {
+        Map<Id, String> errors = new Map<Id, String>();
+        for (Project__c p : records) {
+            if (p.Status__c == 'Completed') {
+                errors.put(p.Id, 'Already completed');
+                continue;
+            }
+            for (Expense__c e : p.Expenses__r) {
+                if (e.Approval_Status__c != 'Approved') {
+                    errors.put(p.Id, System.Label.Project_Has_Unapproved_Expenses);   // translatable text
+                    break;
+                }
+            }
+        }
+        return errors;
+    }
+
+    // Behaviour: change state and register work, but don't commit
+    public void close(SimpleUnitOfWork uow) {
+        for (Project__c p : records) {
+            uow.registerDirty(new Project__c(Id = p.Id, Status__c = 'Completed'));
+            uow.registerNew(new Task(WhatId = p.Id, OwnerId = p.OwnerId,
+                Subject = 'Project close-out review', ActivityDate = Date.today().addDays(7)));
+        }
+    }
+}
+  </script>
+
+  <h3>3. A lightweight Unit of Work</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="SimpleUnitOfWork.cls">
+// A teaching version of fflib_SObjectUnitOfWork: collect DML, then commit once, in order, all or nothing
+public inherited sharing class SimpleUnitOfWork {
+
+    private final List<Schema.SObjectType> order;          // parents before children
+    private final Map<Schema.SObjectType, List<SObject>> newByType = new Map<Schema.SObjectType, List<SObject>>();
+    private final Map<Schema.SObjectType, Map<Id, SObject>> dirtyByType = new Map<Schema.SObjectType, Map<Id, SObject>>();
+    private final List<Relationship> relationships = new List<Relationship>();
+
+    private class Relationship {
+        SObject child; Schema.SObjectField field; SObject parent;
+        Relationship(SObject c, Schema.SObjectField f, SObject p) { child = c; field = f; parent = p; }
+    }
+
+    public SimpleUnitOfWork(List<Schema.SObjectType> order) {
+        this.order = order;
+        for (Schema.SObjectType t : order) {
+            newByType.put(t, new List<SObject>());
+            dirtyByType.put(t, new Map<Id, SObject>());
+        }
+    }
+
+    public void registerNew(SObject record) { newByType.get(record.getSObjectType()).add(record); }
+
+    // Child's lookup is filled in after the (new) parent is inserted
+    public void registerNew(SObject child, Schema.SObjectField field, SObject parent) {
+        registerNew(child);
+        relationships.add(new Relationship(child, field, parent));
+    }
+
+    // Map by Id: registering the same record twice results in one update
+    public void registerDirty(SObject record) { dirtyByType.get(record.getSObjectType()).put(record.Id, record); }
+
+    public void commitWork() {
+        Savepoint sp = Database.setSavepoint();
+        try {
+            for (Schema.SObjectType t : order) {
+                for (Relationship r : relationships) {
+                    if (r.child.getSObjectType() == t) r.child.put(r.field, r.parent.Id);
+                }
+                if (!newByType.get(t).isEmpty()) insert as user newByType.get(t);
+                if (!dirtyByType.get(t).isEmpty()) update as user dirtyByType.get(t).values();
+            }
+        } catch (Exception e) {
+            Database.rollback(sp);        // nothing half-saved
+            throw e;
+        }
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="The same idea with fflib">
+fflib_ISObjectUnitOfWork uow = new fflib_SObjectUnitOfWork(
+    new List<Schema.SObjectType>{ Project__c.SObjectType, Expense__c.SObjectType, Task.SObjectType });
+
+Project__c p = new Project__c(Name = 'P-9', Project_Title__c = 'Data Platform');
+uow.registerNew(p);
+uow.registerNew(new Expense__c(Name = 'Kick-off', Amount__c = 25000), Expense__c.Project__c, p);
+uow.commitWork();      // inserts Project, sets Expense.Project__c, inserts Expense, in one transaction
+  </script>
+
+  <h3>4. Service: the business operation everyone calls</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectsService.cls">
+public with sharing class ProjectsService {
+
+    public class CloseResult {
+        @AuraEnabled public Set<Id> closed = new Set<Id>();
+        @AuraEnabled public Map<Id, String> errors = new Map<Id, String>();
+    }
+
+    // Bulk by design: one project or ten thousand, same code path
+    public static CloseResult closeProjects(Set<Id> projectIds) {
+        CloseResult result = new CloseResult();
+        if (projectIds == null || projectIds.isEmpty()) return result;
+
+        List<Project__c> records = ProjectsSelector.newInstance().selectByIdWithExpenses(projectIds);
+        result.errors = new Projects(records).validateCanClose();
+
+        List<Project__c> closable = new List<Project__c>();
+        for (Project__c p : records) {
+            if (!result.errors.containsKey(p.Id)) closable.add(p);
+        }
+        if (closable.isEmpty()) return result;
+
+        SimpleUnitOfWork uow = new SimpleUnitOfWork(
+            new List<Schema.SObjectType>{ Project__c.SObjectType, Task.SObjectType });
+        new Projects(closable).close(uow);
+        uow.commitWork();
+
+        for (Project__c p : closable) result.closed.add(p.Id);
+        return result;
+    }
+}
+
+// Thin callers: they only translate input and output
+public with sharing class ProjectCloseController {
+    @AuraEnabled
+    public static ProjectsService.CloseResult closeProject(Id projectId) {
+        return ProjectsService.closeProjects(new Set<Id>{ projectId });
+    }
+}
+
+public with sharing class CloseOverdueProjectsBatch implements Database.Batchable<SObject> {
+    public Database.QueryLocator start(Database.BatchableContext bc) {
+        return ProjectsSelector.newInstance().queryLocatorReadyToClose();
+    }
+    public void execute(Database.BatchableContext bc, List<Project__c> scope) {
+        ProjectsService.closeProjects(new Map<Id, Project__c>(scope).keySet());
+    }
+    public void finish(Database.BatchableContext bc) {}
+}
+  </script>
+
+  <h3>5. Singleton for configuration from Custom Metadata</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectTrackerConfig.cls">
+// Custom Metadata Type: Project_Tracker_Setting__mdt with fields
+//   At_Risk_Threshold__c (Percent), Close_Out_Task_Days__c (Number), Archive_After_Years__c (Number)
+// and one record named "Default"
+public inherited sharing class ProjectTrackerConfig {
+
+    private static ProjectTrackerConfig instance;            // one per transaction
+    @TestVisible private Project_Tracker_Setting__mdt setting;
+
+    private ProjectTrackerConfig() {
+        setting = Project_Tracker_Setting__mdt.getInstance('Default');   // no SOQL used
+        if (setting == null) {
+            throw new IllegalStateException('Project_Tracker_Setting__mdt "Default" is missing');
+        }
+    }
+
+    public static ProjectTrackerConfig get() {
+        if (instance == null) instance = new ProjectTrackerConfig();    // lazy
+        return instance;
+    }
+
+    public Decimal atRiskThreshold()   { return setting.At_Risk_Threshold__c / 100; }
+    public Integer closeOutTaskDays()  { return setting.Close_Out_Task_Days__c.intValue(); }
+    public Integer archiveAfterYears() { return setting.Archive_After_Years__c.intValue(); }
+}
+
+// Usage (e.g. replacing the hardcoded 0.8 in Day 21's ProjectBudgetService):
+// if (spent >= budget * ProjectTrackerConfig.get().atRiskThreshold()) return 'At Risk';
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="Hierarchy custom setting: a per-user bypass">
+// Hierarchy Custom Setting Automation_Settings__c with checkbox Bypass_Triggers__c.
+// Org default = false; set true only for the data-migration user.
+public inherited sharing class AutomationBypass {
+    public static Boolean triggersBypassed() {
+        Automation_Settings__c s = Automation_Settings__c.getInstance();   // user → profile → org default
+        return s != null && s.Bypass_Triggers__c == true;                  // fields can be null
+    }
+}
+// In each trigger: if (AutomationBypass.triggersBypassed()) return;
+// In a flow's entry condition: {!$Setup.Automation_Settings__c.Bypass_Triggers__c} = false
+  </script>
+
+  <h3>6. Strategy + Factory driven by Custom Metadata</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="Expense approval strategies">
+// Each category has its own approval rule; new categories need no change to existing code
+public interface ExpenseApprovalStrategy {
+    String decide(Expense__c expense);     // 'Approved', 'Pending', 'Rejected'
+}
+
+public class AutoApproveUnderLimit implements ExpenseApprovalStrategy {
+    private Decimal limitAmount;
+    public AutoApproveUnderLimit(Decimal limitAmount) { this.limitAmount = limitAmount; }
+    public String decide(Expense__c e) {
+        return e.Amount__c <= limitAmount ? 'Approved' : 'Pending';
+    }
+}
+
+public class AlwaysManagerApproval implements ExpenseApprovalStrategy {
+    public String decide(Expense__c e) { return 'Pending'; }
+}
+
+// Custom Metadata Type Expense_Approval_Rule__mdt (one record per category):
+//   Category__c = 'Travel',   Strategy_Class__c = 'AutoApproveUnderLimit', Limit__c = 20000
+//   Category__c = 'Hardware', Strategy_Class__c = 'AlwaysManagerApproval'
+public inherited sharing class ExpenseApprovalFactory {
+
+    private static Map<String, ExpenseApprovalStrategy> cache;
+
+    public static ExpenseApprovalStrategy forCategory(String category) {
+        if (cache == null) {
+            cache = new Map<String, ExpenseApprovalStrategy>();
+            for (Expense_Approval_Rule__mdt rule : Expense_Approval_Rule__mdt.getAll().values()) {
+                cache.put(rule.Category__c, build(rule));
+            }
+        }
+        ExpenseApprovalStrategy s = cache.get(category);
+        return s != null ? s : new AlwaysManagerApproval();        // safe default
+    }
+
+    private static ExpenseApprovalStrategy build(Expense_Approval_Rule__mdt rule) {
+        if (rule.Strategy_Class__c == 'AutoApproveUnderLimit') {
+            return new AutoApproveUnderLimit(rule.Limit__c);         // needs a parameter
+        }
+        Type t = Type.forName(rule.Strategy_Class__c);
+        if (t == null) {
+            throw new IllegalArgumentException('Unknown strategy class ' + rule.Strategy_Class__c);
+        }
+        return (ExpenseApprovalStrategy) t.newInstance();             // needs a no-argument constructor
+    }
+}
+
+// In the Expense domain's before insert:
+// for (Expense__c e : records) {
+//     e.Approval_Status__c = ExpenseApprovalFactory.forCategory(e.Category__c).decide(e);
+// }
+  </script>
+
+  <h3>7. Testing a service with a stubbed selector</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectsServiceTest.cls">
+@isTest
+private class ProjectsServiceTest {
+
+    // Apex Stub API: a fake ProjectsSelector that returns in-memory records, no data inserted
+    private class SelectorStub implements System.StubProvider {
+        List<Project__c> rows;
+        SelectorStub(List<Project__c> rows) { this.rows = rows; }
+        public Object handleMethodCall(Object stubbedObject, String stubbedMethodName, Type returnType,
+                List<Type> paramTypes, List<String> paramNames, List<Object> args) {
+            if (stubbedMethodName == 'selectByIdWithExpenses') return rows;
+            return null;
+        }
+    }
+
+    @isTest
+    static void projectWithUnapprovedExpenseIsNotClosed() {
+        Id projectId = fflibStyleFakeId(Project__c.SObjectType);
+        // Build a Project with a child list in memory using JSON (child relationships can't be set directly)
+        Project__c p = (Project__c) JSON.deserialize(
+            '{"attributes":{"type":"Project__c"},"Id":"' + projectId + '","Status__c":"In Progress",'
+          + '"Expenses__r":{"totalSize":1,"done":true,"records":[{"attributes":{"type":"Expense__c"},'
+          + '"Approval_Status__c":"Pending"}]}}', Project__c.class);
+
+        ProjectsSelector.instance = (ProjectsSelector) Test.createStub(
+            ProjectsSelector.class, new SelectorStub(new List<Project__c>{ p }));
+
+        ProjectsService.CloseResult r = ProjectsService.closeProjects(new Set<Id>{ projectId });
+
+        Assert.isTrue(r.closed.isEmpty());
+        Assert.isTrue(r.errors.containsKey(projectId));
+    }
+
+    // A syntactically valid Id for in-memory records
+    static Id fflibStyleFakeId(Schema.SObjectType t) {
+        return Id.valueOf(t.getDescribe().getKeyPrefix() + '0'.repeat(12));
+    }
+}
+  </script>
+  <p class="explain">This test needs no database rows and runs in milliseconds. Keep one integration test that inserts real records and runs <code>closeProjects</code> end to end, including the Unit of Work commit.</p>
+
+  <h3>8. The trigger handler after refactoring</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ExpenseTriggerHandler.cls (refactored from Day 21)">
+public with sharing class ExpenseTriggerHandler {
+    public static void run() {
+        if (AutomationBypass.triggersBypassed()) return;            // hierarchy custom setting
+
+        switch on Trigger.operationType {
+            when BEFORE_INSERT {
+                new Expenses((List<Expense__c>) Trigger.new).applyApprovalRules();   // strategy + factory
+                new Expenses((List<Expense__c>) Trigger.new).blockClosedProjects();
+            }
+            when AFTER_INSERT, AFTER_UPDATE, AFTER_DELETE, AFTER_UNDELETE {
+                List<Expense__c> rows = Trigger.isDelete ? Trigger.old : Trigger.new;
+                ProjectBudgetService.recalculate(new Expenses(rows).projectIds(
+                    (Map<Id, Expense__c>) Trigger.oldMap));
+            }
+        }
+    }
+}
+// The handler is now only routing; the rules live in the Expenses domain class,
+// queries in selectors, config in Custom Metadata.
+  </script>
+  <p class="explain"><code>Expenses</code> is the Expense domain class you build in the lab: <code>applyApprovalRules()</code> uses the factory from example 6, <code>blockClosedProjects()</code> and <code>projectIds()</code> move over from Day 21's handler.</p>
+</section>
+
+<!-- 08 -->
+<section id="bugs">
+  <div class="sechead"><span class="label">08 · Interview drill</span><h2>Spot the bug</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAllB" type="button">Show all answers</button>
+    <button class="btn" id="closeAllB" type="button">Hide all answers</button>
+  </div>
+  <div id="bugList"></div>
+</section>
+
+<!-- 09 -->
+<section id="lab">
+  <div class="sechead"><span class="label">09 · Hands-on (about 3 hours)</span><h2>Lab: refactor into layers</h2></div>
+  <ol class="steps">
+    <li><b>Map it.</b> Draw your current Project Tracker classes and label each method: query, rule, process, DML, UI. That's your refactoring plan.</li>
+    <li><b>Selectors.</b> Create <code>ProjectsSelector</code> and <code>ExpensesSelector</code>; move every Project and Expense query into them; search the codebase for leftover <code>FROM Project__c</code>.</li>
+    <li><b>Domain.</b> Create <code>Projects</code> and <code>Expenses</code> domain classes and move trigger rules into them.</li>
+    <li><b>Service.</b> Create <code>ProjectsService.closeProjects</code> with <code>SimpleUnitOfWork</code>; call it from an LWC button, a batch and Day 18's REST endpoint.</li>
+    <li><b>Custom Metadata.</b> Create <code>Project_Tracker_Setting__mdt</code> with a Default record and replace the hardcoded 0.8 threshold and 7-day task offset with <code>ProjectTrackerConfig</code>.</li>
+    <li><b>Strategy.</b> Create <code>Expense_Approval_Rule__mdt</code> and the strategy classes; add a new category by adding only a metadata record.</li>
+    <li><b>Bypass.</b> Create the <code>Automation_Settings__c</code> hierarchy setting, enable it for one user, and confirm triggers skip for that user only.</li>
+    <li><b>Labels.</b> Move user-facing error messages to Custom Labels and use one in an LWC with <code>import label from '@salesforce/label/c.Project_Has_Unapproved_Expenses'</code>.</li>
+    <li><b>Tests.</b> Write the stub-based service test and one end-to-end integration test; check coverage stays above your Day 14 target.</li>
+    <li><b>Optional.</b> Install fflib-apex-common and fflib-apex-mocks in a scratch org and rewrite one service with <code>fflib_SObjectUnitOfWork</code>.</li>
+  </ol>
+</section>
+
+<!-- 10 -->
+<section id="interview">
+  <div class="sechead"><span class="label">10 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 11 -->
+<section id="recap">
+  <div class="sechead"><span class="label">11 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Domain classes running SOQL or committing DML themselves.</li>
+    <li>Service methods that take one Id and get called in a loop.</li>
+    <li>Selectors with different field lists per method.</li>
+    <li>Trying to insert Custom Metadata records with DML.</li>
+    <li>Not null-checking hierarchy custom setting values.</li>
+    <li>Storing deployable configuration in custom settings, then losing it on every sandbox deployment.</li>
+    <li>Hardcoded Ids and thresholds.</li>
+    <li>Static methods everywhere, making stubbing impossible.</li>
+    <li>Using <code>Test.isRunningTest()</code> in production code instead of injection.</li>
+    <li>Applying the full fflib stack to a tiny org.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>Service</b>Bulk business operations; owns the transaction; called by every entry point.</div>
+    <div><b>Domain</b>Rules and behaviour for a list of one object; trigger logic; no SOQL or commits.</div>
+    <div><b>Selector</b>All queries for one object; consistent fields; user mode.</div>
+    <div><b>Unit of Work</b>Register new/dirty/deleted; resolve relationships; commit once with a savepoint.</div>
+    <div><b>Singleton · Factory · Strategy</b>Load once per transaction; choose the class at runtime; swap algorithms behind an interface.</div>
+    <div><b>Config</b>CMDT = deployable config; hierarchy setting = per user/profile, runtime toggles; labels = translated text.</div>
+    <div><b>SOLID</b>Single responsibility, open/closed, Liskov, interface segregation, dependency inversion.</div>
+    <div><b>Testability</b>Instances behind interfaces, @TestVisible injection, Stub API, plus some real integration tests.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 24)</span>
+    <p>Deployment and DevOps: sandbox types, change sets, Salesforce CLI, scratch orgs, unlocked vs managed packages, DevOps Center, Git branching and CI/CD.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '').replace(/<\\\/script>/g, '</' + 'script>');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const p = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  p.appendChild(code); fig.append(cap, p); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+function wire(openId, closeId, host) {
+  document.getElementById(openId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+  document.getElementById(closeId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+}
+
+const BUGS = [
+ ["Easy", `<code>if (p.RecordTypeId == '0125g000001AbCdAAK') { ... }</code>`,
+  `<p><b>Hardcoded Id</b>: different in every org and sandbox. Use <code>Schema.SObjectType.Project__c.getRecordTypeInfosByDeveloperName().get('Internal').getRecordTypeId()</code>, or store developer names in Custom Metadata.</p>`],
+ ["Easy", `<code>insert new Expense_Approval_Rule__mdt(Category__c = 'Travel');</code> in a test.`,
+  `<p>Custom Metadata records <b>can't be inserted with DML</b>. Tests can read deployed records; to vary them, inject a fake list (a <code>@TestVisible</code> field) or deserialize records from JSON.</p>`],
+ ["Easy", `<code>if (Automation_Settings__c.getInstance().Bypass_Triggers__c) return;</code>`,
+  `<p>If no setting record exists at any level, field values are <b>null</b> and the <code>if</code> throws a null pointer error. Use <code>== true</code> and null-check the instance.</p>`],
+ ["Medium", `<code>for (Id pid : projectIds) { ProjectsService.closeProject(pid); }</code>`,
+  `<p>A single-record service called in a loop: SOQL and DML per iteration, which hits limits. Services should accept <b>sets or lists</b>: <code>closeProjects(projectIds)</code>.</p>`],
+ ["Medium", `A selector has <code>selectById</code> returning Name, Status__c and <code>selectRecent</code> returning Name, Budget__c. Code using one result reads a field from the other.`,
+  `<p>"SObject row was retrieved via SOQL without querying the requested field". Use <b>one consistent field list</b> in each selector.</p>`],
+ ["Medium", `The <code>Projects</code> domain class runs <code>[SELECT ... FROM Expense__c]</code> and <code>update</code> inside its methods.`,
+  `<p>The domain shouldn't query or commit. Ask a <b>selector</b> for data and register changes with the <b>Unit of Work</b>, so the service controls the transaction and tests can stub the parts.</p>`],
+ ["Medium", `Approval thresholds are stored in a List Custom Setting. After each deployment to UAT, approvals behave differently.`,
+  `<p>Custom setting rows are <b>data</b>, not deployed with code. Use <b>Custom Metadata</b> so config moves with the release.</p>`],
+ ["Hard", `<code>return (ExpenseApprovalStrategy) Type.forName(rule.Strategy_Class__c).newInstance();</code> and an admin enters "AutoApprove" by mistake.`,
+  `<p><code>Type.forName</code> returns <b>null</b> for an unknown name, so this throws a null pointer error at runtime. Check for null, fail with a clear message, and validate the metadata in a test.</p>`],
+ ["Hard", `<code>public static List&lt;Project__c&gt; select(Set&lt;Id&gt; ids) { if (Test.isRunningTest()) return fakeData; ... }</code>`,
+  `<p>Test logic in production code, and static methods can't be stubbed. Make the selector an <b>instance</b> class with a <code>@TestVisible</code> injection point or use the <b>Stub API</b>.</p>`],
+ ["Hard", `<code>private static ProjectTrackerConfig instance = new ProjectTrackerConfig();</code> and the constructor queries five metadata types.`,
+  `<p>Eager initialisation runs for every transaction that touches the class, even when config isn't needed. Initialise <b>lazily</b> in <code>get()</code>. (Statics also don't persist across transactions, so this isn't a cross-user cache: use Platform Cache for that.)</p>`]
+];
+wire('openAllB', 'closeAllB', renderQA('bugList', BUGS, 'b'));
+
+const QA = [
+ ["Basic","Custom Metadata vs hierarchy custom setting?",
+  `<p>Custom Metadata records are metadata: deployed and packaged with code, read without SOQL, usable in formulas and flows, and changed only through the Metadata API. Hierarchy custom settings are data with org, profile and user levels, changeable with DML at runtime, and must be loaded per org. Use CMDT for application configuration, hierarchy settings for per-user values and runtime toggles such as bypass flags.</p>`],
+ ["Basic","What are Custom Labels used for?",
+  `<p>User-facing text that can be translated through Translation Workbench: error messages, button text, help text. Accessed with System.Label.Name in Apex, $Label in formulas and Visualforce, and @salesforce/label/c.Name in LWC.</p>`],
+ ["Basic","What is separation of concerns?",
+  `<p>Each piece of code has one job: callers handle input and output, services run business processes, domain classes hold rules for an object, selectors run queries, and a unit of work handles DML. It makes code reusable, easier to test and safer to change.</p>`],
+ ["Intermediate","Explain the Apex Enterprise Patterns.",
+  `<p>Service layer for bulk business operations and transaction control; Domain layer for object-specific behaviour and trigger logic on lists of records; Selector layer for all queries with consistent fields and security; Unit of Work for collecting DML and committing once in dependency order. fflib implements them with factories that allow mocking.</p>`],
+ ["Intermediate","What is the Unit of Work pattern and why use it?",
+  `<p>It collects new, changed and deleted records during an operation, then commits them once, in parent-before-child order, filling in relationship Ids, inside a savepoint. That reduces DML statements, avoids partial saves, and keeps the commit in one place.</p>`],
+ ["Intermediate","How do you implement a Singleton in Apex, and what are its limits?",
+  `<p>A private constructor, a private static instance, and a static get() that creates it lazily. Static variables live only for one transaction, so it caches per transaction (config, describes, record types), not across users; for that, use Platform Cache.</p>`],
+ ["Intermediate","Explain a design pattern you used.",
+  `<p>Example answer: "Expense approval rules differed by category and changed often. I used the Strategy pattern: an ExpenseApprovalStrategy interface with a class per rule, and a factory that reads Expense_Approval_Rule__mdt to pick the class with Type.forName. Adding a category became a metadata change with no code edits, and each strategy was unit-tested on its own."</p>`],
+ ["Intermediate","How do you make Apex code easier to unit test?",
+  `<p>Depend on interfaces and instances rather than static methods; allow injection through constructors or @TestVisible fields; use the Apex Stub API or fflib ApexMocks to replace selectors, services and callouts; keep a few integration tests with real data as well.</p>`],
+ ["Advanced","What are the SOLID principles in an Apex context?",
+  `<p>Single responsibility (selector, domain and service each have one reason to change), open/closed (new strategies via metadata without editing code), Liskov (any strategy implementation can replace another), interface segregation (small interfaces like Batchable and Stateful), dependency inversion (services depend on an interface for exchange rates, so tests can pass a fake).</p>`],
+ ["Advanced","When would you not use fflib?",
+  `<p>In small orgs or teams new to Apex, where the learning curve and boilerplate outweigh the benefit. A lighter structure (trigger handler, service, selector, Custom Metadata) gives most of the value. fflib pays off in large codebases, ISV packages and teams with strong unit-testing practices.</p>`],
+ ["Advanced","How do you avoid hardcoding in Apex?",
+  `<p>Record type Ids via Schema describe by developer name; thresholds, mappings and endpoint paths in Custom Metadata; per-user toggles in hierarchy settings or custom permissions; text in Custom Labels; endpoints and secrets in Named Credentials; queue and group Ids looked up by developer name and cached.</p>`],
+ ["Scenario","Five teams write triggers and flows on Opportunity; behaviour is unpredictable. What do you change?",
+  `<p>One trigger per object with a handler framework that routes to domain classes; a metadata-driven list of trigger actions so teams add behaviour without editing shared code; a rule for which logic belongs in flows vs Apex; a shared bypass mechanism; selectors for queries; code review with the checklist and static analysis in CI.</p>`],
+ ["Scenario","Closing a project must work from an LWC, a nightly batch, Apex REST and a flow. How do you structure it?",
+  `<p>A bulk ProjectsService.closeProjects(Set&lt;Id&gt;) holds the process, using a selector, the Projects domain for validation and a Unit of Work for DML. The LWC controller, batch, REST resource and an @InvocableMethod are thin wrappers that only convert inputs and outputs. One set of tests covers the service; small tests cover each wrapper.</p>`]
+];
+wire('openAll', 'closeAll', renderQA('qa', QA, 'q'));
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

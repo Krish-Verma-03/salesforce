@@ -1,0 +1,701 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 2: Relationships, Formulas &amp; Validation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+</style>
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 2 contents</span>
+  <a href="#overview"><span>01</span>Relationship types</a>
+  <a href="#lookup-md"><span>02</span>Lookup vs master-detail</a>
+  <a href="#junction"><span>03</span>Many-to-many</a>
+  <a href="#rollups"><span>04</span>Roll-up summaries</a>
+  <a href="#formulas"><span>05</span>Formula fields</a>
+  <a href="#validation"><span>06</span>Validation rules</a>
+  <a href="#schema"><span>07</span>Schema Builder</a>
+  <a href="#code"><span>08</span>Code examples</a>
+  <a href="#lab"><span>09</span>Hands-on lab</a>
+  <a href="#interview"><span>10</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>11</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 1 · Admin foundations</span>
+  <h1>Day 2: Relationships, Formulas &amp; Validation</h1>
+  <p class="lede">How objects connect, how to calculate values without code, and how to stop bad data at the door. These three topics come up in almost every Salesforce interview, admin or developer.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can pick lookup or master-detail and defend the choice.</div>
+    <div><b>You can design</b>A junction object, roll-ups, formulas and validation rules with bypasses.</div>
+    <div><b>You can code</b>Relationship SOQL, upserts by External ID, and a bulk-safe roll-up trigger on a lookup.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="overview">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>The relationship types</h2></div>
+  <p>A relationship is a field on the <b>child</b> object that stores the ID of a <b>parent</b> record. The child always holds the reference, just like a foreign key in a database.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Type</th><th>What it is</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><b>Lookup</b></td><td>Loose link. Child exists on its own</td><td>Contact → Account, Expense → Project</td></tr>
+      <tr><td><b>Master-detail</b></td><td>Tight link. Child can't exist without the parent</td><td>Invoice Line → Invoice</td></tr>
+      <tr><td><b>Many-to-many</b></td><td>A junction object with two master-detail fields</td><td>Project ↔ Contact through Project Assignment</td></tr>
+      <tr><td><b>Self-relationship</b></td><td>Lookup to the same object</td><td>Account → Parent Account</td></tr>
+      <tr><td><b>Hierarchical</b></td><td>Special lookup, <b>User object only</b></td><td>User → Manager</td></tr>
+      <tr><td><b>External lookup</b></td><td>Parent is an external object (<code>__x</code>), matched on its External ID</td><td>Order → ERP_Customer__x</td></tr>
+      <tr><td><b>Indirect lookup</b></td><td>Child is an external object, parent is a Salesforce object, matched on a unique External ID field</td><td>ERP_Invoice__x → Account</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout tip"><span class="label">Limits to remember</span>
+    <p>Up to <b>40 relationship fields</b> per object. Up to <b>2 master-detail</b> fields per object. Master-detail chains up to <b>3 levels</b> deep (e.g. Invoice → Invoice Line → Line Split).</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="lookup-md">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>Lookup vs master-detail</h2></div>
+  <p>Picture a house and its rooms. Delete the house and the rooms go too: that's master-detail. A car parked outside the house is a lookup: tow the house away and the car is still there.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Behavior</th><th>Lookup</th><th>Master-detail</th></tr></thead>
+    <tbody>
+      <tr><td>Parent required?</td><td>Optional by default (can be made required)</td><td>Always required</td></tr>
+      <tr><td>Owner on child</td><td>Child has its own owner</td><td><b>No owner field</b>; inherited from master</td></tr>
+      <tr><td>Sharing</td><td>Child has its own OWD and sharing</td><td>OWD fixed to <b>Controlled by Parent</b></td></tr>
+      <tr><td>Delete parent</td><td>Clear the field (default), block the delete, or cascade delete</td><td>Children are <b>always deleted</b>; undelete restores them</td></tr>
+      <tr><td>Roll-up summary fields</td><td>Not available natively</td><td>Available on the master</td></tr>
+      <tr><td>Reparenting</td><td>Always allowed</td><td>Only if "Allow reparenting" is enabled</td></tr>
+      <tr><td>Standard object as child</td><td>Yes</td><td>No: a standard object can't be the detail of a custom object</td></tr>
+      <tr><td>Per object</td><td>Up to 40 relationships in total</td><td>Max 2</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Master-detail sharing setting</h3>
+  <p>On the master-detail field you choose what access to the master a user needs to create, edit or delete detail records: <b>Read Only</b> (Read on master is enough) or <b>Read/Write</b> (needs Edit on master).</p>
+
+  <h3>Converting between them</h3>
+  <ul>
+    <li><b>Lookup → master-detail:</b> every child record must already have a value in the lookup. Backfill blanks first. The child loses its Owner field and its sharing rules; OWD becomes Controlled by Parent.</li>
+    <li><b>Master-detail → lookup:</b> delete any roll-up summary fields on the master first. The child gets an Owner field again (set to the master's owner).</li>
+  </ul>
+
+  <h3>Lookup filters</h3>
+  <p>Restrict which records a user can pick. Example: on Expense, only allow Projects where <code>Status__c != 'Completed'</code>.</p>
+  <ul>
+    <li><b>Required filter</b>: blocks saving invalid values, including from the API and Apex.</li>
+    <li><b>Optional filter</b>: only narrows the search dialog; users can clear it.</li>
+    <li>Max 5 active required lookup filters per object.</li>
+  </ul>
+
+  <div class="callout warn"><span class="label">Row locking</span>
+    <p>Saving a detail record locks its master row so roll-ups can recalculate. Many parallel inserts against the same parent can fail with <code>UNABLE_TO_LOCK_ROW</code>. This is a favorite senior-level question (data skew, covered in Week 4).</p>
+  </div>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"I choose master-detail when the child has no meaning without the parent, should share the parent's access, and needs native roll-ups. I choose lookup when the child needs its own owner and sharing, or the parent is optional. If I need a roll-up on a lookup, I use a record-triggered flow or an Apex trigger with an aggregate query."</p>
+  </div>
+</section>
+
+<!-- 03 -->
+<section id="junction">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>Many-to-many with junction objects</h2></div>
+  <p>A project has many team members, and a person works on many projects. Neither side can hold a single lookup to the other, so you create a third object in between: the <b>junction object</b>.</p>
+  <div class="flow"><span>Project__c</span><i>◀ master-detail ─</i><span class="end">Project_Assignment__c</span><i>─ master-detail ▶</i><span>Contact</span></div>
+  <ul>
+    <li>The junction has <b>two master-detail fields</b>. The first one you create becomes the <b>primary master</b>. It decides the junction's owner and its look and feel (icon and color).</li>
+    <li>If the primary master-detail is deleted or converted, the secondary becomes primary.</li>
+    <li>Users need <b>Read access on both masters</b> to see a junction record.</li>
+    <li>Deleting either master deletes its junction records.</li>
+    <li>Roll-up summaries work on <b>both</b> masters (count of team members on Project, count of projects on Contact).</li>
+    <li>Junction records can carry their own data: Role, Allocation %, Start Date.</li>
+    <li>Report types: "Primary master with junction object and secondary master" lets you report across all three.</li>
+  </ul>
+  <div class="callout tip"><span class="label">When to use two lookups instead</span>
+    <p>If the junction records need their own owner and sharing (for example, assignments visible only to resource managers), use two lookups. You lose cascade delete and native roll-ups, so you rebuild those with automation.</p>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="rollups">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Roll-up summary fields</h2></div>
+  <p>A roll-up summary field on the master calculates a value from its detail records, with no code.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Function</th><th>Works on</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><code>COUNT</code></td><td>Any detail records</td><td>Number of invoice lines</td></tr>
+      <tr><td><code>SUM</code></td><td>Number, Currency, Percent</td><td>Total invoice amount</td></tr>
+      <tr><td><code>MIN</code> / <code>MAX</code></td><td>Number, Currency, Percent, Date, Date/Time</td><td>Earliest due date, largest line</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Add <b>filter criteria</b>: e.g. SUM of Amount where Status = Approved.</li>
+    <li>Only on the <b>master</b> side of a master-detail. Also available on some standard pairs: Account ← Opportunity, Opportunity ← Opportunity Product, Campaign ← Campaign Member.</li>
+    <li>Default limit of 25 roll-up summary fields per object (Salesforce support can raise it).</li>
+    <li>Can't summarize a formula field that uses <code>TODAY()</code>/<code>NOW()</code> or references another object.</li>
+    <li>When a roll-up recalculates, the master record is saved too, so the <b>master's triggers and flows run</b>.</li>
+  </ul>
+
+  <h3>Roll-ups on a lookup: your options</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Option</th><th>Good for</th><th>Trade-off</th></tr></thead>
+    <tbody>
+      <tr><td>Record-triggered flow</td><td>Simple counts and sums, admin-maintained</td><td>Must handle create, update, delete and reparenting; harder to bulk-tune</td></tr>
+      <tr><td>Apex trigger + aggregate query</td><td>High volume, complex logic</td><td>Code to maintain and test (example in section 08)</td></tr>
+      <tr><td>DLRS (open-source package)</td><td>Declarative config, many roll-ups</td><td>Third-party dependency</td></tr>
+      <tr><td>Convert to master-detail</td><td>When the relationship truly is parent-child</td><td>Child loses its own owner and sharing</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 05 -->
+<section id="formulas">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Formula fields</h2></div>
+  <p>A formula field calculates its value every time the record is read. It is <b>read-only</b> and <b>not stored</b> in the database.</p>
+  <p>Return types: Checkbox, Currency, Date, Date/Time, Number, Percent, Text, Time.</p>
+
+  <h3>Functions you'll use daily</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Function</th><th>Use</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><code>IF</code>, <code>CASE</code></td><td>Branching</td><td><code>CASE(Status__c, 'Completed', 'Done', 'Open')</code></td></tr>
+      <tr><td><code>AND</code>, <code>OR</code>, <code>NOT</code></td><td>Combine conditions (or <code>&amp;&amp;</code>, <code>||</code>)</td><td><code>AND(Budget__c &gt; 0, IsActive__c)</code></td></tr>
+      <tr><td><code>ISPICKVAL</code>, <code>TEXT</code></td><td>Picklists can't use <code>=</code></td><td><code>ISPICKVAL(Status__c, 'Cancelled')</code></td></tr>
+      <tr><td><code>ISBLANK</code>, <code>BLANKVALUE</code></td><td>Blank checks and defaults</td><td><code>BLANKVALUE(Budget__c, 0)</code></td></tr>
+      <tr><td><code>TODAY</code>, <code>NOW</code>, <code>DATEVALUE</code>, <code>ADDMONTHS</code></td><td>Dates</td><td><code>End_Date__c - TODAY()</code></td></tr>
+      <tr><td><code>HYPERLINK</code>, <code>IMAGE</code></td><td>Clickable links, status icons</td><td><code>HYPERLINK('/' &amp; Id, Name)</code></td></tr>
+      <tr><td><code>ISCHANGED</code>, <code>ISNEW</code>, <code>PRIORVALUE</code></td><td>Only in validation rules and some automation</td><td><code>ISCHANGED(Status__c)</code></td></tr>
+      <tr><td><code>REGEX</code>, <code>VLOOKUP</code></td><td>Validation rules only</td><td><code>REGEX(Phone, '[0-9]{10}')</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Cross-object formulas</h3>
+  <p>A formula on the child can read parent fields through the relationship: <code>Project__r.Region__c</code>, <code>Account.Owner.Email</code>. You can reach up to <b>10 relationships away</b>. Cross-object formulas only go child → parent, never parent → child.</p>
+
+  <h3>Formula limits</h3>
+  <ul>
+    <li>3,900 characters of formula text and 5,000 bytes compiled size. Big formulas that reference other formulas often hit the compiled-size limit.</li>
+    <li>Formulas can't be referenced by roll-ups if they use dynamic dates or other objects.</li>
+    <li><b>ISBLANK vs ISNULL</b>: use <code>ISBLANK</code>. <code>ISNULL</code> always returns false for text fields.</li>
+    <li>"Treat blank fields as zeros" vs "as blanks" changes arithmetic results. Choose deliberately.</li>
+  </ul>
+
+  <div class="callout warn"><span class="label">Formulas don't fire automation</span>
+    <p>When <code>Days_Remaining__c = End_Date__c - TODAY()</code> goes from 1 to 0 overnight, no record is saved, so no trigger or flow runs. Use a scheduled flow or scheduled Apex if something must happen on that date.</p>
+  </div>
+</section>
+
+<!-- 06 -->
+<section id="validation">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Validation rules</h2></div>
+  <p>A validation rule is a formula that returns <b>true when the data is wrong</b>. If it's true, the save is blocked and the user sees your error message. Beginners often write it backwards.</p>
+  <ul>
+    <li>Runs for UI, API, Data Loader, Apex DML and flows. It's real data protection, unlike layout settings.</li>
+    <li>Error location: at the top of the page or next to a specific field.</li>
+    <li>In the order of execution, custom validation rules run <b>after before-triggers</b>. So a before trigger can fix a value before validation checks it.</li>
+    <li>Not re-run after workflow field updates.</li>
+    <li>Use the error message to tell users how to fix it: "End Date must be on or after Start Date."</li>
+  </ul>
+
+  <h3>Patterns you should be able to write from memory</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Requirement</th><th>Formula (error when true)</th></tr></thead>
+    <tbody>
+      <tr><td>End date can't be before start date</td><td><code>End_Date__c &lt; Start_Date__c</code></td></tr>
+      <tr><td>Reason required when Cancelled</td><td><code>AND(ISPICKVAL(Status__c, 'Cancelled'), ISBLANK(Cancellation_Reason__c))</code></td></tr>
+      <tr><td>Budget required for Client projects</td><td><code>AND(RecordType.DeveloperName = 'Client', ISBLANK(Budget__c))</code></td></tr>
+      <tr><td>Can't reopen a Completed project</td><td><code>AND(ISCHANGED(Status__c), ISPICKVAL(PRIORVALUE(Status__c), 'Completed'))</code></td></tr>
+      <tr><td>Budget locked after creation</td><td><code>AND(NOT(ISNEW()), ISCHANGED(Budget__c))</code></td></tr>
+      <tr><td>Only the owner may change status</td><td><code>AND(ISCHANGED(Status__c), $User.Id &lt;&gt; OwnerId)</code></td></tr>
+      <tr><td>10-digit phone</td><td><code>AND(NOT(ISBLANK(Phone)), NOT(REGEX(Phone, '[0-9]{10}')))</code></td></tr>
+      <tr><td>Enforce a dependent picklist on the API</td><td><code>AND(ISPICKVAL(Category__c, 'Hardware'), NOT(OR(ISPICKVAL(Sub_Category__c, 'Laptop'), ISPICKVAL(Sub_Category__c, 'Monitor'))))</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Bypassing validation for data loads and integrations</h3>
+  <p>Don't hardcode profile names or user IDs. Create a <b>custom permission</b> (e.g. <code>Bypass_Validation</code>), assign it through a permission set, and start each rule with it:</p>
+  <figure class="code"><figcaption><span>Validation rule with bypass</span></figcaption><pre><code>AND(
+    NOT($Permission.Bypass_Validation),
+    End_Date__c &lt; Start_Date__c
+)</code></pre></figure>
+  <p class="explain">Assign the permission set to the integration user or data migration user temporarily. One permission controls every rule, and it's auditable.</p>
+
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"Validation rules return true for bad data. They run on every channel including the API, they run after before-triggers in the order of execution, and I add a custom-permission bypass so integrations and migrations can be exempted without editing every rule."</p>
+  </div>
+</section>
+
+<!-- 07 -->
+<section id="schema">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>Schema Builder</h2></div>
+  <p>Setup → Schema Builder shows objects and relationships as a diagram. You can drag objects onto the canvas, create objects and fields, and see lookup (blue) and master-detail (red) lines. Use it to explain a data model in an interview or design review. It's handy for viewing, but you can't edit layouts, record types or validation rules there.</p>
+  <div class="callout tip"><span class="label">Interview habit</span>
+    <p>When asked a data-model question, sketch the objects as boxes, draw arrows from child to parent, and label each arrow LK or MD. Interviewers read it as a sign of experience.</p>
+  </div>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Code examples</h2></div>
+  <p>These use the lab objects: <code>Project__c</code> (from Day 1), <code>Expense__c</code> (lookup to Project) and <code>Project_Assignment__c</code> (junction between Project and Contact).</p>
+
+  <h3>1. Relationship queries in SOQL</h3>
+  <script type="text/plain" class="code" data-lang="sql" data-title="RelationshipQueries.soql">
+-- Child → parent: dot notation (up to 5 levels)
+SELECT Id, Name, Amount__c, Project__r.Name, Project__r.Owner.Email
+FROM Expense__c
+WHERE Project__r.Status__c = 'In Progress'
+
+-- Standard relationship: no __r, just the relationship name
+SELECT Id, LastName, Account.Name, Account.Industry FROM Contact
+
+-- Parent → child: subquery using the CHILD RELATIONSHIP NAME (plural, __r for custom)
+SELECT Id, Name,
+       (SELECT Id, Amount__c FROM Expenses__r ORDER BY Amount__c DESC),
+       (SELECT Contact__r.Name, Role__c FROM Project_Assignments__r)
+FROM Project__c
+
+-- Standard child relationship names: Contacts, Opportunities, Cases
+SELECT Name, (SELECT LastName FROM Contacts) FROM Account
+
+-- Semi-join: projects that HAVE at least one expense
+SELECT Id, Name FROM Project__c
+WHERE Id IN (SELECT Project__c FROM Expense__c)
+
+-- Anti-join: projects with NO assignments
+SELECT Id, Name FROM Project__c
+WHERE Id NOT IN (SELECT Project__c FROM Project_Assignment__c)
+
+-- Many-to-many: all contacts on a given project, through the junction
+SELECT Contact__r.Name, Contact__r.Email, Role__c
+FROM Project_Assignment__c
+WHERE Project__r.Name = 'PRJ-0001'
+  </script>
+  <p class="explain">Find a child relationship name on the lookup/master-detail field's detail page ("Child Relationship Name"). The <code>__r</code> form is what goes into SOQL.</p>
+
+  <h3>2. Relationships in Apex: reading and setting parents</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="RelationshipsInApex.apex">
+// Reading parent fields after a query
+Expense__c exp = [SELECT Amount__c, Project__r.Name, Project__r.Budget__c
+                  FROM Expense__c LIMIT 1];
+System.debug(exp.Project__r.Name + ' budget: ' + exp.Project__r.Budget__c);
+
+// Reading children from a subquery
+Project__c prj = [SELECT Name, (SELECT Amount__c FROM Expenses__r) FROM Project__c LIMIT 1];
+Decimal total = 0;
+for (Expense__c e : prj.Expenses__r) {
+    total += (e.Amount__c == null ? 0 : e.Amount__c);
+}
+System.debug(prj.Name + ' total expenses: ' + total);
+
+// Setting the parent by Id (the usual way)
+Expense__c e1 = new Expense__c(Name = 'Laptop', Amount__c = 1200, Project__c = prj.Id);
+
+// Setting the parent by EXTERNAL ID, without knowing its Salesforce Id.
+// Project__c.ERP_Project_Code__c is an External ID field (from Day 1 lab).
+Expense__c e2 = new Expense__c(
+    Name       = 'Cloud hosting',
+    Amount__c  = 300,
+    Project__r = new Project__c(ERP_Project_Code__c = 'ERP-1001')
+);
+insert new List<Expense__c>{ e1, e2 };   // one DML for both records
+
+// Upsert by External ID: insert if new, update if the code already exists
+Project__c fromErp = new Project__c(
+    ERP_Project_Code__c = 'ERP-2002',
+    Project_Title__c    = 'Data Migration'
+);
+upsert fromErp Project__c.ERP_Project_Code__c;
+  </script>
+  <p class="explain">Interview point: integrations use the External ID reference pattern so they never need to store Salesforce IDs. The upsert fails if two records share the same External ID value, which is why you mark it Unique.</p>
+
+  <h3>3. Roll-up on a lookup with an Apex trigger</h3>
+  <p>Requirement: keep <code>Project__c.Total_Expenses__c</code> and <code>Expense_Count__c</code> up to date. <code>Expense__c</code> uses a <b>lookup</b>, so a roll-up summary field isn't available.</p>
+  <script type="text/plain" class="code" data-lang="java" data-title="ExpenseTrigger.trigger">
+trigger ExpenseTrigger on Expense__c (after insert, after update, after delete, after undelete) {
+    // Keep the trigger thin; logic lives in a class (trigger frameworks: Day 11)
+    ExpenseRollup.recalculate(Trigger.new, Trigger.oldMap);
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="ExpenseRollup.cls">
+// without sharing: totals must count every expense, not only those the current user can see
+public without sharing class ExpenseRollup {
+
+    public static void recalculate(List<Expense__c> newList, Map<Id, Expense__c> oldMap) {
+        Set<Id> projectIds = new Set<Id>();
+
+        // insert, update, undelete: collect the current parent
+        if (newList != null) {
+            for (Expense__c e : newList) {
+                Expense__c old = (oldMap == null) ? null : oldMap.get(e.Id);
+                Boolean relevant = old == null                       // insert or undelete
+                    || e.Amount__c != old.Amount__c                  // amount changed
+                    || e.Project__c != old.Project__c;               // reparented
+                if (relevant && e.Project__c != null) projectIds.add(e.Project__c);
+                // reparented: the OLD project must be recalculated too
+                if (old != null && old.Project__c != null && old.Project__c != e.Project__c) {
+                    projectIds.add(old.Project__c);
+                }
+            }
+        } else if (oldMap != null) {
+            // delete: Trigger.new is null, use the old values
+            for (Expense__c e : oldMap.values()) {
+                if (e.Project__c != null) projectIds.add(e.Project__c);
+            }
+        }
+        if (projectIds.isEmpty()) return;
+
+        // Start every affected project at zero, so a project that lost its last expense resets
+        Map<Id, Project__c> updates = new Map<Id, Project__c>();
+        for (Id pid : projectIds) {
+            updates.put(pid, new Project__c(Id = pid, Total_Expenses__c = 0, Expense_Count__c = 0));
+        }
+
+        // ONE aggregate query for all projects (deleted rows are excluded automatically)
+        for (AggregateResult ar : [
+                SELECT Project__c pid, SUM(Amount__c) total, COUNT(Id) cnt
+                FROM Expense__c
+                WHERE Project__c IN :projectIds
+                GROUP BY Project__c]) {
+            Project__c p = updates.get((Id) ar.get('pid'));
+            p.Total_Expenses__c = (Decimal) ar.get('total');
+            p.Expense_Count__c  = (Integer) ar.get('cnt');
+        }
+
+        update updates.values();   // ONE DML, no matter how many expenses changed
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="ExpenseRollupTest.cls">
+@isTest
+private class ExpenseRollupTest {
+
+    @isTest
+    static void rollsUpOnInsertReparentAndDelete() {
+        Project__c a = new Project__c(Project_Title__c = 'A');
+        Project__c b = new Project__c(Project_Title__c = 'B');
+        insert new List<Project__c>{ a, b };
+
+        List<Expense__c> exps = new List<Expense__c>();
+        for (Integer i = 0; i < 200; i++) {               // bulk test: 200 records
+            exps.add(new Expense__c(Name = 'E' + i, Amount__c = 10, Project__c = a.Id));
+        }
+
+        Test.startTest();
+        insert exps;
+        Assert.areEqual(2000, [SELECT Total_Expenses__c FROM Project__c WHERE Id = :a.Id].Total_Expenses__c);
+
+        exps[0].Project__c = b.Id;                         // reparent one expense
+        update exps[0];
+        delete exps[1];                                    // delete another
+        Test.stopTest();
+
+        Project__c ra = [SELECT Total_Expenses__c, Expense_Count__c FROM Project__c WHERE Id = :a.Id];
+        Project__c rb = [SELECT Total_Expenses__c, Expense_Count__c FROM Project__c WHERE Id = :b.Id];
+        Assert.areEqual(1980, ra.Total_Expenses__c, 'A loses one moved and one deleted expense');
+        Assert.areEqual(198, ra.Expense_Count__c);
+        Assert.areEqual(10, rb.Total_Expenses__c, 'B gains the reparented expense');
+    }
+}
+  </script>
+  <p class="explain">The four cases interviewers check: insert, update of the amount, <b>reparenting</b> (both old and new parent recalculated) and delete/undelete. Recomputing with an aggregate query is safer than adding or subtracting deltas, because it always matches the real data.</p>
+
+  <h3>4. Validation from Apex: addError and recalculating formulas</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectValidation.cls">
+public with sharing class ProjectValidation {
+
+    // Called from a BEFORE insert/update trigger on Project__c.
+    // Use Apex validation when a rule needs a query or logic a formula can't express.
+    public static void blockOverBudget(List<Project__c> projects) {
+        Set<Id> ids = new Map<Id, Project__c>(projects).keySet();   // only updates have Ids
+        Map<Id, Decimal> spent = new Map<Id, Decimal>();
+        for (AggregateResult ar : [SELECT Project__c pid, SUM(Amount__c) total
+                                   FROM Expense__c WHERE Project__c IN :ids
+                                   GROUP BY Project__c]) {
+            spent.put((Id) ar.get('pid'), (Decimal) ar.get('total'));
+        }
+        for (Project__c p : projects) {
+            Decimal used = spent.get(p.Id);
+            if (p.Budget__c != null && used != null && used > p.Budget__c) {
+                // Field-level error, just like a validation rule with an error location
+                p.Budget__c.addError('Budget can\'t be lower than expenses already logged (' + used + ').');
+            }
+        }
+    }
+}
+
+// Formula fields aren't recalculated on in-memory records. Formula.recalculateFormulas fixes that:
+// Project__c p = new Project__c(Start_Date__c = Date.today(), End_Date__c = Date.today().addDays(30));
+// Formula.recalculateFormulas(new List<Project__c>{ p });
+// System.debug(p.Duration_Days__c);   // 30, without inserting the record
+  </script>
+  <p class="explain">Declarative first: a validation rule beats Apex when a formula can express the rule. Use <code>addError</code> when you need queries, related records, or complex logic. <code>new Map&lt;Id, SObject&gt;(list).keySet()</code> is a common shortcut for collecting IDs.</p>
+
+  <h3>5. Discovering relationships at runtime</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="RelationshipDescribe.apex">
+// Which object does a lookup point to, and what's its relationship name?
+Schema.DescribeFieldResult f = Expense__c.Project__c.getDescribe();
+System.debug('Points to: ' + f.getReferenceTo());          // (Project__c)
+System.debug('Relationship name: ' + f.getRelationshipName()); // Project__r
+System.debug('Cascade delete: ' + f.isCascadeDelete());   // true for master-detail
+
+// All child relationships of Project__c
+for (Schema.ChildRelationship cr : Project__c.SObjectType.getDescribe().getChildRelationships()) {
+    System.debug(cr.getChildSObject() + '.' + cr.getField() + ' as ' + cr.getRelationshipName());
+}
+  </script>
+</section>
+
+<!-- 09 -->
+<section id="lab">
+  <div class="sechead"><span class="label">09 · Hands-on (about 90 minutes)</span><h2>Lab: extend the Project Tracker</h2></div>
+  <p>Build on the <code>Project__c</code> object from Day 1.</p>
+  <ol class="steps">
+    <li><b>Expense object (lookup).</b> Create <code>Expense__c</code> with <code>Amount__c</code> Currency, <code>Expense_Date__c</code> Date, <code>Status__c</code> Picklist (Submitted, Approved, Rejected), and a <b>lookup</b> <code>Project__c</code> (child relationship name <code>Expenses</code>). Delete option: "Don't allow deletion of the lookup record".</li>
+    <li><b>Lookup filter.</b> Required filter on <code>Expense__c.Project__c</code>: Project Status not equal to Completed or Cancelled.</li>
+    <li><b>Junction object.</b> Create <code>Project_Assignment__c</code> with master-detail to <code>Project__c</code> first (primary), then master-detail to <code>Contact</code>. Add <code>Role__c</code> picklist and <code>Allocation__c</code> Percent.</li>
+    <li><b>Roll-ups on both masters.</b> On Project: <code>Team_Size__c</code> = COUNT of assignments. On Contact: <code>Active_Projects__c</code> = COUNT of assignments.</li>
+    <li><b>Roll-up on the lookup.</b> Add <code>Total_Expenses__c</code> (Currency) and <code>Expense_Count__c</code> (Number) to Project, then deploy the trigger, class and test from example 3. Run the test.</li>
+    <li><b>Formula fields.</b>
+      <ul>
+        <li>On Project: <code>Budget_Remaining__c</code> (Currency) = <code>BLANKVALUE(Budget__c, 0) - BLANKVALUE(Total_Expenses__c, 0)</code></li>
+        <li>On Project: <code>Health__c</code> (Text) = <code>IF(Budget_Remaining__c &lt; 0, 'Over budget', IF(End_Date__c &lt; TODAY() &amp;&amp; NOT(ISPICKVAL(Status__c, 'Completed')), 'Overdue', 'On track'))</code></li>
+        <li>On Expense: <code>Project_Region__c</code> (Text) = <code>TEXT(Project__r.Region__c)</code></li>
+      </ul>
+    </li>
+    <li><b>Validation rules.</b> Add the "Reason required when Cancelled", "Can't reopen a Completed project" and "Budget required for Client projects" rules from section 06.</li>
+    <li><b>Bypass.</b> Create custom permission <code>Bypass_Validation</code> and a permission set that grants it. Add <code>NOT($Permission.Bypass_Validation)</code> to each rule. Test with and without the permission set.</li>
+    <li><b>Schema Builder.</b> Open it, add Project, Expense, Project Assignment and Contact, and take a screenshot of the model for your notes.</li>
+    <li><b>Queries.</b> Run every query from example 1 in the Developer Console Query Editor.</li>
+  </ol>
+</section>
+
+<!-- 10 -->
+<section id="interview">
+  <div class="sechead"><span class="label">10 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <p>Answer out loud first, then open the model answer. Aim for 30–60 seconds per answer.</p>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 11 -->
+<section id="recap">
+  <div class="sechead"><span class="label">11 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Writing a validation rule that returns true for <i>good</i> data. True means error.</li>
+    <li>Forgetting the <b>old parent</b> when a child is reparented in a roll-up trigger.</li>
+    <li>Saying a standard object can be the detail of a custom object. It can't.</li>
+    <li>Using <code>ISNULL</code> on text fields; use <code>ISBLANK</code>.</li>
+    <li>Expecting a formula change (e.g. based on <code>TODAY()</code>) to fire a trigger.</li>
+    <li>Using <code>=</code> to compare a picklist in a formula instead of <code>ISPICKVAL</code>.</li>
+    <li>Converting lookup to master-detail when some children have a blank parent.</li>
+    <li>Thinking junction access needs one master. It needs Read on <b>both</b>.</li>
+    <li>Hardcoding profile names in validation bypasses instead of using a custom permission.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>Lookup</b>Loose, optional, own owner and sharing, no native roll-ups.</div>
+    <div><b>Master-detail</b>Required, cascade delete, Controlled by Parent, roll-ups, max 2 per object.</div>
+    <div><b>Junction</b>Two master-details. First is primary. Read on both masters to see it.</div>
+    <div><b>Roll-up summary</b>COUNT/SUM/MIN/MAX with filters, master side only. Lookups need flow or Apex.</div>
+    <div><b>Formulas</b>Calculated on read, not stored, child → parent up to 10 levels, no automation on change.</div>
+    <div><b>Validation rules</b>True = error. Every channel. After before-triggers. Bypass with a custom permission.</div>
+    <div><b>SOQL</b>Child → parent with dots, parent → child with a subquery on the relationship name.</div>
+    <div><b>Apex</b>Set parents by External ID, upsert on External ID, aggregate queries for roll-ups.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 3)</span>
+    <p>Security I: profiles, permission sets, permission set groups, object and field-level security. You'll also see why today's master-detail sharing setting matters.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const pre = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  pre.appendChild(code); fig.append(cap, pre); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+const QA = [
+ ["Basic","What's the difference between a lookup and a master-detail relationship?",
+  `<p>Lookup is a loose link: the parent is optional, the child keeps its own owner and sharing, deleting the parent clears the field by default, and there are no native roll-ups.</p><p>Master-detail is a tight link: the parent is required, the child has no owner and its access is Controlled by Parent, deleting the master deletes the details, and the master can have roll-up summary fields. An object can have at most 2 master-detail fields.</p>`],
+ ["Basic","What is a junction object?",
+  `<p>A custom object with two master-detail fields that creates a many-to-many relationship, like Project_Assignment__c between Project and Contact. The first master-detail is the primary master and controls ownership and look and feel. Users need Read access on both masters to see a junction record, and roll-ups work on both masters.</p>`],
+ ["Basic","What are the roll-up summary functions and where can you create them?",
+  `<p>COUNT, SUM, MIN and MAX, with optional filter criteria. Only on the master side of a master-detail relationship, plus a few standard pairs like Account–Opportunity and Opportunity–Opportunity Product.</p>`],
+ ["Basic","What is a hierarchical relationship?",
+  `<p>A special lookup available only on the User object, where a user points to another user, e.g. the Manager field. It's used for approval routing and reporting hierarchies.</p>`],
+ ["Intermediate","Can you convert a lookup to master-detail? What has to be true?",
+  `<p>Yes, if every existing child record already has a parent value. Backfill blanks first. After conversion the child loses its Owner field and its sharing rules, and its OWD becomes Controlled by Parent. Going back from master-detail to lookup requires deleting roll-up summary fields on the master first.</p>`],
+ ["Intermediate","How do you roll up values over a lookup relationship?",
+  `<p>Options: a record-triggered flow, an Apex trigger with an aggregate query, the DLRS package, or converting to master-detail if the relationship really is parent-child. With Apex, handle insert, update, delete, undelete and reparenting (recalculate both old and new parent), use one aggregate query and one DML, and usually run without sharing so totals include all records.</p>`],
+ ["Intermediate","Why can a standard object not be the detail in a master-detail with a custom object?",
+  `<p>Standard objects have their own ownership and sharing model that the platform relies on (for example Contact sharing tied to Account). Master-detail would remove the detail's owner and force Controlled by Parent, which standard objects don't support. Use a lookup instead, made required if needed.</p>`],
+ ["Intermediate","When does a validation rule fire, and how do you bypass it for an integration?",
+  `<p>On every save through any channel: UI, API, Data Loader, Apex and flows. In the order of execution it runs after before-save flows and before triggers, and before the record is saved. It isn't re-run after workflow field updates. To bypass, create a custom permission, assign it via a permission set to the integration user, and add <code>NOT($Permission.Bypass_Validation)</code> to each rule.</p>`],
+ ["Intermediate","ISBLANK vs ISNULL? PRIORVALUE and ISCHANGED?",
+  `<p>Use ISBLANK: it works for all field types. ISNULL always returns false for text fields. ISCHANGED checks whether a field value changed during an update; PRIORVALUE returns its previous value. Both are available in validation rules and some automation formulas, not in formula fields.</p>`],
+ ["Intermediate","What are the limits of formula fields?",
+  `<p>3,900 characters of text and 5,000 bytes compiled size; cross-object references up to 10 relationships away, child to parent only. Formulas are calculated on read and not stored, so they can't fire triggers when their value changes and can't be used in roll-ups if they use TODAY()/NOW() or cross-object references.</p>`],
+ ["Intermediate","How do you query parent and child records in a single SOQL statement?",
+  `<p>Child to parent uses dot notation: <code>SELECT Project__r.Name FROM Expense__c</code>. Parent to child uses a subquery with the child relationship name: <code>SELECT Name, (SELECT Amount__c FROM Expenses__r) FROM Project__c</code>. Standard relationships use plain names like <code>Account.Name</code> and <code>(SELECT LastName FROM Contacts)</code>.</p>`],
+ ["Advanced","How do you insert a child record when you only know the parent's External ID?",
+  `<p>Set the relationship field to an sObject with just the External ID populated: <code>new Expense__c(Project__r = new Project__c(ERP_Project_Code__c = 'ERP-1001'))</code>. Salesforce resolves the parent during DML. Combined with <code>upsert record Field__c</code>, integrations never need Salesforce IDs.</p>`],
+ ["Advanced","What causes UNABLE_TO_LOCK_ROW in master-detail scenarios?",
+  `<p>Saving a detail record locks its master so roll-ups can recalculate. Parallel loads where many children share the same master (data skew) compete for that lock. Fixes: sort the load by parent ID, use serial mode or smaller batches for skewed parents, reduce automation on the master, or spread children across more parents.</p>`],
+ ["Advanced","Validation rule or Apex addError: how do you decide?",
+  `<p>Prefer a validation rule when a formula can express the check: it's declarative, visible to admins and runs everywhere. Use Apex addError in a before trigger when the rule needs a query, data from unrelated or child records, complex logic, or bulk-aware processing across the transaction.</p>`],
+ ["Scenario","Design a data model where a student enrolls in many courses and each course has many students. Track the grade per enrollment.",
+  `<p>Create a junction object <code>Enrollment__c</code> with master-detail to <code>Course__c</code> (primary) and master-detail to <code>Student__c</code> (or Contact). Put <code>Grade__c</code> and <code>Enrollment_Date__c</code> on the junction. Roll-ups: count of enrolled students on Course, count of courses and average grade via flow/Apex on Student (roll-ups don't do AVG). Add a duplicate rule or a unique text key (CourseId + StudentId) to stop double enrollment.</p>`],
+ ["Scenario","Expenses must not exceed the project budget, but expenses use a lookup. How do you enforce it?",
+  `<p>Roll up total expenses to the project with a flow or Apex trigger. Then add a before-insert/update trigger on Expense that queries the project's budget and current total (plus the new amounts in the batch) and calls addError if the limit is exceeded. A validation rule on Project can also stop lowering the budget below spent amount. Remember bulk inserts and reparenting.</p>`],
+ ["Scenario","Business wants a field that shows 'Overdue' when End Date has passed, and an email when it happens. What do you build?",
+  `<p>A formula field for the display (<code>IF(End_Date__c &lt; TODAY(), 'Overdue', 'On track')</code>), since it's always current. But a formula changing value doesn't fire automation, so for the email use a scheduled-path record-triggered flow (run 0 days after End Date) or a nightly scheduled flow/batch that finds overdue projects.</p>`]
+];
+const host = document.getElementById('qa');
+QA.forEach(([lvl, q, a], i) => {
+  const d = document.createElement('details'); d.className = 'qa'; d.id = 'q' + (i + 1);
+  d.innerHTML = `<summary><span class="n">Q${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+  host.appendChild(d);
+});
+document.getElementById('openAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

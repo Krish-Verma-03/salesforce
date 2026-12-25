@@ -1,0 +1,682 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 3: Security I</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+</style>
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 3 contents</span>
+  <a href="#layers"><span>01</span>Security layers</a>
+  <a href="#org"><span>02</span>Org-level access</a>
+  <a href="#profiles"><span>03</span>Profiles &amp; permission sets</a>
+  <a href="#psg"><span>04</span>Permission set groups</a>
+  <a href="#ols"><span>05</span>Object permissions</a>
+  <a href="#fls"><span>06</span>Field-level security</a>
+  <a href="#users"><span>07</span>User management</a>
+  <a href="#code"><span>08</span>Code examples</a>
+  <a href="#lab"><span>09</span>Hands-on lab</a>
+  <a href="#interview"><span>10</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>11</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 1 · Admin foundations</span>
+  <h1>Day 3: Security I</h1>
+  <p class="lede">Who can log in, which objects they can use, and which fields they can see or edit. Tomorrow covers which <i>records</i> they can see. Security questions are guaranteed in every Salesforce interview, and developers are expected to know how Apex respects (or ignores) these settings.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can explain profiles, permission sets, groups and muting without mixing them up.</div>
+    <div><b>You can design</b>A minimum-access model where all access comes from permission set groups.</div>
+    <div><b>You can code</b>Enforce object and field access in Apex, check custom permissions, and test with System.runAs.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="layers">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>The four layers of Salesforce security</h2></div>
+  <p>Think of an office building. First you need a badge to enter the building. Then you need access to the right floor, then the right rooms, then the right filing cabinets. Salesforce security works the same way, from outside in:</p>
+  <div class="stack" aria-label="Security layers">
+    <div class="layer"><b>1. Org access</b><span>Can you log in at all? Login hours, IP ranges, MFA, session settings. <i>(Today)</i></span></div>
+    <div class="layer"><b>2. Object access</b><span>Can you Read, Create, Edit, Delete Projects? Profiles and permission sets. <i>(Today)</i></span></div>
+    <div class="layer"><b>3. Field access</b><span>Can you see or edit the Budget field? Field-level security. <i>(Today)</i></span></div>
+    <div class="layer"><b>4. Record access</b><span>Which Project records can you see? OWD, roles, sharing rules. <i>(Day 4)</i></span></div>
+  </div>
+  <div class="callout tip"><span class="label">The golden rule</span>
+    <p>A user needs <b>every layer</b> to allow access. Object permission without record access shows nothing; record access without object permission shows nothing. Permissions are <b>additive</b>: profiles and permission sets can only grant, never take away (except muting inside a permission set group).</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="org">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>Org-level access: who can log in, when and from where</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Control</th><th>Where</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><b>Login hours</b></td><td>Profile</td><td>Users can only log in during set hours. Users already logged in are logged out when the hours end.</td></tr>
+      <tr><td><b>Login IP ranges</b></td><td>Profile</td><td>Logins from outside the range are <b>blocked</b>.</td></tr>
+      <tr><td><b>Trusted IP ranges</b></td><td>Setup → Network Access (org-wide)</td><td>Logins from these IPs <b>skip the identity verification</b> challenge. Logins from other IPs are still allowed after verification.</td></tr>
+      <tr><td><b>Multi-factor authentication</b></td><td>Session settings / permission</td><td>Required for all users logging in to the UI. Verification via the Salesforce Authenticator app, TOTP apps or security keys.</td></tr>
+      <tr><td><b>Session settings</b></td><td>Setup → Session Settings (also on profile)</td><td>Timeout, lock sessions to the IP they started from, clickjack protection, high-assurance sessions for sensitive actions.</td></tr>
+      <tr><td><b>Password policies</b></td><td>Org-wide or profile</td><td>Length, complexity, expiry, lockout after failed attempts.</td></tr>
+      <tr><td><b>Single sign-on</b></td><td>SAML / OpenID Connect</td><td>Log in through the company identity provider (Okta, Entra ID). Covered with Connected Apps on Day 18.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="label">Classic confusion</span>
+    <p>Profile <b>Login IP Ranges</b> = restriction (blocked outside). Org <b>Trusted IP Ranges</b> = convenience (no verification code inside). If an interviewer asks "how do I stop users logging in from home?", the answer is profile login IP ranges.</p>
+  </div>
+  <p>To investigate login problems, check <b>Setup → Login History</b> (last 6 months, downloadable) and the user's record for lockouts.</p>
+</section>
+
+<!-- 03 -->
+<section id="profiles">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>Profiles vs permission sets</h2></div>
+  <p>A <b>profile</b> is like your job title badge: every user has exactly one. A <b>permission set</b> is an extra key: users can carry many, and each one only adds access.</p>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Profile</th><th>Permission set</th></tr></thead>
+    <tbody>
+      <tr><td>Per user</td><td>Exactly one, required</td><td>Zero or many</td></tr>
+      <tr><td>Grants permissions</td><td>Yes (object, field, system, Apex, tabs)</td><td>Yes, the same kinds</td></tr>
+      <tr><td>Only on profile</td><td>Page layout assignments, login hours, login IP ranges, default record type, default app, session and password policies</td><td>N/A</td></tr>
+      <tr><td>Can remove access?</td><td>No, permissions are additive</td><td>No, except muting in a group</td></tr>
+      <tr><td>Tied to a license?</td><td>Yes, a user license</td><td>Optional; some need a permission set license</td></tr>
+      <tr><td>Can be assigned temporarily?</td><td>No</td><td>Yes, with an expiration date</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>The modern model: minimum-access profiles</h3>
+  <p>Salesforce's recommended approach is to give users a minimal profile (clone of <b>Minimum Access - Salesforce</b>) that only holds the profile-only settings, and grant all real permissions through permission sets and permission set groups. Salesforce announced it would move permissions off profiles; the retirement date was postponed, but the direction is clear and interviewers expect you to know it.</p>
+  <ul>
+    <li><b>Why</b>: fewer profiles to maintain (a company with 80 profiles is a common mess), access built from reusable pieces, easier audits ("who can delete Projects?").</li>
+    <li><b>Standard profiles</b> like Standard User and System Administrator can't have most permissions edited. Clone them to customize.</li>
+  </ul>
+
+  <h3>Licenses set the ceiling</h3>
+  <p>A <b>user license</b> (Salesforce, Salesforce Platform, Customer Community, Partner Community…) decides the maximum a user can ever have. For example, a Salesforce Platform user can use custom objects, Accounts and Contacts, but not Opportunities, Leads or Cases. A <b>permission set license</b> adds specific features on top (e.g. for some industry clouds).</p>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"Profiles define the baseline and the settings only profiles can hold, like layouts and login hours. Permission sets add access on top. My preferred model is one minimal profile per user type, and access granted through permission set groups by job function, so changes are made in one place."</p>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="psg">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Permission set groups and muting</h2></div>
+  <p>A <b>permission set group (PSG)</b> bundles permission sets into one assignable unit that matches a job: "Project Manager" = Project Edit + Budget Access + Reports Export.</p>
+  <div class="flow"><span>Project - Edit</span><i>+</i><span>Budget Access</span><i>+</i><span>Report Export</span><i>=</i><span class="end">PSG: Project Manager</span></div>
+  <ul>
+    <li>Assign the group to users; they get the combined permissions.</li>
+    <li>Update a permission set once, and every group containing it updates automatically (recalculation runs in the background; status shows "Updating" then "Updated").</li>
+    <li>Groups can have expiration dates on assignments, just like permission sets.</li>
+  </ul>
+
+  <h3>Muting permission sets</h3>
+  <p>A <b>muting permission set</b> lives inside one PSG and removes permissions that the group's other permission sets grant. It's the only way to subtract access in Salesforce.</p>
+  <div class="flow"><span>PSG: Project Coordinator</span><i>=</i><span>Project - Edit</span><i>+</i><span>Budget Access</span><i>−</i><span class="end">Muting: Budget Edit</span></div>
+  <ul>
+    <li>Muting only affects permissions <b>within that group</b>. If the user gets Budget Edit from another permission set or their profile, they still have it.</li>
+    <li>One muting permission set per group.</li>
+    <li>Use case: reuse a standard bundle but take one permission out for a junior role, without building a new permission set.</li>
+  </ul>
+</section>
+
+<!-- 05 -->
+<section id="ols">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Object permissions (CRUD)</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Permission</th><th>Allows</th><th>Requires</th></tr></thead>
+    <tbody>
+      <tr><td>Read</td><td>View records the user has record access to</td><td>None</td></tr>
+      <tr><td>Create</td><td>Create new records</td><td>Read</td></tr>
+      <tr><td>Edit</td><td>Edit records the user has edit access to</td><td>Read</td></tr>
+      <tr><td>Delete</td><td>Delete records the user can edit</td><td>Read, Edit</td></tr>
+      <tr><td><b>View All Records</b></td><td>Read <b>every</b> record of this object, ignoring sharing</td><td>Read</td></tr>
+      <tr><td><b>Modify All Records</b></td><td>Read, edit, delete, transfer, approve every record of this object, ignoring sharing</td><td>Read, Edit, Delete, View All</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Powerful system permissions</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Permission</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td><b>View All Data</b></td><td>Read every record of every object, ignoring sharing</td></tr>
+      <tr><td><b>Modify All Data</b></td><td>Edit and delete everything. Admin-level; grant very rarely</td></tr>
+      <tr><td>Customize Application</td><td>Change metadata: objects, fields, layouts</td></tr>
+      <tr><td>Manage Users</td><td>Create users, reset passwords, assign profiles and permission sets</td></tr>
+      <tr><td>API Enabled</td><td>Access via API (Data Loader, integrations)</td></tr>
+      <tr><td>Author Apex</td><td>Write and deploy Apex</td></tr>
+      <tr><td>Export Reports</td><td>Export report data. Often restricted for data-loss reasons</td></tr>
+    </tbody>
+  </table></div>
+  <p>Profiles and permission sets also control access to <b>tabs</b> (Default On, Default Off, Hidden), <b>Apex classes</b>, <b>Visualforce pages</b>, <b>custom permissions</b> and <b>connected apps</b>.</p>
+  <div class="callout warn"><span class="label">Tab hidden ≠ no access</span>
+    <p>Hiding a tab only removes it from navigation. With Read on the object, the user still reaches records through search, related lists, reports and the API.</p>
+  </div>
+</section>
+
+<!-- 06 -->
+<section id="fls">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Field-level security (FLS)</h2></div>
+  <p>FLS decides, per field, whether a user can <b>Read</b> it and whether they can <b>Edit</b> it. It's set on profiles and permission sets.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Read</th><th>Edit</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>✗</td><td>✗</td><td>Field is invisible <b>everywhere</b>: record pages, list views, reports, search, API, related lists</td></tr>
+      <tr><td>✓</td><td>✗</td><td>Visible, read-only</td></tr>
+      <tr><td>✓</td><td>✓</td><td>Visible and editable (if the user can edit the record)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>FLS and page layouts together</h3>
+  <p>The <b>more restrictive</b> setting wins in the UI:</p>
+  <ul>
+    <li>FLS read-only + layout editable → read-only.</li>
+    <li>FLS editable + layout read-only → read-only in the UI, but <b>editable through the API</b> (layouts don't apply to the API).</li>
+    <li>FLS hidden + field on layout → hidden.</li>
+  </ul>
+  <p>Universally required fields are always visible and editable; you can't remove their FLS.</p>
+
+  <h3>Where to check FLS quickly</h3>
+  <ul>
+    <li>Object Manager → Field → <b>Set Field-Level Security</b> (per profile).</li>
+    <li>Object Manager → Field → <b>View Field Accessibility</b>: shows the result for profile + record type combinations.</li>
+    <li>User record → <b>View Summary</b> on permission set assignments, or the "User Access" summary to see a user's combined permissions and where each comes from.</li>
+  </ul>
+
+  <div class="callout say"><span class="label">Say it in an interview: "A user can't see a field. How do you troubleshoot?"</span>
+    <p>"First I check FLS on their profile and all their permission sets and groups, including muting. Then whether the field is on their page layout or Dynamic Forms section and visibility rules for their record type. If it's from code, whether the component or Apex enforces FLS. And for lookups, whether they can access the related object at all."</p>
+  </div>
+</section>
+
+<!-- 07 -->
+<section id="users">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>User management</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Action</th><th>What happens</th><th>Use when</th></tr></thead>
+    <tbody>
+      <tr><td><b>Freeze</b></td><td>Blocks login immediately. User still holds the license and stays in every setting that references them</td><td>Urgent lockout, e.g. someone leaving today, while you fix references that block deactivation</td></tr>
+      <tr><td><b>Deactivate</b></td><td>Blocks login and frees the license. Records stay, owned by the inactive user</td><td>Normal offboarding</td></tr>
+      <tr><td>Delete</td><td>Not possible. Users can never be deleted</td><td>N/A</td></tr>
+    </tbody>
+  </table></div>
+  <p>Deactivation can be blocked if the user is, for example, the default lead or case owner, in a custom hierarchy field, or the recipient of workflow emails. Freeze first, then clean up those references.</p>
+
+  <h3>Other admin tools</h3>
+  <ul>
+    <li><b>Delegated administration</b>: let a team lead manage users in specific roles and their subordinates, reset passwords, and assign selected profiles and permission sets, without being a full admin. Delegated admins can't assign profiles or permission sets with Modify All Data.</li>
+    <li><b>Login As</b>: admins can log in as another user to reproduce problems. Needs the org setting "Administrators Can Log in as Any User", or the user grants access.</li>
+    <li><b>Reassign records</b> before or after deactivation with Mass Transfer Records or Data Loader.</li>
+    <li><b>Setup Audit Trail</b>: shows who changed which setup settings in the last 180 days. Useful when "someone changed my permissions".</li>
+  </ul>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Code examples</h2></div>
+  <div class="callout warn"><span class="label">The most important fact for developers</span>
+    <p>Apex runs in <b>system mode</b> by default: it <b>ignores object permissions and FLS</b> of the running user. Sharing depends on the class keyword (<code>with sharing</code>, Day 20). So a user with no access to Budget__c can still read it through your <code>@AuraEnabled</code> method unless you enforce security yourself. Lightning Data Service and base components like <code>lightning-record-form</code> enforce it automatically.</p>
+  </div>
+
+  <h3>1. Enforcing object and field access in SOQL and DML</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="SecureProjectService.cls">
+public with sharing class SecureProjectService {
+
+    // RECOMMENDED: USER_MODE enforces object permissions, FLS and sharing
+    // for the fields in SELECT, WHERE and ORDER BY. Throws if access is missing.
+    @AuraEnabled(cacheable=true)
+    public static List<Project__c> getProjects() {
+        return [
+            SELECT Id, Name, Project_Title__c, Status__c, Budget__c
+            FROM Project__c
+            WHERE Status__c != 'Cancelled'
+            WITH USER_MODE
+            ORDER BY Name
+            LIMIT 50
+        ];
+    }
+
+    // Dynamic SOQL in user mode
+    public static List<SObject> query(String soql) {
+        return Database.query(soql, AccessLevel.USER_MODE);
+    }
+
+    // DML in user mode: fails if the user can't create the object or edit a field
+    public static void createProject(Project__c p) {
+        insert as user p;
+        // equivalent: Database.insert(p, AccessLevel.USER_MODE);
+    }
+
+    // OLDER option you may see in existing code: only checks SELECT fields, not WHERE,
+    // and stops at the first error. Prefer USER_MODE in new code.
+    public static List<Project__c> legacy() {
+        return [SELECT Id, Budget__c FROM Project__c WITH SECURITY_ENFORCED LIMIT 10];
+    }
+}
+  </script>
+  <p class="explain">Interview point: <code>WITH USER_MODE</code> is the modern answer. It checks WHERE-clause fields too, enforces sharing even in a <code>without sharing</code> class, and can report all inaccessible fields at once.</p>
+
+  <h3>2. Strip inaccessible fields instead of failing</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="StripInaccessibleExample.cls">
+public with sharing class ProjectListController {
+
+    // Use when the page should still load, just without the fields the user can't see
+    @AuraEnabled(cacheable=true)
+    public static List<Project__c> getProjectsSafe() {
+        List<Project__c> rows = [SELECT Id, Name, Status__c, Budget__c FROM Project__c LIMIT 50];
+
+        SObjectAccessDecision decision =
+            Security.stripInaccessible(AccessType.READABLE, rows);
+
+        // Which fields were removed, per object, e.g. {Project__c={Budget__c}}
+        System.debug(decision.getRemovedFields());
+
+        return (List<Project__c>) decision.getRecords();
+    }
+
+    // Before an update: drop fields the user isn't allowed to edit
+    public static void saveSafe(List<Project__c> incoming) {
+        SObjectAccessDecision d = Security.stripInaccessible(AccessType.UPDATABLE, incoming);
+        update d.getRecords();
+    }
+}
+  </script>
+  <p class="explain">Don't read a stripped field afterwards: accessing it on the returned records throws an exception. <code>AccessType</code> values are READABLE, CREATABLE, UPDATABLE and UPSERTABLE.</p>
+
+  <h3>3. Manual checks with describe</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="DescribeChecks.apex">
+// Object-level checks
+Schema.DescribeSObjectResult obj = Project__c.SObjectType.getDescribe();
+System.debug('Read: ' + obj.isAccessible() + ', Create: ' + obj.isCreateable()
+    + ', Edit: ' + obj.isUpdateable() + ', Delete: ' + obj.isDeletable());
+
+// Field-level checks
+Schema.DescribeFieldResult budget = Project__c.Budget__c.getDescribe();
+if (!budget.isAccessible()) {
+    throw new AuraHandledException('You don\'t have access to project budgets.');
+}
+System.debug('Can edit budget: ' + budget.isUpdateable());
+  </script>
+  <p class="explain">Useful for building UI conditionally (show an Edit button only if <code>isUpdateable()</code>). For queries and DML, USER_MODE is shorter and safer.</p>
+
+  <h3>4. Custom permissions in Apex, LWC and formulas</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="CustomPermissionCheck.cls">
+public with sharing class BudgetApproval {
+    public static void approve(Project__c p) {
+        // Custom permission 'Approve_Budget', granted through a permission set
+        if (!FeatureManagement.checkPermission('Approve_Budget')) {
+            throw new AuraHandledException('Only budget approvers can approve projects.');
+        }
+        p.Status__c = 'In Progress';
+        update as user p;
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="budgetPanel.js (LWC)">
+import { LightningElement } from 'lwc';
+// Custom permission: true if the running user has it, undefined otherwise
+import canApprove from '@salesforce/customPermission/Approve_Budget';
+// Standard user permission
+import canViewSetup from '@salesforce/userPermission/ViewSetup';
+
+export default class BudgetPanel extends LightningElement {
+    get showApproveButton() {
+        return canApprove === true;
+    }
+    get showAdminLink() {
+        return canViewSetup === true;
+    }
+}
+  </script>
+  <p class="explain">The same custom permission works in validation rules and flows as <code>$Permission.Approve_Budget</code>. Hiding a button in LWC is only UX; the Apex check is what actually protects the action.</p>
+
+  <h3>5. Querying permissions (who has what?)</h3>
+  <script type="text/plain" class="code" data-lang="sql" data-title="PermissionQueries.soql">
+-- Every permission set (and profile) assigned to a user.
+-- A profile shows up as a permission set where IsOwnedByProfile = true.
+SELECT PermissionSet.Name, PermissionSet.Label, PermissionSet.IsOwnedByProfile,
+       PermissionSetGroup.DeveloperName, ExpirationDate
+FROM PermissionSetAssignment
+WHERE Assignee.Username = 'coordinator@yourorg.dev'
+
+-- Who can delete Projects, and through which profile or permission set?
+SELECT Parent.Label, Parent.IsOwnedByProfile, Parent.Profile.Name
+FROM ObjectPermissions
+WHERE SobjectType = 'Project__c' AND PermissionsDelete = true
+
+-- Field access to Budget__c across profiles and permission sets
+SELECT Parent.Label, PermissionsRead, PermissionsEdit
+FROM FieldPermissions
+WHERE SobjectType = 'Project__c' AND Field = 'Project__c.Budget__c'
+
+-- Users with View All Data or Modify All Data (an audit favorite)
+SELECT Assignee.Name, PermissionSet.Label
+FROM PermissionSetAssignment
+WHERE (PermissionSet.PermissionsViewAllData = true OR PermissionSet.PermissionsModifyAllData = true)
+  AND Assignee.IsActive = true
+  </script>
+
+  <h3>6. Assigning a permission set and freezing a user from Apex</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="UserAccessService.cls">
+public without sharing class UserAccessService {
+
+    // PermissionSetAssignment is a SETUP object. Mixing it with non-setup DML
+    // (e.g. Project__c) in one transaction causes MIXED_DML_OPERATION,
+    // so do it in its own async transaction.
+    @future
+    public static void assignPermissionSet(Id userId, String permSetName) {
+        PermissionSet ps = [SELECT Id FROM PermissionSet WHERE Name = :permSetName LIMIT 1];
+        insert new PermissionSetAssignment(AssigneeId = userId, PermissionSetId = ps.Id);
+    }
+
+    // Freezing is a field on UserLogin, not on User
+    public static void freeze(Id userId) {
+        UserLogin ul = [SELECT Id, IsFrozen FROM UserLogin WHERE UserId = :userId LIMIT 1];
+        ul.IsFrozen = true;
+        update ul;
+    }
+}
+  </script>
+
+  <h3>7. Testing security with System.runAs</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="SecureProjectServiceTest.cls">
+@isTest
+private class SecureProjectServiceTest {
+
+    private static User makeUser(String alias) {
+        Profile p = [SELECT Id FROM Profile WHERE Name = 'Minimum Access - Salesforce' LIMIT 1];
+        User u = new User(
+            Alias = alias, Email = alias + '@test.dev', LastName = alias,
+            Username = alias + DateTime.now().getTime() + '@test.dev',
+            ProfileId = p.Id, TimeZoneSidKey = 'Asia/Kolkata', LocaleSidKey = 'en_IN',
+            EmailEncodingKey = 'UTF-8', LanguageLocaleKey = 'en_US'
+        );
+        insert u;
+        return u;
+    }
+
+    @isTest
+    static void userWithoutAccessIsBlocked() {
+        User noAccess = makeUser('noacc');
+        insert new Project__c(Project_Title__c = 'Secret');   // created in system context
+
+        System.runAs(noAccess) {
+            try {
+                SecureProjectService.getProjects();
+                Assert.fail('Expected an exception for a user without Project access');
+            } catch (QueryException e) {
+                Assert.isTrue(e.getMessage().containsIgnoreCase('Project__c'), e.getMessage());
+            }
+        }
+    }
+
+    @isTest
+    static void userWithPermissionSetCanRead() {
+        User viewer = makeUser('viewer');
+        PermissionSet ps = [SELECT Id FROM PermissionSet WHERE Name = 'Project_Read' LIMIT 1];
+        insert new PermissionSetAssignment(AssigneeId = viewer.Id, PermissionSetId = ps.Id);
+
+        System.runAs(viewer) {
+            // runAs enforces object permissions and sharing; USER_MODE enforces FLS too
+            List<Project__c> rows = SecureProjectService.getProjects();
+            Assert.isNotNull(rows);
+        }
+    }
+}
+  </script>
+  <p class="explain"><code>System.runAs</code> lets tests act as a specific user, and it also avoids MIXED_DML_OPERATION when tests create users and data together. The permission set <code>Project_Read</code> comes from the lab below.</p>
+</section>
+
+<!-- 09 -->
+<section id="lab">
+  <div class="sechead"><span class="label">09 · Hands-on (about 90 minutes)</span><h2>Lab: build a minimum-access security model</h2></div>
+  <p>A Developer Edition org has only a couple of full Salesforce licenses but a few Salesforce Platform licenses. Platform licenses work for custom objects like Project, which is all you need here.</p>
+  <ol class="steps">
+    <li><b>Minimal profile.</b> Clone "Minimum Access - Salesforce" as <code>Project Team Base</code>. Set login hours to 8:00–20:00 Monday–Saturday, and add a login IP range of your current IP. Assign the Project page layouts here.</li>
+    <li><b>Permission sets.</b>
+      <ul>
+        <li><code>Project_Read</code>: Read on Project and Expense; FLS read on all fields except Budget__c; Project tab Visible.</li>
+        <li><code>Project_Edit</code>: Read, Create, Edit on Project and Expense.</li>
+        <li><code>Budget_Access</code>: Read and Edit FLS on Budget__c and Total_Expenses__c.</li>
+        <li><code>Budget_Approver</code>: includes custom permission <code>Approve_Budget</code> (create it in Setup → Custom Permissions).</li>
+      </ul>
+    </li>
+    <li><b>Permission set groups.</b> <code>Project Manager</code> = Project_Read + Project_Edit + Budget_Access + Budget_Approver. <code>Project Coordinator</code> = the same, plus a muting permission set that mutes Edit on Budget__c and the Approve_Budget permission.</li>
+    <li><b>Users.</b> Create two users with the Salesforce Platform license and your new profile: "Priya Manager" (PSG Project Manager) and "Ravi Coordinator" (PSG Project Coordinator, assignment expiring in 30 days).</li>
+    <li><b>Verify FLS.</b> Object Manager → Project → Budget → View Field Accessibility. Then use Login As (enable it in Login Access Policies) and confirm Ravi sees Budget as read-only while Priya can edit it.</li>
+    <li><b>Find the source.</b> On Ravi's user record, open the user access summary and find which permission set grants Read on Budget and how muting removes Edit.</li>
+    <li><b>Code.</b> Deploy <code>SecureProjectService</code> and <code>ProjectListController</code>. Run them as each user via Execute Anonymous after Login As, and compare results. Then run the test class.</li>
+    <li><b>Queries.</b> Run the permission queries from example 5 to answer "who can delete Projects?" and "who has View All Data?".</li>
+    <li><b>Freeze vs deactivate.</b> Freeze Ravi and try to log in as him. Unfreeze. Then make Ravi the default case owner (if Cases are available) and try to deactivate him to see the blocking message.</li>
+    <li><b>Audit.</b> Open Setup Audit Trail and find the changes you made today.</li>
+  </ol>
+</section>
+
+<!-- 10 -->
+<section id="interview">
+  <div class="sechead"><span class="label">10 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <p>Answer out loud first, then open the model answer. Aim for 30–60 seconds per answer.</p>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 11 -->
+<section id="recap">
+  <div class="sechead"><span class="label">11 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Saying a permission set can remove access. Only muting inside a PSG can, and only within that group.</li>
+    <li>Confusing profile Login IP Ranges (block) with org Trusted IP Ranges (skip verification).</li>
+    <li>Thinking a hidden tab means no access to the object.</li>
+    <li>Saying Apex respects FLS by default. It runs in system mode unless you use USER_MODE or stripInaccessible.</li>
+    <li>Using WITH SECURITY_ENFORCED and assuming WHERE-clause fields are checked.</li>
+    <li>Forgetting that View All / Modify All Records bypass sharing for that object.</li>
+    <li>Saying users can be deleted. They can only be deactivated or frozen.</li>
+    <li>Assuming a layout read-only field can't be changed by Data Loader. FLS decides that.</li>
+    <li>Inserting PermissionSetAssignment and normal records in the same transaction (MIXED_DML_OPERATION).</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>Four layers</b>Org → object → field → record. All must allow access. Permissions only add.</div>
+    <div><b>Org access</b>Login hours and IP ranges on profile; trusted IPs org-wide; MFA required.</div>
+    <div><b>Profile</b>One per user. Holds layouts, login hours, IPs, default record type and app.</div>
+    <div><b>Permission set</b>Many per user, additive, can expire. Where access should live.</div>
+    <div><b>PSG + muting</b>Bundle by job function. Muting subtracts only within the group.</div>
+    <div><b>Object permissions</b>CRUD plus View All / Modify All, which ignore sharing.</div>
+    <div><b>FLS</b>Hidden everywhere including API. Most restrictive of FLS and layout wins in UI.</div>
+    <div><b>Apex</b>System mode by default. Use WITH USER_MODE, AccessLevel.USER_MODE, stripInaccessible.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 4)</span>
+    <p>Security II: record-level sharing. Org-wide defaults, role hierarchy, sharing rules, manual sharing, teams and restriction rules. Your Project Manager and Coordinator users will see different records.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const pre = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  pre.appendChild(code); fig.append(cap, pre); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+const QA = [
+ ["Basic","What are the layers of Salesforce security?",
+  `<p>Four layers, outside in: org access (login hours, IP ranges, MFA, session settings), object access (CRUD on profiles and permission sets), field access (field-level security), and record access (OWD, role hierarchy, sharing rules, manual sharing, teams). A user needs every layer to allow access, and permissions are additive.</p>`],
+ ["Basic","Profile vs permission set?",
+  `<p>Every user has exactly one profile; they can have many permission sets. Both grant object, field, system, Apex and tab permissions. Only profiles hold page layout assignments, login hours, login IP ranges, default record type and default app. Permission sets only add access and can be assigned with an expiration date. Best practice is a minimal profile with access granted through permission sets.</p>`],
+ ["Basic","What is a permission set group, and what is muting?",
+  `<p>A permission set group bundles several permission sets into one assignment that matches a job function. A muting permission set inside a group removes specific permissions granted by that group's permission sets. Muting doesn't affect permissions the user gets from outside the group, such as the profile or another permission set.</p>`],
+ ["Basic","Freeze vs deactivate a user?",
+  `<p>Freezing blocks login immediately but keeps the license and all references to the user. Deactivating blocks login and frees the license; records remain. Users can't be deleted. Freeze is used when deactivation is blocked (for example the user is a default case owner) or when you need an instant lockout.</p>`],
+ ["Intermediate","Why is Salesforce moving permissions away from profiles?",
+  `<p>Profiles mix many concerns and lead to dozens of near-identical copies that are hard to maintain and audit. Permission sets and groups are reusable, assignable by job function, can expire, and make it easier to see where access comes from. Salesforce recommends minimum-access profiles with permissions managed through permission sets and groups.</p>`],
+ ["Intermediate","A user can't see a field. How do you troubleshoot?",
+  `<ol><li>FLS on the profile and every permission set and group, including muting.</li><li>Is the field on their page layout or Dynamic Forms section, and do visibility rules hide it for this record type?</li><li>Does the user license allow the field's object?</li><li>If the field is a lookup, do they have Read on the related object?</li><li>If shown by custom code, does the component or Apex strip it?</li></ol><p>Use View Field Accessibility and the user's access summary to confirm.</p>`],
+ ["Intermediate","View All Records vs View All Data?",
+  `<p>View All Records is an object permission: read every record of that one object regardless of sharing. View All Data is a system permission: read every record of every object. Modify All Records and Modify All Data are the edit/delete equivalents. They're powerful, bypass sharing, and should be granted sparingly.</p>`],
+ ["Intermediate","Login IP ranges vs trusted IP ranges?",
+  `<p>Login IP ranges are set on a profile and block logins from outside the range. Trusted IP ranges are set org-wide in Network Access and let users skip the identity verification challenge when logging in from those IPs; users outside them can still log in after verification.</p>`],
+ ["Intermediate","If FLS makes a field editable but the page layout marks it read-only, can the user change it?",
+  `<p>Not in the standard UI, because the more restrictive setting applies there. But through the API, Data Loader, or custom code that doesn't use the layout, they can, because page layouts don't apply outside the UI. To truly stop edits, set FLS to read-only.</p>`],
+ ["Intermediate","Does Apex respect object permissions and FLS?",
+  `<p>Not by default. Apex runs in system mode and ignores the running user's object and field permissions; sharing depends on the class keyword. To enforce them, use <code>WITH USER_MODE</code> in SOQL, <code>AccessLevel.USER_MODE</code> or <code>insert as user</code> for DML, <code>Security.stripInaccessible</code> to remove fields, or describe checks like <code>isAccessible()</code>.</p>`],
+ ["Advanced","WITH USER_MODE vs WITH SECURITY_ENFORCED?",
+  `<p>SECURITY_ENFORCED checks object and field read access only for fields in SELECT and FROM, ignores WHERE and ORDER BY, doesn't enforce sharing, and stops at the first error. USER_MODE enforces object permissions, FLS and sharing for the whole query including WHERE, works for DML too via AccessLevel, and can report all inaccessible fields. USER_MODE is the recommended choice for new code.</p>`],
+ ["Advanced","What is a custom permission and how do you use it?",
+  `<p>A custom permission is a named flag you grant through permission sets. Check it in Apex with <code>FeatureManagement.checkPermission('Name')</code>, in LWC with <code>@salesforce/customPermission/Name</code>, and in validation rules or flows with <code>$Permission.Name</code>. Common uses: validation bypass, enabling a feature for a pilot group, or guarding a sensitive action like budget approval.</p>`],
+ ["Advanced","What is MIXED_DML_OPERATION and how do you avoid it?",
+  `<p>It's thrown when one transaction performs DML on setup objects (User, PermissionSetAssignment, Group, UserRole) and non-setup objects (Account, Project__c). Fix it by moving one of the operations to an async context like <code>@future</code> or Queueable. In tests, wrap the setup DML in <code>System.runAs</code>.</p>`],
+ ["Advanced","How do you audit who has access to delete a sensitive object?",
+  `<p>Query <code>ObjectPermissions</code> where <code>SobjectType</code> is the object and <code>PermissionsDelete = true</code>, joining to the parent permission set or profile. Then query <code>PermissionSetAssignment</code> to list the users. Also check users with Modify All Data. Setup Audit Trail shows recent permission changes.</p>`],
+ ["Scenario","Interns should edit Projects but never see Budget. Managers need both. Design it.",
+  `<p>One minimal profile for both. Permission sets: Project Edit (object CRUD, no budget FLS) and Budget Access (FLS on Budget fields). PSG "Intern" = Project Edit; PSG "Manager" = Project Edit + Budget Access. Because FLS hides Budget, it's invisible in layouts, reports, list views and the API for interns. Any Apex serving these users uses USER_MODE so code doesn't leak the field.</p>`],
+ ["Scenario","A contractor needs access to the Finance app for two weeks only.",
+  `<p>Put the Finance access in a permission set or PSG and assign it with an expiration date two weeks out. Access is removed automatically. Combine with login hours or IP ranges on their profile if required, and review in Setup Audit Trail.</p>`],
+ ["Scenario","An LWC shows Budget to users who shouldn't see it. What went wrong and how do you fix it?",
+  `<p>The component probably calls an <code>@AuraEnabled</code> Apex method that queries Budget in system mode, so FLS isn't enforced. Fix by adding <code>WITH USER_MODE</code> (or <code>Security.stripInaccessible</code>) to the query, using <code>with sharing</code>, and handling missing fields in the component. Alternatively use Lightning Data Service, which enforces FLS automatically. Add a System.runAs test to prevent regressions.</p>`]
+];
+const host = document.getElementById('qa');
+QA.forEach(([lvl, q, a], i) => {
+  const d = document.createElement('details'); d.className = 'qa'; d.id = 'q' + (i + 1);
+  d.innerHTML = `<summary><span class="n">Q${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+  host.appendChild(d);
+});
+document.getElementById('openAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

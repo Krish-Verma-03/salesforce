@@ -1,0 +1,1032 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>OOP in Apex</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<style>
+p code,li code,td code,.a code,summary code{overflow-wrap:anywhere;word-break:break-word}
+details.qa summary{grid-template-columns:auto minmax(0,1fr) auto}
+details.qa summary>span:nth-child(2){overflow-wrap:anywhere}
+.pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.pillars div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.pillars b{display:block;font:700 1rem var(--f-body);color:var(--accent);margin-bottom:4px}
+.pillars span{display:block;font:600 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+.out{background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:12px 14px;font:400 .85rem/1.55 var(--f-mono);white-space:pre-wrap;margin:8px 0 16px;border:1px solid var(--line)}
+.out::before{content:"Debug output";display:block;font:700 .68rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-bottom:6px}
+</style>
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">OOP in Apex</span>
+  <a href="#idea"><span>01</span>The big idea</a>
+  <a href="#classes"><span>02</span>Classes &amp; objects</a>
+  <a href="#static"><span>03</span>Static vs instance</a>
+  <a href="#encap"><span>04</span>Encapsulation</a>
+  <a href="#inherit"><span>05</span>Inheritance</a>
+  <a href="#poly"><span>06</span>Polymorphism</a>
+  <a href="#abstract"><span>07</span>Abstraction &amp; interfaces</a>
+  <a href="#together"><span>08</span>All four together</a>
+  <a href="#apex"><span>09</span>Apex-specific OOP</a>
+  <a href="#real"><span>10</span>OOP in real Salesforce code</a>
+  <a href="#errors"><span>11</span>Errors you'll hit</a>
+  <a href="#predict"><span>12</span>Predict the output</a>
+  <a href="#interview"><span>13</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>14</span>Cheat sheet</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">Deep dive · Apex language</span>
+  <h1>Object-oriented programming in Apex</h1>
+  <p class="lede">OOP is a way of organising code around <b>things</b> (objects) that hold data and behaviour together, instead of one long list of instructions. Apex is a Java-like OOP language, but with its own rules: classes can't be extended unless you allow it, methods can't be overridden unless you allow it, and some keywords work differently. This page builds up from classes and objects to the four pillars, then shows exactly where OOP appears in everyday Salesforce code: trigger frameworks, batch jobs, wrappers and tests.</p>
+  <div class="goals">
+    <div><b>By the end</b>You can explain encapsulation, inheritance, polymorphism and abstraction with Apex code.</div>
+    <div><b>You'll know</b>virtual vs abstract vs interface, override and super, static vs instance, and access modifiers.</div>
+    <div><b>You can spot</b>The compile errors and traps that come up in interviews and code reviews.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="idea">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>The big idea</h2></div>
+  <p>A <b>class</b> is a blueprint; an <b>object</b> is a thing built from that blueprint. One <code>Contractor</code> class can produce many contractor objects, each with its own name and hours, but all sharing the same behaviour (how cost is calculated).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Everyday idea</th><th>OOP term</th><th>Apex example</th></tr></thead>
+    <tbody>
+      <tr><td>A form template</td><td>Class</td><td><code>public class Contractor { … }</code></td></tr>
+      <tr><td>One filled-in form</td><td>Object / instance</td><td><code>Contractor ravi = new Contractor('Ravi', 1500);</code></td></tr>
+      <tr><td>Boxes on the form</td><td>Fields / properties (state)</td><td><code>hourlyRate</code>, <code>hoursLogged</code></td></tr>
+      <tr><td>Things you can do with the form</td><td>Methods (behaviour)</td><td><code>logHours(8)</code>, <code>cost()</code></td></tr>
+    </tbody>
+  </table></div>
+  <h3>The four pillars</h3>
+  <div class="pillars">
+    <div><span>Pillar 1</span><b>Encapsulation</b>Keep data private and change it only through methods that protect the rules.</div>
+    <div><span>Pillar 2</span><b>Inheritance</b>A child class reuses and extends a parent class (<code>extends</code>).</div>
+    <div><span>Pillar 3</span><b>Polymorphism</b>One call, different behaviour depending on the actual object (<code>override</code>, overloading).</div>
+    <div><span>Pillar 4</span><b>Abstraction</b>Expose <i>what</i> something does, hide <i>how</i> (<code>abstract</code> classes, <code>interface</code>s).</div>
+  </div>
+  <p>Throughout this page we use one running example from the Project Tracker: <b>team members</b> who log hours on a project. Employees and contractors are both team members, but their cost is calculated differently.</p>
+</section>
+
+<!-- 02 -->
+<section id="classes">
+  <div class="sechead"><span class="label">02 · Basics</span><h2>Classes, objects, constructors and access modifiers</h2></div>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectTask.cls: anatomy of a class">
+public class ProjectTask {
+
+    // ---- Fields (state). Default access is private.
+    private String title;
+    private Integer estimateHours;
+    private Boolean done = false;          // default value
+
+    // ---- Constructors: same name as the class, no return type
+    public ProjectTask(String title, Integer estimateHours) {
+        this.title = title;                // "this" = the current object
+        this.estimateHours = estimateHours;
+    }
+
+    // Overloaded constructor: different parameters, reuses the one above with this(...)
+    public ProjectTask(String title) {
+        this(title, 8);                    // must be the first statement
+    }
+
+    // ---- Methods (behaviour)
+    public void complete() {
+        done = true;
+    }
+
+    public Boolean isDone() {
+        return done;
+    }
+
+    public String summary() {
+        return title + ' (' + estimateHours + ' h)' + (done ? ' ✔' : '');
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="Execute Anonymous: creating and using objects">
+ProjectTask design = new ProjectTask('Design data model', 16);   // object 1
+ProjectTask review = new ProjectTask('Code review');             // object 2, default 8 h
+
+design.complete();
+System.debug(design.summary());
+System.debug(review.summary());
+System.debug(review.isDone());
+  </script>
+  <div class="out">Design data model (16 h) ✔
+Code review (8 h)
+false</div>
+  <h3>Constructor rules</h3>
+  <ul>
+    <li>If you write no constructor, Apex gives you a hidden public no-argument constructor. As soon as you write any constructor, that default disappears.</li>
+    <li>Constructors can be <b>overloaded</b> (several with different parameters). <code>this(...)</code> calls another constructor of the same class; <code>super(...)</code> calls the parent's. Either must be the first line.</li>
+  </ul>
+  <h3>Access modifiers</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Modifier</th><th>Visible to</th><th>Typical use</th></tr></thead>
+    <tbody>
+      <tr><td><code>private</code> (default)</td><td>Only this class (and its inner classes)</td><td>Internal state and helper methods</td></tr>
+      <tr><td><code>protected</code></td><td>This class, its inner classes and <b>subclasses</b>. Only for instance methods and variables</td><td>Things children need but outsiders don't</td></tr>
+      <tr><td><code>public</code></td><td>Any Apex in the same namespace (your org)</td><td>The class's normal API</td></tr>
+      <tr><td><code>global</code></td><td>Any Apex anywhere, including outside a managed package</td><td>Managed package APIs, @RestResource, webservice, some interfaces like <code>System.Callable</code> implementers called externally</td></tr>
+    </tbody>
+  </table></div>
+  <p>Top-level classes must be <code>public</code> or <code>global</code>. Use the narrowest access that works: it keeps the class easy to change later.</p>
+</section>
+
+<!-- 03 -->
+<section id="static">
+  <div class="sechead"><span class="label">03 · Basics</span><h2>Static vs instance</h2></div>
+  <p><b>Instance</b> members belong to each object (each task has its own title). <b>Static</b> members belong to the class itself (one shared value), and you use them without <code>new</code>.</p>
+  <script type="text/plain" class="code" data-lang="java" data-title="TaskCounter.cls">
+public class TaskCounter {
+    public static Integer created = 0;          // shared by all objects (per transaction)
+    public static final Integer MAX_HOURS = 40; // constant: static + final
+
+    public String title;                        // each object has its own
+
+    public TaskCounter(String title) {
+        this.title = title;
+        created++;                              // instance code CAN use static members
+    }
+
+    public static Boolean isValidEstimate(Integer hours) {
+        // return title != null;  ❌ static code can't use instance members (which object's title?)
+        return hours != null && hours > 0 && hours <= MAX_HOURS;
+    }
+}
+
+// Execute Anonymous
+new TaskCounter('A');
+new TaskCounter('B');
+System.debug(TaskCounter.created);                 // 2
+System.debug(TaskCounter.isValidEstimate(50));     // false
+  </script>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Instance</th><th>Static</th></tr></thead>
+    <tbody>
+      <tr><td>Belongs to</td><td>Each object</td><td>The class</td></tr>
+      <tr><td>Called as</td><td><code>task.complete()</code></td><td><code>TaskCounter.isValidEstimate(8)</code></td></tr>
+      <tr><td>Can use</td><td>Instance and static members</td><td>Only static members (or objects passed in)</td></tr>
+      <tr><td>Overridable?</td><td>Yes, if <code>virtual</code>/<code>abstract</code></td><td>No: static methods can't be virtual or overridden</td></tr>
+      <tr><td>Lifetime in Apex</td><td>While referenced</td><td>One transaction only; reset for the next request (unlike Java, not shared across users)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout tip"><span class="label">Where you've already used static</span>
+    <p>Trigger recursion guards (<code>static Set&lt;Id&gt; processed</code>), utility classes (<code>String.isBlank</code>, <code>Math.min</code>), <code>@AuraEnabled</code> controller methods (always static), and caching describe results once per transaction.</p>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="encap">
+  <div class="sechead"><span class="label">04 · Pillar 1</span><h2>Encapsulation: protect the data</h2></div>
+  <p>Encapsulation means an object's data can only change in ways that keep it valid. Make fields <code>private</code> and expose methods or properties that enforce the rules.</p>
+  <script type="text/plain" class="code" data-lang="java" data-title="❌ Without encapsulation">
+public class ProjectBudgetBad {
+    public Decimal budget;
+    public Decimal spent;
+}
+// Anyone can break it:
+ProjectBudgetBad b = new ProjectBudgetBad();
+b.budget = 100000;
+b.spent = -5000;          // negative spending? no rule stops it
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="✅ ProjectBudget.cls with encapsulation">
+public class ProjectBudget {
+
+    public class BudgetException extends Exception {}
+
+    // Apex properties: public read, private write
+    public Decimal budget { get; private set; }
+    public Decimal spent  { get; private set; }
+
+    // Calculated property: no stored value, always correct
+    public Decimal remaining {
+        get { return budget - spent; }
+    }
+
+    // Property with validation in the setter
+    public Decimal alertPercent {
+        get;
+        set {
+            if (value == null || value <= 0 || value > 100) {
+                throw new BudgetException('Alert percent must be between 1 and 100');
+            }
+            alertPercent = value;
+        }
+    }
+
+    public ProjectBudget(Decimal budget) {
+        if (budget == null || budget <= 0) throw new BudgetException('Budget must be positive');
+        this.budget = budget;
+        this.spent = 0;
+        this.alertPercent = 80;
+    }
+
+    // The ONLY way to change "spent": rules live in one place
+    public void spend(Decimal amount) {
+        if (amount == null || amount <= 0) throw new BudgetException('Amount must be positive');
+        if (amount > remaining) throw new BudgetException('Not enough budget: ₹' + remaining + ' left');
+        spent += amount;
+    }
+
+    public Boolean isAtRisk() {
+        return spent >= budget * alertPercent / 100;
+    }
+}
+
+// Execute Anonymous
+ProjectBudget pb = new ProjectBudget(100000);
+pb.spend(85000);
+System.debug(pb.remaining + ' left, at risk: ' + pb.isAtRisk());
+// pb.spent = 0;          ❌ compile error: the setter is private
+try {
+    pb.spend(20000);
+} catch (ProjectBudget.BudgetException e) {
+    System.debug(e.getMessage());
+}
+  </script>
+  <div class="out">15000 left, at risk: true
+Not enough budget: ₹15000 left</div>
+  <h3>Property syntax at a glance</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Syntax</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>public String name { get; set; }</code></td><td>Automatic property: read and write</td></tr>
+      <tr><td><code>public String name { get; private set; }</code></td><td>Read-only from outside, writable inside the class</td></tr>
+      <tr><td><code>public Decimal total { get { return a + b; } }</code></td><td>Calculated, read-only</td></tr>
+      <tr><td><code>set { if (value…) …; name = value; }</code></td><td>Validation; <code>value</code> is the incoming value</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 05 -->
+<section id="inherit">
+  <div class="sechead"><span class="label">05 · Pillar 2</span><h2>Inheritance: reuse and extend</h2></div>
+  <p>A child class <code>extends</code> a parent and gets its public and protected members. In Apex, <b>classes and methods are closed by default</b>: the parent must say <code>virtual</code> or <code>abstract</code> to allow extending and overriding.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Keyword</th><th>On a class</th><th>On a method</th></tr></thead>
+    <tbody>
+      <tr><td>(none)</td><td>Can't be extended</td><td>Can't be overridden</td></tr>
+      <tr><td><code>virtual</code></td><td>Can be extended <b>and</b> instantiated</td><td>Has a body; children <i>may</i> override</td></tr>
+      <tr><td><code>abstract</code></td><td>Can be extended, <b>can't</b> be instantiated; may contain abstract methods</td><td>No body; non-abstract children <i>must</i> implement</td></tr>
+      <tr><td><code>override</code></td><td>—</td><td>Required on the child's method that replaces a parent method</td></tr>
+      <tr><td><code>super</code></td><td><code>super(args)</code> calls the parent constructor</td><td><code>super.method()</code> calls the parent's version</td></tr>
+    </tbody>
+  </table></div>
+  <script type="text/plain" class="code" data-lang="java" data-title="Notification.cls (virtual parent) and two children">
+public virtual class Notification {
+    protected String recipient;                 // visible to subclasses
+    protected String message;
+
+    public Notification(String recipient, String message) {
+        this.recipient = recipient;
+        this.message = message;
+    }
+
+    // Children may override this
+    public virtual String format() {
+        return 'To ' + recipient + ': ' + message;
+    }
+
+    // Not virtual: every notification sends the same way
+    public String send() {
+        String text = format();                 // calls the CHILD's format() if overridden
+        System.debug('Sending → ' + text);
+        return text;
+    }
+}
+
+public class UrgentNotification extends Notification {
+    public UrgentNotification(String recipient, String message) {
+        super(recipient, message);              // parent has no no-arg constructor, so this is required
+    }
+
+    public override String format() {
+        return '🚨 URGENT ' + super.format().toUpperCase();   // reuse the parent's version
+    }
+}
+
+public class DigestNotification extends Notification {
+    private Integer itemCount;
+
+    public DigestNotification(String recipient, Integer itemCount) {
+        super(recipient, itemCount + ' updates on your projects');
+        this.itemCount = itemCount;
+    }
+
+    public override String format() {
+        return 'Daily digest for ' + recipient + ' (' + itemCount + ' items)';
+    }
+}
+
+// Execute Anonymous
+new Notification('asha@acme.com', 'Expense approved').send();
+new UrgentNotification('ravi@acme.com', 'Budget exceeded').send();
+new DigestNotification('pmo@acme.com', 12).send();
+  </script>
+  <div class="out">Sending → To asha@acme.com: Expense approved
+Sending → 🚨 URGENT TO RAVI@ACME.COM: BUDGET EXCEEDED
+Sending → Daily digest for pmo@acme.com (12 items)</div>
+  <ul>
+    <li><b>Single inheritance</b>: a class extends exactly one parent, but can implement many interfaces.</li>
+    <li>Every class implicitly extends <code>Object</code>.</li>
+    <li>Children inherit the parent's sharing declaration if they don't set their own (inner classes don't).</li>
+    <li>Use inheritance for a true <b>"is a"</b> relationship (an urgent notification <i>is a</i> notification). For "has a" relationships, hold an object as a field instead (composition).</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section id="poly">
+  <div class="sechead"><span class="label">06 · Pillar 3</span><h2>Polymorphism: one call, many behaviours</h2></div>
+  <h3>Runtime polymorphism (overriding)</h3>
+  <p>A variable of the parent type can hold any child object. The method that runs is decided by the <b>actual object</b>, not the variable's type.</p>
+  <script type="text/plain" class="code" data-lang="java" data-title="Same loop, different behaviour">
+List<Notification> outbox = new List<Notification>{
+    new Notification('asha@acme.com', 'Expense approved'),
+    new UrgentNotification('ravi@acme.com', 'Budget exceeded'),
+    new DigestNotification('pmo@acme.com', 12)
+};
+
+for (Notification n : outbox) {
+    n.send();          // no if/else on type: each object knows how to format itself
+}
+  </script>
+  <h3>Compile-time polymorphism (overloading)</h3>
+  <p>Same method name, different parameter lists. The compiler picks the version that matches the arguments. Return type alone isn't enough to overload.</p>
+  <script type="text/plain" class="code" data-lang="java" data-title="ExpenseFormatter.cls">
+public class ExpenseFormatter {
+    public static String format(Decimal amount) {
+        return '₹' + amount.setScale(2);
+    }
+    public static String format(Decimal amount, String currencyCode) {
+        return currencyCode + ' ' + amount.setScale(2);
+    }
+    public static String format(Expense__c e) {
+        return e.Name + ': ' + format(e.Amount__c);
+    }
+}
+
+System.debug(ExpenseFormatter.format(1250));
+System.debug(ExpenseFormatter.format(99.5, 'USD'));
+  </script>
+  <div class="out">₹1250.00
+USD 99.50</div>
+  <h3>Casting and instanceof</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="Upcasting, downcasting, instanceof">
+Notification n = new UrgentNotification('ravi@acme.com', 'Budget exceeded');   // upcast: always safe
+
+if (n instanceof UrgentNotification) {
+    UrgentNotification u = (UrgentNotification) n;   // downcast: safe after the check
+    System.debug('Urgent!');
+}
+
+Notification plain = new Notification('a@b.com', 'Hi');
+UrgentNotification bad = (UrgentNotification) plain;  // ❌ System.TypeException at runtime
+  </script>
+  <div class="callout tip"><span class="label">Polymorphism you already use: SObject</span>
+    <p><code>SObject</code> is the parent type of every record. <code>List&lt;SObject&gt;</code> can hold Accounts and Contacts together; <code>record.get('Name')</code> and <code>record.put('Name', 'X')</code> work on any object; <code>Trigger.new</code> is a <code>List&lt;SObject&gt;</code> you cast to <code>List&lt;Account&gt;</code>. Generic utilities rely on this.</p>
+  </div>
+</section>
+
+<!-- 07 -->
+<section id="abstract">
+  <div class="sechead"><span class="label">07 · Pillar 4</span><h2>Abstraction: abstract classes and interfaces</h2></div>
+  <p>Abstraction lets callers rely on <b>what</b> a type does without knowing <b>how</b>. Apex has two tools for it.</p>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Abstract class</th><th>Interface</th></tr></thead>
+    <tbody>
+      <tr><td>Contains</td><td>Fields, constructors, normal methods <b>and</b> abstract methods</td><td>Only method signatures (no fields, no bodies)</td></tr>
+      <tr><td>Instantiate?</td><td>No</td><td>No</td></tr>
+      <tr><td>A class can use</td><td>One (<code>extends</code>)</td><td>Many (<code>implements A, B</code>)</td></tr>
+      <tr><td>Method access</td><td>Any; abstract methods need a modifier</td><td>Declared without modifiers; implementations must be <code>public</code> or <code>global</code></td></tr>
+      <tr><td>Use when</td><td>Related classes share code and state (an "is a" family)</td><td>Unrelated classes share a capability ("can do")</td></tr>
+      <tr><td>Platform examples</td><td>Your own trigger handler base class</td><td><code>Database.Batchable</code>, <code>Queueable</code>, <code>Schedulable</code>, <code>Comparable</code>, <code>HttpCalloutMock</code>, <code>System.Callable</code></td></tr>
+    </tbody>
+  </table></div>
+  <script type="text/plain" class="code" data-lang="java" data-title="An interface and two unrelated implementations">
+public interface Exportable {
+    String toCsvRow();            // no modifier, no body
+    String fileName();
+}
+
+// A plain Apex class
+public class TimesheetEntry implements Exportable {
+    public String person; public Date day; public Decimal hours;
+    public TimesheetEntry(String person, Date day, Decimal hours) {
+        this.person = person; this.day = day; this.hours = hours;
+    }
+    public String toCsvRow() { return person + ',' + day + ',' + hours; }
+    public String fileName() { return 'timesheets.csv'; }
+}
+
+// A wrapper around a record: nothing in common with TimesheetEntry except "can be exported"
+public class ExpenseExport implements Exportable {
+    private Expense__c expense;
+    public ExpenseExport(Expense__c expense) { this.expense = expense; }
+    public String toCsvRow() { return expense.Name + ',' + expense.Amount__c; }
+    public String fileName() { return 'expenses.csv'; }
+}
+
+// Code that only knows the interface works with both, and with future types
+public class CsvBuilder {
+    public static String build(List<Exportable> rows) {
+        List<String> lines = new List<String>();
+        for (Exportable r : rows) lines.add(r.toCsvRow());
+        return String.join(lines, '\n');
+    }
+}
+  </script>
+  <ul>
+    <li>An interface can extend another interface: <code>public interface ApprovableExport extends Exportable { Boolean isApproved(); }</code>.</li>
+    <li>A class that implements an interface must implement <b>every</b> method, or be declared <code>abstract</code>.</li>
+    <li>Interfaces are what make code testable: a service that depends on an interface can be given a fake implementation in tests (Day 23).</li>
+  </ul>
+</section>
+
+<!-- 08 -->
+<section id="together">
+  <div class="sechead"><span class="label">08 · Putting it together</span><h2>All four pillars in one example</h2></div>
+  <p>Team members log hours on a project. An employee's cost comes from their monthly salary; a contractor's from an hourly rate, and contractors also send invoices with 18% GST. Deploy these classes, then run the script.</p>
+  <script type="text/plain" class="code" data-lang="java" data-title="Billable.cls">
+public interface Billable {
+    Decimal invoiceAmount();
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="TeamMember.cls (abstract parent)">
+public abstract class TeamMember {
+
+    // ENCAPSULATION: state is protected/private; changed only through methods
+    protected String name;
+    protected Decimal hoursLogged = 0;
+    private static Integer created = 0;          // STATIC: shared counter
+
+    public TeamMember(String name) {
+        if (String.isBlank(name)) throw new IllegalArgumentException('Name is required');
+        this.name = name;
+        created++;
+    }
+
+    public static Integer getCreatedCount() {
+        return created;
+    }
+
+    public void logHours(Decimal hours) {
+        if (hours == null || hours <= 0) throw new IllegalArgumentException('Hours must be positive');
+        hoursLogged += hours;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    // ABSTRACTION: every member has a cost, each type decides how
+    public abstract Decimal cost();
+
+    // INHERITANCE: shared behaviour children get for free (and may override)
+    public virtual String describe() {
+        return name + ' (' + hoursLogged + ' h): ₹' + cost();     // calls the child's cost()
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="Employee.cls and Contractor.cls">
+public class Employee extends TeamMember {
+    private Decimal monthlySalary;
+
+    public Employee(String name, Decimal monthlySalary) {
+        super(name);
+        this.monthlySalary = monthlySalary;
+    }
+
+    public override Decimal cost() {                 // POLYMORPHISM: own implementation
+        return (monthlySalary / 160 * hoursLogged).setScale(2);
+    }
+}
+
+public class Contractor extends TeamMember implements Billable {
+    private Decimal hourlyRate;
+
+    public Contractor(String name, Decimal hourlyRate) {
+        super(name);
+        this.hourlyRate = hourlyRate;
+    }
+
+    public override Decimal cost() {
+        return (hourlyRate * hoursLogged).setScale(2);
+    }
+
+    public Decimal invoiceAmount() {                 // from the Billable interface
+        return (cost() * 1.18).setScale(2);
+    }
+
+    public override String describe() {
+        return super.describe() + ' [contractor]';   // extend the parent's version
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="Execute Anonymous">
+List<TeamMember> team = new List<TeamMember>{
+    new Employee('Asha', 96000),
+    new Contractor('Ravi', 1500)
+};
+team[0].logHours(40);
+team[1].logHours(40);
+
+Decimal total = 0;
+for (TeamMember m : team) {
+    System.debug(m.describe());                      // right version for each object
+    total += m.cost();
+    if (m instanceof Billable) {
+        System.debug('  Invoice: ₹' + ((Billable) m).invoiceAmount());
+    }
+}
+System.debug('Total cost: ₹' + total + ', members created: ' + TeamMember.getCreatedCount());
+
+// new TeamMember('X');   ❌ abstract class can't be instantiated
+  </script>
+  <div class="out">Asha (40 h): ₹24000.00
+Ravi (40 h): ₹60000.00 [contractor]
+  Invoice: ₹70800.00
+Total cost: ₹84000.00, members created: 2</div>
+  <div class="tbl"><table>
+    <thead><tr><th>Pillar</th><th>Where it appears</th></tr></thead>
+    <tbody>
+      <tr><td>Encapsulation</td><td><code>hoursLogged</code> can only grow through <code>logHours()</code>, which rejects bad values</td></tr>
+      <tr><td>Inheritance</td><td>Employee and Contractor reuse the constructor logic, <code>logHours()</code> and <code>describe()</code></td></tr>
+      <tr><td>Polymorphism</td><td>The loop calls <code>describe()</code> and <code>cost()</code> without knowing the type; Contractor also overrides <code>describe()</code> using <code>super</code></td></tr>
+      <tr><td>Abstraction</td><td><code>cost()</code> is abstract; <code>Billable</code> is a capability only contractors have</td></tr>
+    </tbody>
+  </table></div>
+  <p>Adding a <code>Vendor</code> type later means writing one new class; the loop and the rest of the code don't change. That's the payoff (the open/closed principle from Day 23).</p>
+</section>
+
+<!-- 09 -->
+<section id="apex">
+  <div class="sechead"><span class="label">09 · Apex specifics</span><h2>OOP features specific to Apex</h2></div>
+
+  <h3>Inner (nested) classes and wrapper classes</h3>
+  <ul>
+    <li>A class declared inside another is an <b>inner class</b>. It behaves like a static nested class in Java: it doesn't automatically see the outer object's instance fields.</li>
+    <li>Only one level of nesting is allowed, and inner classes <b>don't</b> inherit the outer class's sharing keyword.</li>
+    <li><b>Wrapper classes</b> combine a record with extra data for the UI; mark properties <code>@AuraEnabled</code> to send them to LWC.</li>
+  </ul>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectDashboardController.cls: a wrapper for LWC">
+public with sharing class ProjectDashboardController {
+
+    public class ProjectRow {                         // inner wrapper class
+        @AuraEnabled public Id id;
+        @AuraEnabled public String name;
+        @AuraEnabled public Decimal percentUsed;
+        @AuraEnabled public Boolean atRisk;
+
+        public ProjectRow(Project__c p) {
+            id = p.Id;
+            name = p.Project_Title__c;
+            percentUsed = (p.Budget__c == null || p.Budget__c == 0) ? 0
+                : (p.Spent__c / p.Budget__c * 100).setScale(1);
+            atRisk = percentUsed >= 80;
+        }
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static List<ProjectRow> getRows() {
+        List<ProjectRow> rows = new List<ProjectRow>();
+        for (Project__c p : [SELECT Id, Project_Title__c, Budget__c, Spent__c
+                             FROM Project__c WITH USER_MODE LIMIT 50]) {
+            rows.add(new ProjectRow(p));
+        }
+        return rows;
+    }
+}
+  </script>
+
+  <h3>Sorting objects: Comparable and Comparator</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="Natural order with Comparable, other orders with Comparator">
+// Natural order: implement Comparable on the class itself
+public class ExpenseLine implements Comparable {
+    public String label; public Decimal amount;
+    public ExpenseLine(String label, Decimal amount) { this.label = label; this.amount = amount; }
+
+    public Integer compareTo(Object other) {          // negative, zero or positive
+        ExpenseLine that = (ExpenseLine) other;
+        if (amount == that.amount) return 0;
+        return amount > that.amount ? -1 : 1;         // biggest amount first
+    }
+}
+
+// A different order without changing the class: a Comparator
+public class ByLabel implements Comparator<ExpenseLine> {
+    public Integer compare(ExpenseLine a, ExpenseLine b) {
+        return a.label.compareTo(b.label);
+    }
+}
+
+List<ExpenseLine> lines = new List<ExpenseLine>{
+    new ExpenseLine('Travel', 4200), new ExpenseLine('Hardware', 90000), new ExpenseLine('Accommodation', 15000)
+};
+lines.sort();                     // uses compareTo
+System.debug(lines[0].label);     // Hardware
+lines.sort(new ByLabel());        // uses the Comparator
+System.debug(lines[0].label);     // Accommodation (alphabetical order)
+  </script>
+
+  <h3>Equality for objects in Sets and Map keys</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="equals and hashCode">
+public class ProjectMonth {
+    public Id projectId; public Integer month;
+    public ProjectMonth(Id projectId, Integer month) { this.projectId = projectId; this.month = month; }
+
+    // Two keys with the same project and month should count as the same key
+    public Boolean equals(Object obj) {
+        if (!(obj instanceof ProjectMonth)) return false;
+        ProjectMonth other = (ProjectMonth) obj;
+        return projectId == other.projectId && month == other.month;
+    }
+    public Integer hashCode() {
+        return (String.valueOf(projectId) + '-' + month).hashCode();   // equal objects → equal hash
+    }
+}
+// Map<ProjectMonth, Decimal> totals: adding to new ProjectMonth(p, 11) twice now updates one entry
+  </script>
+
+  <h3>Creating objects by name (factory)</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="Type.forName">
+String className = 'UrgentNotification';               // e.g. read from Custom Metadata
+Type t = Type.forName(className);
+if (t == null) throw new IllegalArgumentException('Unknown class: ' + className);
+Object o = t.newInstance();                             // needs a public no-argument constructor
+// Our UrgentNotification has only a two-argument constructor, so for this pattern design
+// classes with a no-arg constructor plus an init(...) method, or an interface like
+// "public interface NotificationBuilder { Notification build(String to, String msg); }"
+  </script>
+
+  <h3>Other details worth knowing</h3>
+  <ul>
+    <li><code>final</code> applies only to variables (assign once). Classes and methods are already "final" unless marked <code>virtual</code>/<code>abstract</code>.</li>
+    <li>Custom exceptions are classes too: <code>public class BudgetException extends Exception {}</code> (the name must end in <code>Exception</code>).</li>
+    <li>Enums have built-in <code>name()</code>, <code>ordinal()</code> and <code>values()</code>, but you can't add your own methods or fields to them.</li>
+    <li>Objects are passed by <b>value of the reference</b>: a method can change an object's fields, but reassigning the parameter doesn't affect the caller (see section 12).</li>
+    <li>Interfaces can be generic only where Salesforce defines them (e.g. <code>Comparator&lt;T&gt;</code>, <code>Database.Batchable&lt;T&gt;</code>); you can't declare your own generic classes.</li>
+  </ul>
+</section>
+
+<!-- 10 -->
+<section id="real">
+  <div class="sechead"><span class="label">10 · In practice</span><h2>OOP in real Salesforce code</h2></div>
+  <h3>A trigger handler framework (inheritance + polymorphism)</h3>
+  <p>The classic interview example: a <code>virtual</code> base class owns the routing (a "template method"); each object's handler overrides only the events it needs.</p>
+  <script type="text/plain" class="code" data-lang="java" data-title="TriggerHandler.cls (base) and ProjectTriggerHandler.cls (child)">
+public virtual class TriggerHandler {
+
+    // Template method: the same flow for every object; not virtual, so children can't change it
+    public void run() {
+        if (isBypassed()) return;
+        switch on Trigger.operationType {
+            when BEFORE_INSERT  { beforeInsert(Trigger.new); }
+            when BEFORE_UPDATE  { beforeUpdate(Trigger.new, Trigger.oldMap); }
+            when AFTER_INSERT   { afterInsert(Trigger.new); }
+            when AFTER_UPDATE   { afterUpdate(Trigger.new, Trigger.oldMap); }
+            when BEFORE_DELETE  { beforeDelete(Trigger.old); }
+        }
+    }
+
+    // Hooks with empty default bodies: children override only what they need
+    protected virtual void beforeInsert(List<SObject> newRecords) {}
+    protected virtual void beforeUpdate(List<SObject> newRecords, Map<Id, SObject> oldMap) {}
+    protected virtual void afterInsert(List<SObject> newRecords) {}
+    protected virtual void afterUpdate(List<SObject> newRecords, Map<Id, SObject> oldMap) {}
+    protected virtual void beforeDelete(List<SObject> oldRecords) {}
+
+    protected virtual Boolean isBypassed() {
+        return FeatureManagement.checkPermission('Bypass_Triggers');
+    }
+}
+
+public with sharing class ProjectTriggerHandler extends TriggerHandler {
+
+    protected override void beforeInsert(List<SObject> newRecords) {
+        for (Project__c p : (List<Project__c>) newRecords) {        // cast from the generic SObject list
+            if (p.Status__c == null) p.Status__c = 'Planned';
+        }
+    }
+
+    protected override void afterUpdate(List<SObject> newRecords, Map<Id, SObject> oldMap) {
+        ProjectEventPublisher.publishStatusChanges(
+            (List<Project__c>) newRecords, (Map<Id, Project__c>) oldMap);
+    }
+}
+
+// The trigger stays one line:
+// trigger ProjectTrigger on Project__c (before insert, before update, after insert, after update, before delete) {
+//     new ProjectTriggerHandler().run();
+// }
+  </script>
+  <h3>Interfaces you implement all the time</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Interface</th><th>Methods you must write</th><th>Covered on</th></tr></thead>
+    <tbody>
+      <tr><td><code>Queueable</code></td><td><code>execute(QueueableContext)</code></td><td>Day 12</td></tr>
+      <tr><td><code>Database.Batchable&lt;SObject&gt;</code></td><td><code>start</code>, <code>execute</code>, <code>finish</code></td><td>Day 13</td></tr>
+      <tr><td><code>Schedulable</code></td><td><code>execute(SchedulableContext)</code></td><td>Day 13</td></tr>
+      <tr><td><code>Finalizer</code></td><td><code>execute(FinalizerContext)</code></td><td>Day 12</td></tr>
+      <tr><td><code>HttpCalloutMock</code></td><td><code>respond(HttpRequest)</code></td><td>Days 14, 18</td></tr>
+      <tr><td><code>Comparable</code> / <code>Comparator&lt;T&gt;</code></td><td><code>compareTo</code> / <code>compare</code></td><td>Section 09</td></tr>
+      <tr><td><code>System.Callable</code></td><td><code>call(String, Map&lt;String,Object&gt;)</code></td><td>Day 25</td></tr>
+      <tr><td><code>System.StubProvider</code></td><td><code>handleMethodCall(...)</code></td><td>Day 23</td></tr>
+    </tbody>
+  </table></div>
+  <p>Marker interfaces add a capability with no methods: <code>Database.Stateful</code> (keep instance variables between batch chunks) and <code>Database.AllowsCallouts</code>.</p>
+</section>
+
+<!-- 11 -->
+<section id="errors">
+  <div class="sechead"><span class="label">11 · Interview drill</span><h2>Errors you'll hit (and why)</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAllB" type="button">Show all answers</button>
+    <button class="btn" id="closeAllB" type="button">Hide all answers</button>
+  </div>
+  <div id="bugList"></div>
+</section>
+
+<!-- 12 -->
+<section id="predict">
+  <div class="sechead"><span class="label">12 · Practice</span><h2>Predict the output</h2></div>
+  <p>Work out the answer before opening it.</p>
+  <div class="qa-tools">
+    <button class="btn" id="openAllP" type="button">Show all answers</button>
+    <button class="btn" id="closeAllP" type="button">Hide all answers</button>
+  </div>
+  <div id="predictList"></div>
+</section>
+
+<!-- 13 -->
+<section id="interview">
+  <div class="sechead"><span class="label">13 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 14 -->
+<section id="recap">
+  <div class="sechead"><span class="label">14 · Keep this</span><h2>Cheat sheet</h2></div>
+  <div class="recap">
+    <div><b>Class / object</b>Blueprint / instance created with <code>new</code>; constructors can be overloaded; <code>this(...)</code>, <code>super(...)</code> first.</div>
+    <div><b>Access</b><code>private</code> (default) · <code>protected</code> (subclasses, instance only) · <code>public</code> (org) · <code>global</code> (everywhere).</div>
+    <div><b>Static</b>Belongs to the class, one per transaction; can't use instance members; can't be overridden.</div>
+    <div><b>Encapsulation</b>Private state; change through methods; properties <code>{ get; private set; }</code>, validated setters.</div>
+    <div><b>Inheritance</b>Closed by default; <code>virtual</code> or <code>abstract</code> to extend; one parent; <code>override</code> + <code>super</code>.</div>
+    <div><b>Polymorphism</b>Overriding (runtime, by actual object) and overloading (compile time, by parameters); <code>instanceof</code> before casting.</div>
+    <div><b>Abstraction</b>Abstract class: shared code + abstract methods, one parent. Interface: signatures only, many per class.</div>
+    <div><b>Apex extras</b>Inner classes one level, no inherited sharing; wrappers with <code>@AuraEnabled</code>; Comparable/Comparator; equals + hashCode; <code>Type.forName</code>.</div>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '').replace(/<\\\/script>/g, '</' + 'script>');
+  const lines = src.split('\n');
+  const indent = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^ */)[0].length));
+  const clean = lines.map(l => l.slice(indent)).join('\n');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const p = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = clean;
+  p.appendChild(code); fig.append(cap, p); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(clean).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+function wire(openId, closeId, host) {
+  document.getElementById(openId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+  document.getElementById(closeId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+}
+
+const BUGS = [
+ ["Easy", `<code>public class Notification { … }</code> and <code>public class UrgentNotification extends Notification { … }</code> won't compile.`,
+  `<p>Apex classes are closed by default. The parent must be declared <code>virtual</code> (or <code>abstract</code>) to be extended.</p>`],
+ ["Easy", `The child declares <code>public String format() { … }</code> and the compiler complains.`,
+  `<p>Overriding requires the <code>override</code> keyword in the child, and the parent's method must be <code>virtual</code> or <code>abstract</code>. Leave out <code>override</code> and the class doesn't compile.</p>`],
+ ["Easy", `<code>TeamMember m = new TeamMember('Asha');</code>`,
+  `<p>Abstract classes can't be instantiated. Create a concrete subclass: <code>new Employee('Asha', 96000)</code>.</p>`],
+ ["Medium", `A static method uses <code>this.name</code> or calls an instance method directly.`,
+  `<p>Static methods have no object, so there's no <code>this</code>. Pass an object in, or make the method an instance method.</p>`],
+ ["Medium", `<code>public class Employee extends TeamMember { public Employee(Decimal salary) { this.salary = salary; } }</code> where TeamMember only has <code>TeamMember(String name)</code>.`,
+  `<p>The child's constructor implicitly calls <code>super()</code>, which doesn't exist. Call the parent's constructor explicitly as the first line: <code>super(name);</code>.</p>`],
+ ["Medium", `An interface implementation is written as <code>Decimal invoiceAmount() { … }</code> (no modifier).`,
+  `<p>Methods implementing an interface must be <code>public</code> or <code>global</code>; the default is private.</p>`],
+ ["Medium", `A class implements <code>Database.Batchable&lt;SObject&gt;</code> but only defines <code>start</code> and <code>execute</code>.`,
+  `<p>Every interface method must be implemented (here <code>finish</code> too), even with an empty body, unless the class is abstract.</p>`],
+ ["Hard", `<code>Notification n = new Notification('a@b.com','Hi'); UrgentNotification u = (UrgentNotification) n;</code>`,
+  `<p>Compiles, but throws <code>System.TypeException</code> at runtime: the object is not an UrgentNotification. Check with <code>instanceof</code> before downcasting.</p>`],
+ ["Hard", `<code>public static virtual Integer count() { … }</code>`,
+  `<p>Static methods can't be virtual or overridden: they belong to the class, not to objects, so there's no runtime choice to make. Use an instance method if behaviour should vary.</p>`],
+ ["Hard", `A subclass tries to read a parent field declared <code>private</code>.`,
+  `<p>Private members aren't visible to subclasses. Make it <code>protected</code> (instance members only) or expose a getter.</p>`]
+];
+wire('openAllB', 'closeAllB', renderQA('bugList', BUGS, 'e'));
+
+const PREDICT = [
+ ["Easy", `<code>Notification n = new UrgentNotification('ravi', 'late'); System.debug(n.format());</code>`,
+  `<p><code>🚨 URGENT TO RAVI: LATE</code>. The variable type is Notification, but the object is an UrgentNotification, so its overridden <code>format()</code> runs (runtime polymorphism).</p>`],
+ ["Easy", `<code>new TaskCounter('A'); new TaskCounter('B'); new TaskCounter('C'); System.debug(TaskCounter.created);</code>`,
+  `<p><code>3</code>. The static counter is shared by all objects in the transaction. In the next transaction it starts again at 0.</p>`],
+ ["Medium", `<pre style="margin:0;white-space:pre-wrap">public class Overload {
+  public static String which(Integer i) { return 'Integer'; }
+  public static String which(Decimal d) { return 'Decimal'; }
+}
+System.debug(Overload.which(5));
+System.debug(Overload.which(5.0));</pre>`,
+  `<p><code>Integer</code> then <code>Decimal</code>. The compiler picks the overload that matches the argument type exactly: <code>5</code> is an Integer literal, <code>5.0</code> a Decimal.</p>`],
+ ["Medium", `<pre style="margin:0;white-space:pre-wrap">static void rename(ProjectTask t) { t = new ProjectTask('New'); }
+static void finish(ProjectTask t) { t.complete(); }
+
+ProjectTask task = new ProjectTask('Old');
+rename(task); finish(task);
+System.debug(task.summary());</pre>`,
+  `<p><code>Old (8 h) ✔</code>. Objects are passed by value of the reference: <code>rename</code> only changes its local parameter, so the caller still has 'Old'; <code>finish</code> changes the shared object, so it's completed.</p>`],
+ ["Medium", `With the classes in section 08: <code>TeamMember c = new Contractor('Ravi', 1000); c.logHours(10); System.debug(c instanceof Billable); System.debug(c.describe());</code>`,
+  `<p><code>true</code> then <code>Ravi (10 h): ₹10000.00 [contractor]</code>. instanceof checks the actual object; describe() runs Contractor's override, which calls the parent's version via super and appends the tag.</p>`],
+ ["Hard", `<pre style="margin:0;white-space:pre-wrap">List&lt;SObject&gt; rows = new List&lt;SObject&gt;{ new Account(Name='Acme'), new Contact(LastName='Rao') };
+for (SObject r : rows) System.debug(r.getSObjectType() + ' ' + (r instanceof Account));</pre>`,
+  `<p><code>Account true</code> then <code>Contact false</code>. A List&lt;SObject&gt; can hold different record types; each element still knows its real type.</p>`]
+];
+wire('openAllP', 'closeAllP', renderQA('predictList', PREDICT, 'p'));
+
+const QA = [
+ ["Basic","What are the four pillars of OOP? Give an Apex example of each.",
+  `<p><b>Encapsulation</b>: private fields with methods/properties that enforce rules (a budget that can only change through <code>spend()</code>). <b>Inheritance</b>: <code>UrgentNotification extends Notification</code>. <b>Polymorphism</b>: a loop calling <code>n.send()</code> on mixed notification types; also method overloading. <b>Abstraction</b>: abstract classes and interfaces such as <code>Database.Batchable</code> or <code>Queueable</code>.</p>`],
+ ["Basic","Abstract class vs interface?",
+  `<p>An abstract class can have fields, constructors, implemented and abstract methods, and a class extends only one. An interface has only method signatures and a class can implement many. Use an abstract class for a family of related classes sharing code; an interface for a capability shared by unrelated classes.</p>`],
+ ["Basic","virtual vs abstract?",
+  `<p>A virtual class can be instantiated and extended; a virtual method has a body that children may override. An abstract class can't be instantiated; an abstract method has no body and concrete children must implement it.</p>`],
+ ["Basic","Overloading vs overriding?",
+  `<p>Overloading: same method name with different parameters in the same class, resolved at compile time. Overriding: a child replaces a parent's virtual/abstract method with the same signature using <code>override</code>, resolved at runtime by the actual object.</p>`],
+ ["Intermediate","Does Apex support multiple inheritance?",
+  `<p>Not for classes: a class extends one parent. It can implement multiple interfaces, and interfaces can extend other interfaces, which covers most needs.</p>`],
+ ["Intermediate","Why are Apex classes and methods closed (non-virtual) by default?",
+  `<p>So that a class's behaviour can't be changed by subclasses unless the author explicitly allows it. That keeps code predictable and is especially important in managed packages, where global classes become a public contract.</p>`],
+ ["Intermediate","Static vs instance members, and what's special about static in Apex?",
+  `<p>Instance members belong to each object; static members belong to the class and are shared. In Apex, static variables live for one transaction only (not across users or requests), which makes them perfect for recursion guards and per-transaction caches but useless as a global cache (use Platform Cache).</p>`],
+ ["Intermediate","Explain the access modifiers, especially protected.",
+  `<p>private (default, this class only), protected (this class, inner classes and subclasses; only for instance methods and variables), public (anywhere in the namespace), global (also outside a managed package). Top-level classes must be public or global.</p>`],
+ ["Intermediate","What is a wrapper class and why use one?",
+  `<p>A class that combines data the UI or a process needs, such as a record plus calculated values or a checkbox state, into one object. With <code>@AuraEnabled</code> properties it can be returned to an LWC. It keeps the UI simple and avoids extra fields on objects.</p>`],
+ ["Intermediate","How do you sort a list of custom objects?",
+  `<p>Implement <code>Comparable</code> with <code>compareTo(Object)</code> for the natural order and call <code>list.sort()</code>, or pass a <code>Comparator&lt;T&gt;</code> implementation to <code>list.sort(comparator)</code> for alternative orders without changing the class.</p>`],
+ ["Advanced","Where do you use OOP in your Salesforce projects?",
+  `<p>A trigger handler framework (a virtual base class with hook methods each handler overrides), Queueable/Batch/Schedulable interfaces, strategy classes chosen by Custom Metadata through an interface and <code>Type.forName</code>, wrapper classes for LWC, custom exceptions, and interfaces that let tests replace selectors or callouts with fakes.</p>`],
+ ["Advanced","How does polymorphism work with SObject?",
+  `<p>Every record type extends SObject, so a <code>List&lt;SObject&gt;</code> can hold different objects, and generic code can use <code>get</code>, <code>put</code>, <code>getSObjectType</code> and describe calls. Trigger.new is typed as List&lt;SObject&gt; and cast to the specific type in handlers.</p>`],
+ ["Advanced","When do you need equals and hashCode?",
+  `<p>When objects of your class are used as Map keys or Set elements and two different instances with the same values should be treated as the same key. Implement both consistently: equal objects must return equal hash codes.</p>`],
+ ["Advanced","Composition vs inheritance?",
+  `<p>Inheritance models "is a" (an urgent notification is a notification) and shares code through a parent. Composition models "has a": a class holds other objects as fields (a service has a selector and an exchange-rate provider). Prefer composition with interfaces for flexibility and testability; use inheritance for genuine families with shared behaviour.</p>`]
+];
+wire('openAll', 'closeAll', renderQA('qa', QA, 'q'));
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

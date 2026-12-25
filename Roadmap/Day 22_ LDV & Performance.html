@@ -1,0 +1,766 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 22: LDV &amp; Performance</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<style>p code,li code,td code,.a code,summary code{overflow-wrap:anywhere;word-break:break-word}</style>
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 22 contents</span>
+  <a href="#ldv"><span>01</span>What LDV means</a>
+  <a href="#select"><span>02</span>Selectivity &amp; indexes</a>
+  <a href="#plan"><span>03</span>Query Plan tool</a>
+  <a href="#skew"><span>04</span>Data skew</a>
+  <a href="#storage"><span>05</span>Skinny tables, Big Objects, archiving</a>
+  <a href="#loads"><span>06</span>Loads &amp; sharing at scale</a>
+  <a href="#cpu"><span>07</span>CPU, heap &amp; Platform Cache</a>
+  <a href="#code"><span>08</span>Code examples</a>
+  <a href="#bugs"><span>09</span>Spot the bug</a>
+  <a href="#lab"><span>10</span>Hands-on lab</a>
+  <a href="#interview"><span>11</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>12</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 4 · Advanced, DevOps &amp; interview mode</span>
+  <h1>Day 22: Large data volumes &amp; performance</h1>
+  <p class="lede">Code that works with 50 test records can fail with 5 million. Today covers how Salesforce decides whether a query can use an index, how to read the Query Plan tool, the three kinds of data skew, skinny tables, Big Objects and archiving, loading data at scale, and keeping CPU time and heap under control, including Platform Cache.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can state the selectivity thresholds and say whether a query is selective.</div>
+    <div><b>You can fix</b>A non-selective query, a skewed data model and a CPU-heavy loop.</div>
+    <div><b>You can design</b>An archiving and caching strategy for an org with tens of millions of records.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="ldv">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>What "large data volume" means</h2></div>
+  <p>There's no official number. LDV thinking usually starts with <b>millions of records on an object</b>, <b>very large sharing tables</b> (many users, groups, deep role hierarchies), <b>high change rates</b>, or <b>skew</b> (more than about 10,000 children or records on one parent or owner).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Symptom</th><th>Usual cause</th><th>Fix area</th></tr></thead>
+    <tbody>
+      <tr><td>"Non-selective query against large object type (more than 200000 rows)"</td><td>A trigger's query can't use an index</td><td>Selectivity (02–03)</td></tr>
+      <tr><td>Slow list views, reports, searches</td><td>Table scans, joins across wide objects</td><td>Selective filters, indexes, skinny tables</td></tr>
+      <tr><td><code>UNABLE_TO_LOCK_ROW</code></td><td>Many children of one parent updated at once</td><td>Skew (04), load order (06)</td></tr>
+      <tr><td>Hours-long sharing recalculation</td><td>Ownership skew, role changes, huge sharing rules</td><td>Skew, deferred sharing</td></tr>
+      <tr><td>Apex CPU time limit exceeded</td><td>Nested loops, recursion, too much automation</td><td>CPU (07)</td></tr>
+      <tr><td>Storage limits</td><td>Old data never removed</td><td>Archiving (05)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 02 -->
+<section id="select">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>Selective queries and indexes</h2></div>
+  <p>The <b>query optimizer</b> looks at each filter on an indexed field, estimates how many rows it returns, and uses the index only if that number is under a threshold. Otherwise it does a <b>full table scan</b>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Index type</th><th>Selective if the filter returns fewer than</th><th>Cap</th><th>Example: 5M rows</th></tr></thead>
+    <tbody>
+      <tr><td><b>Standard index</b></td><td>30% of the first 1M + 15% of rows beyond 1M</td><td class="n">1,000,000</td><td class="n">300,000 + 600,000 = 900,000</td></tr>
+      <tr><td><b>Custom index</b></td><td>10% of the first 1M + 5% of rows beyond 1M</td><td class="n">333,333</td><td class="n">100,000 + 200,000 = 300,000</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>AND</b>: selective if any indexed filter (or their combination) is under the threshold.</li>
+    <li><b>OR</b>: <b>every</b> condition must be indexed and selective, or it's a table scan.</li>
+    <li><b>ORDER BY an indexed field with LIMIT</b> can let the optimizer read the index in order and stop early.</li>
+  </ul>
+  <h3>Which fields are indexed</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Indexed</th><th>Not indexable or problematic</th></tr></thead>
+    <tbody>
+      <tr><td>
+        <b>Standard:</b> Id, Name, OwnerId, CreatedDate, SystemModstamp, RecordTypeId, all lookup and master-detail fields, Email on Contact and Lead.<br>
+        <b>Automatic custom:</b> External ID and Unique fields.<br>
+        <b>On request from Support:</b> most other fields, two-column indexes, deterministic formula fields, indexes that include nulls.
+      </td><td>
+        Long text area, rich text, multi-select picklists; non-deterministic formulas (TODAY(), NOW(), cross-object references); probabilistically encrypted fields. <code>LastModifiedDate</code> isn't indexed: filter on <code>SystemModstamp</code>.
+      </td></tr>
+    </tbody>
+  </table></div>
+  <h3>What stops an index being used</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Avoid</th><th>Prefer</th></tr></thead>
+    <tbody>
+      <tr><td><code>Status__c != 'Closed'</code>, <code>NOT IN</code>, <code>NOT LIKE</code>, <code>EXCLUDES</code></td><td>Positive lists: <code>Status__c IN :openStatuses</code></td></tr>
+      <tr><td><code>LIKE '%ERP'</code> (leading wildcard)</td><td><code>LIKE 'ERP%'</code>, an exact External ID, or SOSL for search</td></tr>
+      <tr><td><code>Field__c = null</code></td><td>A default value, or a Support index that includes nulls</td></tr>
+      <tr><td>Filters only on non-indexed fields</td><td>Add an indexed filter: date range, owner, record type, parent Id</td></tr>
+      <tr><td>OR with an unindexed condition</td><td>Split into two queries, or index both fields</td></tr>
+      <tr><td>Filters on non-deterministic formulas</td><td>A stored field kept up to date by automation</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="label">Trigger rule</span>
+    <p>The non-selective error is only <b>thrown</b> in triggers on objects over 200,000 rows, but every LDV query should be selective. Trigger queries should filter on Ids from <code>Trigger.new</code> or lookup fields, which are always indexed.</p>
+  </div>
+</section>
+
+<!-- 03 -->
+<section id="plan">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>The Query Plan tool</h2></div>
+  <p>Developer Console → Help → Preferences → <b>Enable Query Plan</b>, then the <b>Query Plan</b> button in the Query Editor. The REST equivalent is <code>/services/data/vXX.X/query/?explain=SELECT...</code>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Column</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><b>Cardinality</b></td><td>Estimated rows this plan returns</td></tr>
+      <tr><td><b>Fields</b></td><td>The indexed field(s) the plan uses</td></tr>
+      <tr><td><b>Leading Operation Type</b></td><td><code>Index</code>, <code>TableScan</code>, <code>Sharing</code> (drives from the user's sharing tables), <code>Other</code></td></tr>
+      <tr><td><b>Cost</b></td><td>Relative cost compared to the threshold. <b>Below 1 = selective</b>; the lowest-cost plan is chosen</td></tr>
+      <tr><td><b>sObject Cardinality</b></td><td>Approximate total rows in the object</td></tr>
+      <tr><td><b>Notes</b></td><td>Why an index wasn't used (e.g. "not considering filter for optimization because unindexed")</td></tr>
+    </tbody>
+  </table></div>
+  <p>Results depend on data: test in a Full sandbox or production-like volume. Statistics are refreshed periodically, so a newly loaded object may show odd plans for a while.</p>
+</section>
+
+<!-- 04 -->
+<section id="skew">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Data skew</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Type</th><th>What it is</th><th>Why it hurts</th><th>How to avoid it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Account (parent) skew</b></td><td>More than ~10,000 child records (Contacts, Opportunities, Cases) under one Account</td><td>Updating children locks the parent → <code>UNABLE_TO_LOCK_ROW</code>; changing the parent's owner or sharing recalculates access for all children</td><td>Spread children across several accounts (e.g. by region or year), no "Unassigned"/"Dummy" catch-all account, load children sorted by parent</td></tr>
+      <tr><td><b>Ownership skew</b></td><td>One user owns more than ~10,000 records of an object</td><td>Changing that user's role, or sharing rules involving them, recalculates sharing for every record</td><td>Distribute ownership; if one integration owner is unavoidable, give that user <b>no role</b> (or a role at the top of the hierarchy, separate branch); queue-based assignment</td></tr>
+      <tr><td><b>Lookup skew</b></td><td>Many records (more than ~10,000) look up to the same record</td><td>Inserts and updates take locks on the referenced record → lock contention with concurrent loads</td><td>Spread the reference, use a picklist instead of a lookup for "type"-like values, reduce automation on the parent, serial loads for that data</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"To avoid ownership skew I spread record ownership, and when an integration user has to own millions of records I give it no role, so role changes never cause a sharing recalculation across all of them."</p>
+  </div>
+</section>
+
+<!-- 05 -->
+<section id="storage">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Skinny tables, Big Objects and archiving</h2></div>
+  <h3>Skinny tables</h3>
+  <ul>
+    <li>Salesforce stores standard and custom fields in separate physical tables, so queries using both need a join. A <b>skinny table</b>, created by <b>Salesforce Support</b>, holds selected fields of one object in a single table, without soft-deleted rows, and is kept in sync automatically.</li>
+    <li>Up to 100 columns, one object only (no cross-object fields), copied only to Full sandboxes.</li>
+    <li>Speeds up <b>reads</b> (reports, list views, queries). It doesn't fix a non-selective filter.</li>
+    <li>Adding a field or changing a field type requires Support to update it.</li>
+  </ul>
+  <h3>Big Objects</h3>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Big Object (<code>__b</code>)</th></tr></thead>
+    <tbody>
+      <tr><td>Scale</td><td>Billions of records, without counting against normal data storage in the same way</td></tr>
+      <tr><td>Index</td><td>Defined when you create it (up to 5 required fields); it is also the primary key: inserting the same index values <b>overwrites</b> the row</td></tr>
+      <tr><td>Write</td><td><code>Database.insertImmediate()</code>; not transactional (can't be rolled back)</td></tr>
+      <tr><td>Read</td><td>SOQL that filters on index fields <b>in order</b>, without gaps; only the last filtered field can be a range</td></tr>
+      <tr><td>No</td><td>Triggers, flows, validation rules, sharing, standard reports or record pages (custom LWC to show data)</td></tr>
+      <tr><td>Standard examples</td><td><code>FieldHistoryArchive</code> (Field Audit Trail)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Archiving options</h3>
+  <ul>
+    <li><b>Big Objects</b>: keep data inside Salesforce for compliance or occasional lookups.</li>
+    <li><b>External store</b> (data warehouse, data lake, Heroku Postgres) loaded by Bulk API, shown back with <b>Salesforce Connect</b> if users still need to see it.</li>
+    <li>Salesforce's own backup and archive products, or AppExchange tools.</li>
+    <li><b>Summarise then delete</b>: keep monthly totals, delete line items; purge logs (<code>Error_Log__c</code>, <code>Integration_Log__c</code>) with a scheduled batch.</li>
+    <li>Agree a <b>retention policy</b> with the business: what is kept, where, for how long, and who can read it.</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section id="loads">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Loading data and sharing at scale</h2></div>
+  <ol>
+    <li><b>Bulk API 2.0</b> (Day 19). Insert is faster than upsert when you know records are new.</li>
+    <li><b>Order</b>: reference data → parents → children; <b>sort children by parent Id</b> to avoid lock errors; use serial mode for heavily skewed parents.</li>
+    <li><b>Bypass automation</b> for the load user (a custom permission or custom setting checked by triggers, flows and validation rules), then run a batch for derived fields afterwards.</li>
+    <li><b>Defer sharing calculations</b> (a Support-enabled permission) during big loads or realignments, and recalculate once at the end.</li>
+    <li>Prefer <b>Public Read Only</b> OWDs where the business allows, and fewer, simpler sharing rules; <b>granular locking</b> lets group and role changes run in parallel.</li>
+    <li>Extracts: Bulk API 2.0 query jobs chunk automatically; in Bulk API 1.0 use <b>PK chunking</b> (Id-range chunks, default 100,000, max 250,000).</li>
+    <li>Test with production-like volumes in a Full sandbox before the real load.</li>
+  </ol>
+  <h3>Paging large result sets</h3>
+  <ul>
+    <li><code>OFFSET</code> is limited to 2,000 rows. Use <b>keyset pagination</b>: <code>WHERE Id &gt; :lastId ORDER BY Id LIMIT 200</code>.</li>
+    <li>Batch Apex with a <code>QueryLocator</code> can process up to 50 million records.</li>
+  </ul>
+</section>
+
+<!-- 07 -->
+<section id="cpu">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>CPU time, heap and Platform Cache</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Limit</th><th>Sync</th><th>Async</th><th>Counts</th></tr></thead>
+    <tbody>
+      <tr><td>CPU time</td><td class="n">10 s</td><td class="n">60 s</td><td>Apex, flows, workflow and formula evaluation on the app server; <b>not</b> time waiting for the database or callouts</td></tr>
+      <tr><td>Heap size</td><td class="n">6 MB</td><td class="n">12 MB</td><td>Objects held in memory at once</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Common CPU and heap fixes</h3>
+  <ul>
+    <li>Replace <b>nested loops</b> with Maps keyed by Id (O(n²) → O(n)).</li>
+    <li>Stop <b>recursion</b> and duplicate automation (a trigger and a flow doing the same work).</li>
+    <li>Cache describe results and Custom Metadata in static variables instead of calling them in loops.</li>
+    <li>Query only the fields you need; use <b>SOQL for loops</b> (<code>for (List&lt;X&gt; chunk : [SELECT ...])</code>) for large result sets to keep heap low.</li>
+    <li>Move heavy work to Queueable or Batch (60 s CPU, 12 MB heap).</li>
+    <li>Measure: <code>Limits.getCpuTime()</code>, <code>Limits.getHeapSize()</code>, the <code>LIMIT_USAGE_FOR_NS</code> section of debug logs, and the Log Inspector's Timeline and Executed Units.</li>
+  </ul>
+  <h3>Platform Cache</h3>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Org cache</th><th>Session cache</th></tr></thead>
+    <tbody>
+      <tr><td>Shared by</td><td>All users</td><td>One user's session</td></tr>
+      <tr><td>Lifetime</td><td>Default 24 h, max 48 h</td><td>Up to 8 h, or until the session ends</td></tr>
+      <tr><td>Use for</td><td>Exchange rates, reference data, config, expensive calculations</td><td>A user's wizard state, per-user computed data</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Capacity is split into <b>partitions</b> (Setup → Platform Cache); capacity depends on edition and purchases.</li>
+    <li>The cache is <b>not guaranteed</b>: values can be evicted at any time, so always handle a miss (the <code>Cache.CacheBuilder</code> interface does this for you).</li>
+    <li>Keys must be alphanumeric. Don't cache data that some users mustn't see in an org cache.</li>
+  </ul>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Code examples</h2></div>
+  <p class="explain">Scenario: the Project Tracker has grown. <code>Expense__c</code> has 8 million rows; <code>Project__c</code> has 200,000.</p>
+
+  <h3>1. Making queries selective</h3>
+  <script type="text/plain" class="code" data-lang="sql" data-title="Before and after">
+-- ❌ Negative filter + leading wildcard: table scan on 8M rows
+SELECT Id, Amount__c FROM Expense__c
+WHERE Category__c != 'Travel' AND Description__c LIKE '%laptop%'
+
+-- ✅ Positive list + indexed date range (CreatedDate has a standard index)
+SELECT Id, Amount__c FROM Expense__c
+WHERE Category__c IN ('Hardware', 'Software', 'Services')
+  AND CreatedDate = LAST_N_DAYS:30
+
+-- ❌ LastModifiedDate isn't indexed
+SELECT Id FROM Expense__c WHERE LastModifiedDate > 2026-11-01T00:00:00Z
+
+-- ✅ SystemModstamp is
+SELECT Id FROM Expense__c WHERE SystemModstamp > 2026-11-01T00:00:00Z
+
+-- ❌ OR with an unindexed field (Category__c): the whole query scans
+SELECT Id FROM Expense__c WHERE Project__c = 'a01XXXXXXXXXXXX' OR Category__c = 'Travel'
+
+-- ✅ Every OR branch indexed and selective (lookup + External ID)
+SELECT Id FROM Expense__c WHERE Project__c = 'a01XXXXXXXXXXXX' OR ERP_Expense_Code__c = 'EXP-9001'
+
+-- ❌ Null check: nulls aren't in custom indexes by default
+SELECT Id FROM Expense__c WHERE Approved_Date__c = null
+
+-- ✅ Filter on a stored status with a custom index, plus a date range
+SELECT Id FROM Expense__c WHERE Approval_Status__c = 'Pending' AND CreatedDate = THIS_YEAR
+  </script>
+
+  <h3>2. Checking the plan through the REST API</h3>
+  <script type="text/plain" class="code" data-lang="bash" data-title="Query Plan via ?explain=">
+curl -s -G "$INSTANCE/services/data/v62.0/query/" \
+  -H "Authorization: Bearer $TOKEN" \
+  --data-urlencode "explain=SELECT Id FROM Expense__c WHERE Category__c != 'Travel'"
+
+# Response (trimmed):
+# {"plans":[{"cardinality":7200000,"fields":[],"leadingOperationType":"TableScan",
+#            "relativeCost":2.9,"sobjectCardinality":8000000,"sobjectType":"Expense__c"}]}
+# relativeCost > 1 and TableScan → non-selective
+  </script>
+
+  <h3>3. Trigger queries that stay selective</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ExpenseDuplicateCheck.cls">
+public with sharing class ExpenseDuplicateCheck {
+
+    // ❌ Non-selective in a trigger on 8M rows → "Non-selective query against large object type"
+    // [SELECT Id FROM Expense__c WHERE Amount__c IN :amounts AND Category__c = 'Travel']
+
+    // ✅ Drive the query from indexed values taken from Trigger.new
+    public static void flagDuplicates(List<Expense__c> newExpenses) {
+        Set<Id> projectIds = new Set<Id>();
+        for (Expense__c e : newExpenses) projectIds.add(e.Project__c);
+
+        Set<String> existing = new Set<String>();
+        for (Expense__c e : [SELECT Project__c, Amount__c, Expense_Date__c FROM Expense__c
+                             WHERE Project__c IN :projectIds              // lookup: indexed
+                             AND CreatedDate = LAST_N_DAYS:7]) {           // standard index
+            existing.add(e.Project__c + '|' + e.Amount__c + '|' + e.Expense_Date__c);
+        }
+        for (Expense__c e : newExpenses) {
+            if (existing.contains(e.Project__c + '|' + e.Amount__c + '|' + e.Expense_Date__c)) {
+                e.Possible_Duplicate__c = true;
+            }
+        }
+    }
+}
+  </script>
+
+  <h3>4. Keyset pagination instead of OFFSET</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ExpensePager.cls">
+public with sharing class ExpensePager {
+    // OFFSET stops at 2,000 rows; keyset paging works for any depth and uses the Id index
+    @AuraEnabled(cacheable=true)
+    public static List<Expense__c> nextPage(Id projectId, Id lastSeenId, Integer pageSize) {
+        Integer size = Math.min(pageSize == null ? 50 : pageSize, 200);
+        if (lastSeenId == null) {
+            return [SELECT Id, Name, Amount__c, Expense_Date__c FROM Expense__c
+                    WHERE Project__c = :projectId
+                    WITH USER_MODE ORDER BY Id LIMIT :size];
+        }
+        return [SELECT Id, Name, Amount__c, Expense_Date__c FROM Expense__c
+                WHERE Project__c = :projectId AND Id > :lastSeenId
+                WITH USER_MODE ORDER BY Id LIMIT :size];
+    }
+}
+// LWC: keep the Id of the last row and pass it back for "Load more" / infinite scrolling
+  </script>
+
+  <h3>5. CPU: nested loops vs maps</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="CPU optimisation">
+// ❌ O(n × m): 10,000 expenses × 2,000 projects = 20 million comparisons
+for (Expense__c e : expenses) {
+    for (Project__c p : projects) {
+        if (e.Project__c == p.Id) {
+            e.Region__c = p.Region__c;
+        }
+    }
+}
+
+// ✅ O(n + m): build the map once, look up in constant time
+Map<Id, Project__c> projectById = new Map<Id, Project__c>(projects);
+for (Expense__c e : expenses) {
+    Project__c p = projectById.get(e.Project__c);
+    if (p != null) e.Region__c = p.Region__c;
+}
+
+// ❌ Describe inside a loop
+for (Expense__c e : expenses) {
+    Schema.DescribeFieldResult f = Expense__c.Category__c.getDescribe();   // repeated work
+}
+
+// ✅ Cache once per transaction
+public class FieldMeta {
+    public static final List<Schema.PicklistEntry> CATEGORIES =
+        Expense__c.Category__c.getDescribe().getPicklistValues();
+}
+
+// Measure what you changed
+Integer cpuBefore = Limits.getCpuTime();
+// ... code ...
+System.debug('CPU used: ' + (Limits.getCpuTime() - cpuBefore) + ' ms of ' + Limits.getLimitCpuTime()
+    + '; heap: ' + Limits.getHeapSize() + ' of ' + Limits.getLimitHeapSize());
+  </script>
+
+  <h3>6. Heap: SOQL for loops</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="Processing many rows with low heap">
+// ❌ Loads up to 50,000 rows (with all their fields) into memory at once
+List<Expense__c> all = [SELECT Id, Description__c, Amount__c FROM Expense__c WHERE Project__c IN :ids];
+
+// ✅ SOQL for loop over lists: rows are fetched 200 at a time, earlier chunks can be released
+Decimal total = 0;
+for (List<Expense__c> chunk : [SELECT Id, Amount__c FROM Expense__c WHERE Project__c IN :ids]) {
+    for (Expense__c e : chunk) total += e.Amount__c;
+}
+
+// ✅✅ Even better: let the database do the work
+AggregateResult ar = [SELECT SUM(Amount__c) total FROM Expense__c WHERE Project__c IN :ids];
+  </script>
+
+  <h3>7. Platform Cache for exchange rates</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ExchangeRateCache.cls">
+// Setup → Platform Cache → New partition "Rates" with some org cache capacity
+public with sharing class ExchangeRateCache implements Cache.CacheBuilder {
+
+    // Called automatically on a cache miss; the result is stored for next time
+    public Object doLoad(String key) {                       // key like "USDINR"
+        return ExchangeRateClient.getRate(key.left(3), key.right(3));   // Day 18 callout
+    }
+
+    public static Decimal getRate(String fromCur, String toCur) {
+        if (fromCur == toCur) return 1;
+        String key = (fromCur + toCur).toUpperCase();        // keys must be alphanumeric
+        Cache.OrgPartition partition = Cache.Org.getPartition('local.Rates');
+        return (Decimal) partition.get(ExchangeRateCache.class, key);
+    }
+
+    // Manual style, if you need a custom time-to-live
+    public static Decimal getRateManual(String fromCur, String toCur) {
+        String key = (fromCur + toCur).toUpperCase();
+        Cache.OrgPartition partition = Cache.Org.getPartition('local.Rates');
+        Decimal rate = (Decimal) partition.get(key);
+        if (rate == null) {                                   // a miss is always possible
+            rate = ExchangeRateClient.getRate(fromCur, toCur);
+            partition.put(key, rate, 3600);                  // 1 hour, in seconds
+        }
+        return rate;
+    }
+}
+// Day 21's ExpenseEntryController can now call ExchangeRateCache.getRate(cur, 'INR'):
+// one callout per currency per hour instead of one per expense.
+  </script>
+
+  <h3>8. Archiving old expenses to a Big Object</h3>
+  <script type="text/plain" class="code" data-lang="xml" data-title="Expense_Archive__b.object-meta.xml (abridged)">
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <label>Expense Archive</label>
+    <pluralLabel>Expense Archives</pluralLabel>
+    <fields>
+        <fullName>Project_Id__c</fullName><label>Project Id</label>
+        <type>Text</type><length>18</length><required>true</required>
+    </fields>
+    <fields>
+        <fullName>Expense_Date__c</fullName><label>Expense Date</label>
+        <type>DateTime</type><required>true</required>
+    </fields>
+    <fields>
+        <fullName>Expense_Id__c</fullName><label>Expense Id</label>
+        <type>Text</type><length>18</length><required>true</required>
+    </fields>
+    <fields>
+        <fullName>Amount__c</fullName><label>Amount</label>
+        <type>Number</type><precision>16</precision><scale>2</scale>
+    </fields>
+    <fields>
+        <fullName>Category__c</fullName><label>Category</label>
+        <type>Text</type><length>40</length>
+    </fields>
+    <indexes>
+        <fullName>ExpenseArchiveIndex</fullName>
+        <label>Expense Archive Index</label>
+        <fields><name>Project_Id__c</name><sortDirection>ASC</sortDirection></fields>
+        <fields><name>Expense_Date__c</name><sortDirection>DESC</sortDirection></fields>
+        <fields><name>Expense_Id__c</name><sortDirection>ASC</sortDirection></fields>
+    </indexes>
+</CustomObject>
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="ArchiveExpensesBatch.cls">
+// Phase 1: copy expenses older than 3 years on completed projects into the Big Object.
+// Phase 2 (PurgeArchivedExpensesBatch, chained from finish) deletes them only if phase 1 had no errors.
+public without sharing class ArchiveExpensesBatch implements Database.Batchable<SObject>, Database.Stateful {
+
+    private Integer failures = 0;
+
+    public Database.QueryLocator start(Database.BatchableContext bc) {
+        return Database.getQueryLocator([
+            SELECT Id, Project__c, Expense_Date__c, Amount__c, Category__c
+            FROM Expense__c
+            WHERE CreatedDate < LAST_N_YEARS:3                    // indexed
+            AND Project__r.Status__c = 'Completed'
+        ]);
+    }
+
+    public void execute(Database.BatchableContext bc, List<Expense__c> scope) {
+        List<Expense_Archive__b> rows = new List<Expense_Archive__b>();
+        for (Expense__c e : scope) {
+            rows.add(new Expense_Archive__b(
+                Project_Id__c   = e.Project__c,
+                Expense_Date__c = e.Expense_Date__c == null ? null
+                                  : DateTime.newInstanceGmt(e.Expense_Date__c, Time.newInstance(0, 0, 0, 0)),
+                Expense_Id__c   = e.Id,
+                Amount__c       = e.Amount__c,
+                Category__c     = e.Category__c));
+        }
+        // Not transactional; same index values overwrite, so re-running is safe
+        for (Database.SaveResult sr : Database.insertImmediate(rows)) {
+            if (!sr.isSuccess()) failures++;
+        }
+    }
+
+    public void finish(Database.BatchableContext bc) {
+        if (failures == 0) {
+            Database.executeBatch(new PurgeArchivedExpensesBatch(), 2000);
+        } else {
+            ErrorEventLogger.log('ArchiveExpensesBatch',
+                new IllegalArgumentException(failures + ' rows failed to archive; purge skipped'));
+        }
+    }
+}
+
+// Reading the archive: filter on index fields in order, no gaps
+// List<Expense_Archive__b> history = [SELECT Expense_Date__c, Amount__c, Category__c
+//     FROM Expense_Archive__b WHERE Project_Id__c = :projectId
+//     AND Expense_Date__c > :DateTime.now().addYears(-7)];
+  </script>
+  <p class="explain"><code>Expense_Date__c</code> must be filled for every row because it's an index field; default it before archiving if some expenses have no date. <code>PurgeArchivedExpensesBatch</code> uses the same criteria with a <code>delete</code> (and optionally <code>Database.emptyRecycleBin</code>).</p>
+</section>
+
+<!-- 09 -->
+<section id="bugs">
+  <div class="sechead"><span class="label">09 · Interview drill</span><h2>Spot the bug</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAllB" type="button">Show all answers</button>
+    <button class="btn" id="closeAllB" type="button">Hide all answers</button>
+  </div>
+  <div id="bugList"></div>
+</section>
+
+<!-- 10 -->
+<section id="lab">
+  <div class="sechead"><span class="label">10 · Hands-on (about 2–3 hours)</span><h2>Lab: measure, then fix</h2></div>
+  <ol class="steps">
+    <li><b>Data.</b> Generate volume: a Batch or Execute Anonymous loop that inserts 50,000+ Expense__c rows across 500 projects (Developer Edition storage allows this). Volume is small, but the Query Plan still shows the decisions.</li>
+    <li><b>Enable the tool.</b> Developer Console → Help → Preferences → Enable Query Plan.</li>
+    <li><b>Three plans.</b> Run the Query Plan for: (a) <code>WHERE Category__c != 'Travel'</code>, (b) <code>WHERE Project__c = '&lt;an Id&gt;'</code>, (c) <code>WHERE Description__c LIKE '%laptop%'</code>. Record Leading Operation Type and Cost for each.</li>
+    <li><b>Rewrite one.</b> Turn (a) into a positive <code>IN</code> list plus a <code>CreatedDate</code> range and compare the cost.</li>
+    <li><b>External ID.</b> Mark <code>ERP_Expense_Code__c</code> as External ID and compare plans for an exact match before and after.</li>
+    <li><b>REST explain.</b> Run one plan with <code>?explain=</code> through Workbench's REST Explorer.</li>
+    <li><b>CPU.</b> Write the nested-loop version from example 5 for 10,000 expenses in Execute Anonymous, log <code>Limits.getCpuTime()</code>, then the Map version. Compare.</li>
+    <li><b>Platform Cache.</b> Create a partition "Rates" (Developer Edition has trial capacity), deploy <code>ExchangeRateCache</code>, call it twice, and confirm in the debug log that only the first call makes a callout.</li>
+    <li><b>Big Object.</b> Deploy <code>Expense_Archive__b</code>, archive 100 rows with <code>insertImmediate</code> from Execute Anonymous, and query them back by Project Id.</li>
+    <li><b>Skew review.</b> Write down which user owns most records in your org and whether one account has the most children. How would you fix it at 1 million records?</li>
+  </ol>
+</section>
+
+<!-- 11 -->
+<section id="interview">
+  <div class="sechead"><span class="label">11 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 12 -->
+<section id="recap">
+  <div class="sechead"><span class="label">12 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Thinking <code>LIMIT</code> makes a query selective.</li>
+    <li>Filtering on LastModifiedDate instead of SystemModstamp.</li>
+    <li>Negative operators, leading wildcards and null checks on large objects.</li>
+    <li>OR with one unindexed condition.</li>
+    <li>Moving a non-selective trigger query into Batch to "avoid" the error.</li>
+    <li>A catch-all "Unassigned" account or a role-holding integration user owning millions of records.</li>
+    <li>Expecting a skinny table to fix a bad filter.</li>
+    <li>Big Object queries that skip the first index field.</li>
+    <li>Treating Platform Cache as storage that always has the value.</li>
+    <li>Paging with OFFSET past 2,000 rows.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>Selectivity</b>Standard index: 30% of 1M + 15% beyond, cap 1M. Custom: 10% + 5%, cap 333,333. OR needs every branch indexed.</div>
+    <div><b>Indexed fields</b>Id, Name, OwnerId, CreatedDate, SystemModstamp, RecordTypeId, lookups, External ID, Unique.</div>
+    <div><b>Query Plan</b>Leading operation Index vs TableScan; cost below 1 = selective; ?explain= in REST.</div>
+    <div><b>Skew</b>Account, ownership, lookup: more than ~10k on one record or user → locks and sharing recalculation.</div>
+    <div><b>Storage</b>Skinny tables speed reads; Big Objects hold billions with a fixed index; archive with a retention policy.</div>
+    <div><b>Loads</b>Bulk API 2.0, parents first, children sorted by parent, bypass automation, defer sharing.</div>
+    <div><b>CPU &amp; heap</b>Maps not nested loops, no recursion, cache describes, SOQL for loops, aggregate queries, async.</div>
+    <div><b>Platform Cache</b>Org vs session; partitions; TTL; always handle misses (CacheBuilder).</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 23)</span>
+    <p>Design patterns and architecture: Apex Enterprise Patterns (Service, Domain, Selector, Unit of Work), Singleton, Factory and Strategy, Custom Metadata vs Custom Settings vs Custom Labels, and SOLID.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '').replace(/<\\\/script>/g, '</' + 'script>');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const p = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  p.appendChild(code); fig.append(cap, p); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+function wire(openId, closeId, host) {
+  document.getElementById(openId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+  document.getElementById(closeId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+}
+
+const BUGS = [
+ ["Easy", `<code>SELECT Id FROM Expense__c WHERE Category__c != 'Travel' LIMIT 100</code> on 8M rows, "fixed" by adding the LIMIT.`,
+  `<p><b>LIMIT doesn't make a filter selective</b>; the negative operator still forces a scan. Use a positive <code>IN</code> list plus an indexed filter.</p>`],
+ ["Easy", `A nightly sync filters <code>WHERE LastModifiedDate &gt; :lastRun</code> and is slow.`,
+  `<p><code>LastModifiedDate</code> isn't indexed; <b>SystemModstamp</b> is (and also changes on system updates, which a sync usually wants).</p>`],
+ ["Easy", `List view "All Expenses" sorted by Amount is the default for 500 users.`,
+  `<p>No selective filter on millions of rows. Default list views to selective filters ("My expenses this month") and teach users to filter.</p>`],
+ ["Medium", `<code>WHERE Project__c = :pid OR Category__c = 'Travel'</code>`,
+  `<p>With <b>OR</b>, every branch must be indexed and selective. <code>Category__c</code> isn't indexed, so the whole query scans. Split into two queries or get a custom index.</p>`],
+ ["Medium", `A trigger fails with "Non-selective query against large object type". The developer moves the code into a Batch class.`,
+  `<p>That avoids the error message but still scans millions of rows. <b>Fix the query</b>: filter on Ids or lookups from <code>Trigger.new</code>, positive indexed filters, External IDs.</p>`],
+ ["Medium", `All 2 million web-to-lead records are owned by one integration user who sits under the Sales Manager role.`,
+  `<p><b>Ownership skew</b>: any change to that role or the user's position recalculates sharing for 2M records. Remove the role (or move it to a separate top-level role) and assign leads with queues or rules.</p>`],
+ ["Medium", `Data Loader inserts 3 million Contacts in parallel under 20 Accounts and gets thousands of UNABLE_TO_LOCK_ROW errors.`,
+  `<p><b>Account skew</b> and parallel chunks locking the same parents. Sort by AccountId, use serial mode for those parents, reduce automation, and avoid more than ~10,000 children per account.</p>`],
+ ["Hard", `<code>SELECT Amount__c FROM Expense_Archive__b WHERE Expense_Date__c &gt; :since</code>`,
+  `<p>Big Object queries must filter on index fields <b>in index order without gaps</b>. The first index field is <code>Project_Id__c</code>, so this query fails. Filter by project first.</p>`],
+ ["Hard", `<code>Decimal rate = (Decimal) Cache.Org.get('local.Rates.USDINR'); return rate * amount;</code>`,
+  `<p>No handling of a <b>cache miss</b>: values can be evicted at any time, giving a null pointer error. Check for null and reload, or use a <code>CacheBuilder</code>.</p>`],
+ ["Hard", `A list page uses <code>OFFSET :page * 50</code> and breaks for users who scroll past page 40.`,
+  `<p><b>OFFSET is capped at 2,000</b>. Use keyset pagination: <code>WHERE Id &gt; :lastId ORDER BY Id LIMIT 50</code>.</p>`]
+];
+wire('openAllB', 'closeAllB', renderQA('bugList', BUGS, 'b'));
+
+const QA = [
+ ["Basic","What makes a SOQL query selective?",
+  `<p>A filter on an indexed field that returns fewer rows than the threshold: for a standard index, under 30% of the first million rows plus 15% beyond (max 1 million); for a custom index, 10% plus 5% (max 333,333). With AND, one selective indexed filter is enough; with OR, every branch must be indexed and selective. Negative operators, leading wildcards and null checks usually prevent index use.</p>`],
+ ["Basic","Which fields are indexed by default?",
+  `<p>Id, Name, OwnerId, CreatedDate, SystemModstamp, RecordTypeId, all lookup and master-detail fields, Email on Contact and Lead, and fields marked External ID or Unique. Salesforce Support can add custom and two-column indexes.</p>`],
+ ["Basic","How do you use the Query Plan tool?",
+  `<p>Enable it in Developer Console preferences and click Query Plan, or call REST with ?explain=. It shows candidate plans with cardinality, the index used, leading operation type (Index, TableScan, Sharing) and cost; cost below 1 means selective, and the lowest cost plan is used.</p>`],
+ ["Intermediate","How do you avoid ownership skew?",
+  `<p>Don't let one user own more than about 10,000 records of an object. Spread ownership, use queues and assignment rules, and if one integration or default owner is necessary, give that user no role (or a dedicated role at the top of the hierarchy) so role changes don't trigger huge sharing recalculations.</p>`],
+ ["Intermediate","What are account skew and lookup skew?",
+  `<p>Account skew: more than about 10,000 children under one account, causing parent record locks and long sharing recalculations. Lookup skew: many records referencing one record through a lookup, causing lock contention during inserts and updates. Spread the relationships and load data sorted by parent.</p>`],
+ ["Intermediate","What is a skinny table?",
+  `<p>A Support-created table containing up to 100 selected fields of one object, avoiding the join between standard and custom field tables and excluding deleted rows. It speeds up reads like reports and list views, is kept in sync automatically, and only exists in production and Full sandboxes. It doesn't fix non-selective filters.</p>`],
+ ["Intermediate","What are Big Objects and their limitations?",
+  `<p>Objects (<code>__b</code>) for billions of records, written with Database.insertImmediate and queried by their index fields in order. The index is fixed at creation and acts as the primary key. No triggers, flows, sharing, standard reports or rollback. Used for archives, audit and history data.</p>`],
+ ["Intermediate","What is Platform Cache?",
+  `<p>In-memory caching on the platform: org cache shared by all users and session cache per user, divided into partitions with time-to-live values. It speeds up repeated expensive work like reference data or callout results. The cache isn't guaranteed, so code must handle misses; CacheBuilder automates loading.</p>`],
+ ["Advanced","How do you fix an Apex CPU time limit error?",
+  `<p>Reproduce with a trace flag, read the limits summary and the Log Inspector timeline to find hot spots. Typical fixes: replace nested loops with maps, stop recursion and duplicate automation, cache describes and metadata, reduce work per record, and move heavy processing to async (60 s CPU). CPU excludes database and callout wait time.</p>`],
+ ["Advanced","How do you paginate through millions of records?",
+  `<p>Not with OFFSET (capped at 2,000). Use keyset pagination ordered by an indexed field (WHERE Id &gt; :lastId ORDER BY Id LIMIT n) in the UI, Batch Apex with a QueryLocator (up to 50 million) for processing, and Bulk API query jobs for extracts.</p>`],
+ ["Scenario","A Case trigger fails with a non-selective query error on 12 million cases. What do you do?",
+  `<p>Run the Query Plan to confirm a table scan. Rewrite the query to drive from Trigger.new Ids or indexed lookups, replace negative filters with positive lists, replace leading wildcards with exact External ID matches or SOSL, and add a date range. If a business filter remains on a custom field, request a custom or two-column index. Also archive old closed cases.</p>`],
+ ["Scenario","Design data archiving for an org with 40 million Expense records growing 1 million a month.",
+  `<p>Agree retention with the business (e.g. 3 years online, 7 years archived). A scheduled batch copies older expenses on completed projects to a Big Object or external store, verifies, then deletes and empties the recycle bin. Keep summary totals on projects. Show archived history through a custom LWC (Big Object) or Salesforce Connect (external store). Monitor storage and job results.</p>`],
+ ["Scenario","A weekend migration of 30 million records failed last time with lock errors and endless sharing recalculation. Plan it again.",
+  `<p>Bulk API 2.0; load reference data, then parents, then children sorted by parent; insert rather than upsert where possible; bypass triggers, flows and validation for the load user and run post-load batches; defer sharing calculations and recalculate once; avoid ownership and account skew (integration owner with no role); rehearse in a Full sandbox and monitor failed results.</p>`]
+];
+wire('openAll', 'closeAll', renderQA('qa', QA, 'q'));
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

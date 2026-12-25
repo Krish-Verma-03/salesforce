@@ -1,0 +1,797 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 1: Platform &amp; Objects</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+</style>
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 1 contents</span>
+  <a href="#platform"><span>01</span>Platform &amp; multi-tenancy</a>
+  <a href="#orgs"><span>02</span>Orgs, editions &amp; IDs</a>
+  <a href="#objects"><span>03</span>Objects</a>
+  <a href="#fields"><span>04</span>Field types</a>
+  <a href="#recordtypes"><span>05</span>Record types</a>
+  <a href="#layouts"><span>06</span>Layouts &amp; Lightning pages</a>
+  <a href="#picklists"><span>07</span>Picklists</a>
+  <a href="#code"><span>08</span>Code examples</a>
+  <a href="#lab"><span>09</span>Hands-on lab</a>
+  <a href="#interview"><span>10</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>11</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 1 · Admin foundations</span>
+  <h1>Day 1: Platform &amp; Objects</h1>
+  <p class="lede">How Salesforce works under the hood, and the building blocks every org is made of: objects, fields, record types, page layouts, Lightning pages and picklists. Each section ends with what interviewers expect you to say.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can explain multi-tenancy and why governor limits exist.</div>
+    <div><b>You can design</b>An object with the right field types, record types and layouts.</div>
+    <div><b>You can code</b>Generic sObjects, describe calls, record type IDs and a dependent picklist in LWC.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="platform">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>The platform and multi-tenancy</h2></div>
+  <p>Salesforce is a <b>cloud platform</b> (PaaS) with ready-made apps (SaaS) like Sales Cloud and Service Cloud built on top of it. You never install servers or databases. You configure and code on top of a shared platform that Salesforce runs for you.</p>
+
+  <h3>Multi-tenancy, in one picture</h3>
+  <p>Think of an apartment building. Every tenant (company) has a private, locked apartment (their <b>org</b>), but everyone shares the same building, plumbing and electricity (servers, database, application code).</p>
+  <div class="stack" aria-label="Multi-tenant architecture layers">
+    <div class="layer tenants">
+      <div class="tenant"><b>ORG 00D…A1</b>Acme Corp: custom objects, Apex, data</div>
+      <div class="tenant"><b>ORG 00D…B7</b>Globex: different objects, same platform</div>
+      <div class="tenant"><b>ORG 00D…C3</b>Initech: its own config and data</div>
+    </div>
+    <div class="layer"><b>Metadata layer</b><span>Each org's customizations stored as data (object definitions, fields, layouts, Apex). Read at runtime to build that org's app.</span></div>
+    <div class="layer"><b>Shared app kernel</b><span>One codebase for everyone. Upgraded by Salesforce three times a year.</span></div>
+    <div class="layer"><b>Shared database</b><span>Large shared tables. Every row carries the Org ID so tenants never see each other's data.</span></div>
+  </div>
+
+  <h3>Metadata-driven</h3>
+  <p>When you create a custom object or field, Salesforce does not run <code>CREATE TABLE</code>. It stores a <b>description</b> of your object (metadata), and your records go into big shared data tables. At runtime the platform reads your metadata and generates your app: pages, API, reports, everything.</p>
+  <ul>
+    <li><b>Metadata</b> = the structure and configuration (object definitions, fields, layouts, flows, Apex classes). Moved between orgs with change sets, the Salesforce CLI or the Metadata API.</li>
+    <li><b>Data</b> = the records (an Account named "Acme"). Moved with Data Loader, Import Wizard or the Bulk API.</li>
+  </ul>
+
+  <h3>Why governor limits exist</h3>
+  <p>Because everyone shares the same resources, one tenant's bad code must not slow everyone else down. So the platform enforces <b>governor limits</b> per transaction: for example 100 SOQL queries and 150 DML statements in synchronous Apex. Break a limit and the whole transaction rolls back with an uncatchable <code>LimitException</code>.</p>
+
+  <div class="callout tip"><span class="label">Benefits to mention</span>
+    <p>Automatic upgrades (Spring, Summer, Winter releases) without breaking your customizations, because customizations live in metadata and the API is versioned. No infrastructure to manage. Security, backups and scaling handled by Salesforce.</p>
+  </div>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"Salesforce is multi-tenant: many orgs share one infrastructure and one codebase, and each org's customizations are stored as metadata. That shared model is why governor limits exist, and it's why Salesforce can upgrade every customer three times a year without breaking their custom work."</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="orgs">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>Orgs, editions, sandboxes and record IDs</h2></div>
+  <p>An <b>org</b> is one customer's instance of Salesforce, identified by an 18-character Org ID starting with <code>00D</code>. A company usually has one <b>production</b> org plus several <b>sandboxes</b> (copies for building and testing).</p>
+
+  <h3>Editions you should know</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Edition</th><th>Why it matters for you</th></tr></thead>
+    <tbody>
+      <tr><td>Professional</td><td>Limited customization. No Apex authoring; API only as a paid add-on.</td></tr>
+      <tr><td>Enterprise</td><td>The most common edition in companies. Full Apex, API, sandboxes, workflow/flows.</td></tr>
+      <tr><td>Unlimited</td><td>Enterprise plus higher limits, more sandboxes and premier support.</td></tr>
+      <tr><td>Developer Edition</td><td>Free org for learning. Use it for every lab in this roadmap.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Sandbox types</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Type</th><th>Copies</th><th>Data storage</th><th>Refresh interval</th><th>Use for</th></tr></thead>
+    <tbody>
+      <tr><td>Developer</td><td>Metadata only</td><td>200 MB</td><td>1 day</td><td>Individual development</td></tr>
+      <tr><td>Developer Pro</td><td>Metadata only</td><td>1 GB</td><td>1 day</td><td>Larger dev and testing</td></tr>
+      <tr><td>Partial Copy</td><td>Metadata + sample data (template)</td><td>5 GB</td><td>5 days</td><td>QA, integration testing</td></tr>
+      <tr><td>Full</td><td>Metadata + all data</td><td>Same as prod</td><td>29 days</td><td>UAT, performance, staging</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Record IDs: 15 vs 18 characters</h3>
+  <p>Every record has a unique ID. The first 3 characters are the <b>key prefix</b> that tells you the object.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Prefix</th><th>Object</th><th>Prefix</th><th>Object</th></tr></thead>
+    <tbody>
+      <tr><td><code>001</code></td><td>Account</td><td><code>500</code></td><td>Case</td></tr>
+      <tr><td><code>003</code></td><td>Contact</td><td><code>005</code></td><td>User</td></tr>
+      <tr><td><code>006</code></td><td>Opportunity</td><td><code>00D</code></td><td>Organization</td></tr>
+      <tr><td><code>00Q</code></td><td>Lead</td><td><code>012</code></td><td>RecordType</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>15-character ID</b>: case-sensitive. Shown in the UI URL. <code>001AB</code> and <code>001ab</code> are different records.</li>
+    <li><b>18-character ID</b>: the 15-char ID plus a 3-character checksum that makes it <b>case-insensitive</b>. Returned by the API and Apex. Use it in Excel lookups and external systems.</li>
+    <li>In Apex, the <code>Id</code> type accepts both and always returns 18 characters. Comparing two <code>Id</code> variables is safe; comparing them as <code>String</code> is not.</li>
+  </ul>
+</section>
+
+<!-- 03 -->
+<section id="objects">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>Standard and custom objects</h2></div>
+  <p>An <b>object</b> is a database table. A <b>field</b> is a column. A <b>record</b> is a row. Salesforce gives you standard objects and lets you create your own.</p>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Standard object</th><th>Custom object</th></tr></thead>
+    <tbody>
+      <tr><td>Examples</td><td>Account, Contact, Lead, Opportunity, Case, User</td><td>Project__c, Invoice__c</td></tr>
+      <tr><td>API name</td><td>No suffix: <code>Account</code></td><td>Ends in <code>__c</code></td></tr>
+      <tr><td>Delete it?</td><td>No. You can hide it with tab and permission settings.</td><td>Yes. Recoverable for 15 days.</td></tr>
+      <tr><td>Standard fields</td><td>Built-in, cannot be deleted; some can be made required on layouts</td><td>Gets Name, Owner, Created By, Last Modified By automatically</td></tr>
+      <tr><td>Name field</td><td>Fixed</td><td>Text or Auto Number, chosen at creation</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>API name suffixes (memorize these)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Suffix</th><th>Meaning</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><code>__c</code></td><td>Custom object or custom field</td><td><code>Project__c</code>, <code>Budget__c</code></td></tr>
+      <tr><td><code>__r</code></td><td>Custom relationship name, used in SOQL to traverse</td><td><code>Project__r.Name</code></td></tr>
+      <tr><td><code>__mdt</code></td><td>Custom metadata type</td><td><code>Tax_Rate__mdt</code></td></tr>
+      <tr><td><code>__e</code></td><td>Platform event</td><td><code>Order_Shipped__e</code></td></tr>
+      <tr><td><code>__x</code></td><td>External object (Salesforce Connect)</td><td><code>ERP_Invoice__x</code></td></tr>
+      <tr><td><code>__b</code></td><td>Big object</td><td><code>Audit_Log__b</code></td></tr>
+      <tr><td><code>__Share</code> / <code>__History</code> / <code>__Feed</code></td><td>Auto-created sharing, field history and Chatter feed tables</td><td><code>Project__Share</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>Managed packages add a <b>namespace prefix</b>: <code>acme__Project__c</code>.</p>
+
+  <h3>What you get with every custom object</h3>
+  <ul>
+    <li>System fields: <code>Id</code>, <code>Name</code>, <code>OwnerId</code>, <code>CreatedById</code>, <code>CreatedDate</code>, <code>LastModifiedById</code>, <code>LastModifiedDate</code>, <code>SystemModstamp</code>, <code>IsDeleted</code>.</li>
+    <li>Optional features at creation: reports, activities, field history tracking (up to 20 fields per object), Chatter feed, search, a tab.</li>
+    <li>REST and SOAP API endpoints, automatically. This is the metadata-driven platform at work.</li>
+  </ul>
+</section>
+
+<!-- 04 -->
+<section id="fields">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Field types and how to choose</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Type</th><th>Use when</th><th>Watch out</th></tr></thead>
+    <tbody>
+      <tr><td>Text</td><td>Short values, up to 255 chars</td><td>Can be External ID and Unique</td></tr>
+      <tr><td>Text Area (Long / Rich)</td><td>Notes, descriptions. Long up to 131,072 chars</td><td>Long/Rich text <b>cannot be filtered</b> in a SOQL WHERE clause</td></tr>
+      <tr><td>Number / Currency / Percent</td><td>Numeric values with set decimals</td><td>Currency respects multi-currency settings</td></tr>
+      <tr><td>Date / Date/Time / Time</td><td>Deadlines, timestamps</td><td>Date/Time is stored in UTC, shown in the user's time zone</td></tr>
+      <tr><td>Checkbox</td><td>Yes/No</td><td>Never null: defaults to false</td></tr>
+      <tr><td>Picklist</td><td>One value from a fixed list</td><td>Code compares the API value, not the label</td></tr>
+      <tr><td>Multi-Select Picklist</td><td>Several values</td><td>Stored as <code>A;B;C</code>. Hard to report on. Use sparingly</td></tr>
+      <tr><td>Email / Phone / URL</td><td>Contact details, links</td><td>Email is format-validated</td></tr>
+      <tr><td>Auto Number</td><td>Readable IDs like <code>PRJ-{0000}</code></td><td>Read-only; gaps can occur</td></tr>
+      <tr><td>Formula</td><td>Calculated value shown at read time</td><td>Not stored, so it can't fire triggers when it "changes". Read-only</td></tr>
+      <tr><td>Roll-Up Summary</td><td>COUNT/SUM/MIN/MAX of children</td><td>Only on the master side of a master-detail</td></tr>
+      <tr><td>Lookup / Master-Detail</td><td>Relationships (Day 2)</td><td>Master-detail: child has no owner and inherits sharing</td></tr>
+      <tr><td>Geolocation</td><td>Latitude/longitude</td><td>Creates 3 fields; use <code>DISTANCE()</code> in SOQL</td></tr>
+      <tr><td>Encrypted Text</td><td>Masked sensitive values, 175 chars</td><td>Classic encryption; cannot be filtered or sorted</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Three ways to make a field "required"</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Where</th><th>Enforced in UI</th><th>Enforced in API / Apex / Data Loader</th></tr></thead>
+    <tbody>
+      <tr><td>Required checkbox on the field (universally required)</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Validation rule like <code>ISBLANK(Budget__c)</code></td><td>Yes</td><td>Yes (can add conditions)</td></tr>
+      <tr><td>Required on the page layout</td><td>Yes</td><td><b>No</b></td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout warn"><span class="label">Changing or deleting fields</span>
+    <p>Changing a field type can lose data (for example Text to Number drops non-numeric values) and is blocked if Apex, formulas or flows reference the field. Deleted custom fields stay recoverable for 15 days and still count toward the field limit until erased.</p>
+  </div>
+  <div class="callout tip"><span class="label">External ID</span>
+    <p>Mark a Text, Number, Email or Auto Number field as <b>External ID</b> to store the key from another system. It's indexed automatically and lets you <b>upsert</b> without knowing the Salesforce ID. Interviewers love this one.</p>
+  </div>
+</section>
+
+<!-- 05 -->
+<section id="recordtypes">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Record types</h2></div>
+  <p>A <b>record type</b> lets one object behave differently for different kinds of records. Example: Opportunity with record types "New Business" and "Renewal".</p>
+  <p>A record type controls three things:</p>
+  <ol>
+    <li><b>Which picklist values</b> are available (Renewal might not need the "Prospecting" stage).</li>
+    <li><b>Which page layout</b> users see (assigned by profile + record type).</li>
+    <li><b>Which business process</b> applies, for 4 objects only: Opportunity (Sales Process → stages), Lead (Lead Process → statuses), Case (Support Process → statuses), Solution.</li>
+  </ol>
+
+  <h3>How users get record types</h3>
+  <ul>
+    <li>Assigned through <b>profiles</b> or <b>permission sets</b>. The <b>default</b> record type for new records is set on the profile.</li>
+    <li>The <b>Master</b> record type is the hidden base. It holds every picklist value. Records created by users with no record type assigned get Master.</li>
+    <li>The record type of a record is stored in the <code>RecordTypeId</code> field, so you can query, report and filter on it.</li>
+  </ul>
+
+  <div class="callout warn"><span class="label">Record types are not security</span>
+    <p>They control the experience, not access. A user can still see a "Renewal" record if sharing gives them access, even without the Renewal record type assigned. They just can't create new ones of that type.</p>
+  </div>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"I use record types when the same object needs different picklist values, layouts or business processes. If the only difference is a few fields, Dynamic Forms visibility rules may be simpler than adding a record type."</p>
+  </div>
+</section>
+
+<!-- 06 -->
+<section id="layouts">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Page layouts, Lightning record pages, Dynamic Forms and compact layouts</h2></div>
+  <p>Four things decide what a user sees on a record page. Keep them separate in your head:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Feature</th><th>Controls</th><th>Assigned by</th><th>Built in</th></tr></thead>
+    <tbody>
+      <tr><td><b>Page layout</b></td><td>Fields, sections, related lists, buttons and actions in the Details area</td><td>Profile + record type</td><td>Object Manager → Page Layouts</td></tr>
+      <tr><td><b>Lightning record page</b></td><td>The overall page: tabs, components, columns, where things sit</td><td>Org default, app default, or app + record type + profile</td><td>Lightning App Builder</td></tr>
+      <tr><td><b>Dynamic Forms</b></td><td>Fields and sections placed directly on the Lightning page, with visibility rules</td><td>Part of the Lightning page</td><td>Lightning App Builder</td></tr>
+      <tr><td><b>Compact layout</b></td><td>Key fields in the highlights panel at the top and on mobile cards</td><td>Per record type</td><td>Object Manager → Compact Layouts</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Which Lightning page wins?</h3>
+  <p>Most specific assignment wins:</p>
+  <div class="flow"><span>App + Record type + Profile</span><i>beats</i><span>App default</span><i>beats</i><span>Org default</span><i>beats</i><span class="end">System default</span></div>
+
+  <h3>Lightning App Builder</h3>
+  <p>A drag-and-drop tool to build three kinds of pages: <b>App pages</b> (a dashboard-like home for an app), <b>Home pages</b> and <b>Record pages</b>. You drop standard components (Related List, Path, Activities), custom LWCs and AppExchange components, and set <b>component visibility filters</b> (show a component only if <code>Amount &gt; 100000</code>, or only for certain profiles or devices).</p>
+
+  <h3>Dynamic Forms</h3>
+  <p>Dynamic Forms moves fields out of the page layout and onto the Lightning page itself, as <b>Field Section</b> and individual <b>Field</b> components. Benefits:</p>
+  <ul>
+    <li><b>Visibility rules per field or section</b>: show "Loss Reason" only when Stage = Closed Lost.</li>
+    <li><b>Fewer page layouts and record types</b> to maintain.</li>
+    <li>Place fields anywhere: in tabs, side columns, accordions.</li>
+    <li>Works on custom objects and most standard objects. <b>Dynamic Actions</b> do the same for buttons.</li>
+  </ul>
+
+  <h3>Compact layouts</h3>
+  <p>Up to 10 fields. The first field is the record's title; the highlights panel on desktop shows the first several fields. Also drives mobile record cards and hover previews.</p>
+
+  <div class="callout warn"><span class="label">Most common trap</span>
+    <p>Hiding a field from a page layout or with a Dynamic Forms rule does <b>not</b> secure it. The user can still see it in reports, list views, search and the API. Use <b>field-level security</b> (Day 3) to restrict access.</p>
+  </div>
+</section>
+
+<!-- 07 -->
+<section id="picklists">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>Picklists, global value sets and dependent picklists</h2></div>
+
+  <h3>Label vs API name</h3>
+  <p>Every picklist value has a <b>label</b> (what users see, translatable) and an <b>API name</b> (what is stored). Apex, SOQL, flows and integrations must use the API name. If an admin renames the label, code still works.</p>
+
+  <h3>Restricted vs unrestricted</h3>
+  <ul>
+    <li><b>Restricted</b> (default for new custom picklists): the API cannot save a value that is not in the list. Keeps data clean.</li>
+    <li><b>Unrestricted</b>: an integration can insert any value; it shows up as an inactive, unknown value.</li>
+  </ul>
+
+  <h3>Global value sets</h3>
+  <p>A <b>global value set</b> is one shared list of values used by many picklist fields. Example: a "Regions" set used on Account, Opportunity and Project__c. Change it once, every field updates. Global value sets are always restricted.</p>
+
+  <h3>Dependent picklists</h3>
+  <p>The <b>controlling field</b> filters the values of the <b>dependent field</b>. Example: Category = "Hardware" shows Sub-Category values Laptop, Monitor; Category = "Software" shows License, Subscription.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Rule</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Controlling field can be</td><td>Standard or custom picklist, or a checkbox. Up to 300 values</td></tr>
+      <tr><td>Dependent field can be</td><td>Custom picklist or multi-select picklist</td></tr>
+      <tr><td>Cannot be controlling</td><td>Multi-select picklists</td></tr>
+      <tr><td>Cannot be dependent</td><td>Standard picklists (e.g. Industry) and checkboxes</td></tr>
+      <tr><td>Both on the layout?</td><td>Both fields must be on the layout or Lightning page for the filter to work in the UI</td></tr>
+      <tr><td>Enforced on API?</td><td>No. The dependency is UI-only. Add a validation rule if integrations must respect it</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Picklists in SOQL</h3>
+  <ul>
+    <li><code>toLabel(Industry)</code> returns the translated label instead of the API value.</li>
+    <li>Multi-select: <code>INCLUDES('A;B')</code> means has A <b>and</b> B. <code>INCLUDES('A','B')</code> means has A <b>or</b> B.</li>
+    <li>Formulas use <code>ISPICKVAL(Status__c, 'Closed')</code> and <code>TEXT(Status__c)</code>; you can't compare a picklist with <code>=</code> in a formula.</li>
+  </ul>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Code examples</h2></div>
+  <p>Run the Apex snippets in <b>Developer Console → Debug → Open Execute Anonymous Window</b>, and check the log for the debug output. Each example ties back to a concept from today.</p>
+
+  <h3>1. Generic sObjects: the metadata-driven platform in code</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="GenericSObject.apex (Execute Anonymous)">
+// Every record is an SObject. Concrete types like Account extend it.
+SObject rec = new Account(Name = 'Acme Corp');
+
+// Dynamic access by field name: useful when the field is chosen at runtime
+rec.put('Industry', 'Technology');
+String name = (String) rec.get('Name');
+System.debug('Name: ' + name + ', Industry: ' + rec.get('Industry'));
+
+// Cast back to the concrete type when you know it
+Account acc = (Account) rec;
+insert acc;   // 1 DML statement out of 150 allowed
+
+// Parent and child traversal on a generic record
+SObject con = [SELECT Id, LastName, Account.Name FROM Contact WHERE AccountId != null LIMIT 1];
+SObject parent = con.getSObject('Account');          // parent via relationship name
+System.debug('Parent account: ' + parent?.get('Name'));
+
+Account withKids = [SELECT Id, (SELECT Id FROM Contacts) FROM Account WHERE Id = :acc.Id];
+List<SObject> kids = withKids.getSObjects('Contacts'); // child relationship name
+System.debug('Child count: ' + (kids == null ? 0 : kids.size()));
+  </script>
+  <p class="explain">Why it matters: generic code (utility classes, trigger frameworks) works on any object because every record is an <code>SObject</code>. <code>getSObjects</code> returns null, not an empty list, when there are no children.</p>
+
+  <h3>2. Describe calls: reading metadata at runtime</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="FieldInspector.cls">
+public with sharing class FieldInspector {
+
+    // Print every field on an object with its type and whether the user can edit it
+    public static void inspect(String objectApiName) {
+        // describeSObjects is cheaper than Schema.getGlobalDescribe(), which describes every object
+        Schema.DescribeSObjectResult obj =
+            Schema.describeSObjects(new List<String>{ objectApiName })[0];
+
+        System.debug(obj.getLabel() + ' | key prefix: ' + obj.getKeyPrefix()
+            + ' | custom: ' + obj.isCustom());
+
+        Map<String, Schema.SObjectField> fields = obj.fields.getMap(); // keys are lowercase
+        for (Schema.SObjectField f : fields.values()) {
+            Schema.DescribeFieldResult d = f.getDescribe();
+            System.debug(String.format('{0} ({1}) type={2} updateable={3}', new List<Object>{
+                d.getLabel(), d.getName(), d.getType(), d.isUpdateable()
+            }));
+        }
+    }
+}
+// Run it: FieldInspector.inspect('Account');
+  </script>
+  <p class="explain">Interview point: avoid <code>Schema.getGlobalDescribe()</code> in loops or hot paths. Use static tokens like <code>Account.SObjectType</code> or <code>describeSObjects</code>, and cache results in a static variable.</p>
+
+  <h3>3. Record type IDs without hardcoding or SOQL</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="RecordTypeExample.apex">
+// BAD: hardcoded IDs differ between sandbox and production
+// Id rtId = '0125g000000ABCD';
+
+// BAD-ish: costs a SOQL query (counts toward the 100 limit)
+// Id rtId = [SELECT Id FROM RecordType WHERE SObjectType = 'Opportunity' AND DeveloperName = 'Renewal'].Id;
+
+// GOOD: no query, and DeveloperName never changes when an admin edits the label
+Id renewalRtId = Schema.SObjectType.Opportunity
+    .getRecordTypeInfosByDeveloperName()
+    .get('Renewal')
+    .getRecordTypeId();
+
+Opportunity opp = new Opportunity(
+    Name          = 'Acme - FY27 Renewal',
+    StageName     = 'Negotiation/Review',   // picklist API value, not the label
+    CloseDate     = Date.today().addDays(30),
+    RecordTypeId  = renewalRtId
+);
+insert opp;
+
+// Check which record types the running user can create
+for (Schema.RecordTypeInfo rti : Schema.SObjectType.Opportunity.getRecordTypeInfos()) {
+    System.debug(rti.getDeveloperName() + ' available=' + rti.isAvailable() + ' default=' + rti.isDefaultRecordTypeMapping());
+}
+  </script>
+  <p class="explain">Why DeveloperName and not Name: <code>getRecordTypeInfosByName()</code> uses the label, which can be renamed or translated and then your code breaks. Create a "Renewal" record type on Opportunity in your org before running this.</p>
+
+  <h3>4. Picklist values in Apex and SOQL</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="PicklistExample.apex">
+// Read the active values of a picklist (all record types combined)
+Schema.DescribeFieldResult industry = Account.Industry.getDescribe();
+for (Schema.PicklistEntry pe : industry.getPicklistValues()) {
+    if (pe.isActive()) {
+        System.debug('label=' + pe.getLabel() + ' value=' + pe.getValue());
+    }
+}
+
+// Always compare with the API value
+List<Account> techAccounts = [SELECT Id, Name FROM Account WHERE Industry = 'Technology'];
+
+// toLabel returns the user's language label instead of the stored value
+for (Account a : [SELECT Name, toLabel(Industry) FROM Account LIMIT 5]) {
+    System.debug(a.Name + ' -> ' + a.Industry);
+}
+
+// Multi-select picklist (assume Skills__c on Contact with values Apex;LWC;Flow)
+// Has BOTH Apex and LWC:
+List<Contact> both   = [SELECT Id FROM Contact WHERE Skills__c INCLUDES ('Apex;LWC')];
+// Has Apex OR LWC:
+List<Contact> either = [SELECT Id FROM Contact WHERE Skills__c INCLUDES ('Apex', 'LWC')];
+  </script>
+  <p class="explain">Apex describe returns every value regardless of record type. For values filtered by record type, use the UI API in LWC (next example).</p>
+
+  <h3>5. Dependent picklist in LWC (record-type aware)</h3>
+  <p>Assume a custom object <code>Project__c</code> with picklist <code>Category__c</code> controlling <code>Sub_Category__c</code>. You'll build these in the lab.</p>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectCategoryPicker.js">
+import { LightningElement, wire } from 'lwc';
+import { getObjectInfo, getPicklistValues } from 'lightning/uiObjectInfoApi';
+import PROJECT_OBJECT from '@salesforce/schema/Project__c';
+import CATEGORY_FIELD from '@salesforce/schema/Project__c.Category__c';
+import SUB_CATEGORY_FIELD from '@salesforce/schema/Project__c.Sub_Category__c';
+
+export default class ProjectCategoryPicker extends LightningElement {
+    category;
+    subCategory;
+    categoryOptions = [];
+    subCategoryData;          // raw response for the dependent field
+
+    // 1. Get object metadata, mainly to know the default record type
+    @wire(getObjectInfo, { objectApiName: PROJECT_OBJECT })
+    objectInfo;
+
+    // 2. Controlling field values for that record type ('$' makes it reactive)
+    @wire(getPicklistValues, {
+        recordTypeId: '$objectInfo.data.defaultRecordTypeId',
+        fieldApiName: CATEGORY_FIELD
+    })
+    wiredCategory({ data, error }) {
+        if (data) {
+            this.categoryOptions = data.values.map(v => ({ label: v.label, value: v.value }));
+        } else if (error) {
+            console.error('Category picklist error', error);
+        }
+    }
+
+    // 3. Dependent field values, including validFor mapping
+    @wire(getPicklistValues, {
+        recordTypeId: '$objectInfo.data.defaultRecordTypeId',
+        fieldApiName: SUB_CATEGORY_FIELD
+    })
+    wiredSubCategory({ data }) {
+        if (data) this.subCategoryData = data;
+    }
+
+    // 4. Filter dependent values: controllerValues maps each controlling value to an index,
+    //    and each dependent value lists the indexes it is valid for
+    get subCategoryOptions() {
+        if (!this.subCategoryData || !this.category) return [];
+        const key = this.subCategoryData.controllerValues[this.category];
+        return this.subCategoryData.values
+            .filter(v => v.validFor.includes(key))
+            .map(v => ({ label: v.label, value: v.value }));
+    }
+
+    get isSubCategoryDisabled() {
+        return this.subCategoryOptions.length === 0;
+    }
+
+    handleCategoryChange(event) {
+        this.category = event.detail.value;
+        this.subCategory = undefined;   // reset the dependent value
+    }
+
+    handleSubCategoryChange(event) {
+        this.subCategory = event.detail.value;
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="projectCategoryPicker.html">
+<template>
+    <lightning-card title="Project category" icon-name="custom:custom63">
+        <div class="slds-p-horizontal_medium">
+            <lightning-combobox
+                label="Category"
+                value={category}
+                options={categoryOptions}
+                onchange={handleCategoryChange}>
+            </lightning-combobox>
+
+            <lightning-combobox
+                label="Sub-Category"
+                value={subCategory}
+                options={subCategoryOptions}
+                disabled={isSubCategoryDisabled}
+                onchange={handleSubCategoryChange}>
+            </lightning-combobox>
+
+            <template lwc:if={subCategory}>
+                <p class="slds-m-top_small">Selected: {category} / {subCategory}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="projectCategoryPicker.js-meta.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightning__RecordPage</target>
+        <target>lightning__AppPage</target>
+        <target>lightning__HomePage</target>
+    </targets>
+</LightningComponentBundle>
+  </script>
+  <p class="explain">Interview point: the UI API respects record types and the running user's access, and needs no Apex. Importing fields with <code>@salesforce/schema</code> also makes Salesforce block deletion of a field your component uses. Set <code>apiVersion</code> to your org's current version.</p>
+
+  <h3>6. Why multi-tenancy shapes how you write code</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="BulkSafe.apex">
+List<Account> accounts = [SELECT Id FROM Account LIMIT 200];
+
+// BAD: one query per record. 200 accounts = 200 queries -> LimitException at 101
+// for (Account a : accounts) {
+//     Integer n = [SELECT COUNT() FROM Contact WHERE AccountId = :a.Id];
+// }
+
+// GOOD: one query for all records, results grouped in a Map
+Map<Id, Integer> contactCount = new Map<Id, Integer>();
+for (AggregateResult ar : [
+        SELECT AccountId accId, COUNT(Id) total
+        FROM Contact
+        WHERE AccountId IN :accounts
+        GROUP BY AccountId]) {
+    contactCount.put((Id) ar.get('accId'), (Integer) ar.get('total'));
+}
+System.debug('Queries used: ' + Limits.getQueries() + ' of ' + Limits.getLimitQueries());
+  </script>
+  <p class="explain">You'll go deep on this in Week 2. For today, connect the dots: shared resources → governor limits → bulkified code.</p>
+</section>
+
+<!-- 09 -->
+<section id="lab">
+  <div class="sechead"><span class="label">09 · Hands-on (about 90 minutes)</span><h2>Lab: build a Project Tracker app</h2></div>
+  <p>Sign up for a free Developer Edition org at <a href="https://developer.salesforce.com/signup" target="_blank" rel="noopener">developer.salesforce.com/signup</a> if you don't have one.</p>
+  <ol class="steps">
+    <li><b>Global value set.</b> Setup → Picklist Value Sets → New: "Regions" with APAC, EMEA, North America, LATAM.</li>
+    <li><b>Custom object.</b> Object Manager → Create → Custom Object: <code>Project__c</code>. Record name "Project Number", type Auto Number, format <code>PRJ-{0000}</code>. Enable reports, activities, field history, and create a tab.</li>
+    <li><b>Fields.</b>
+      <ul>
+        <li><code>Project_Title__c</code> Text(120), required</li>
+        <li><code>Budget__c</code> Currency(16,2)</li>
+        <li><code>Start_Date__c</code>, <code>End_Date__c</code> Date</li>
+        <li><code>Status__c</code> Picklist: Planned, In Progress, On Hold, Completed, Cancelled</li>
+        <li><code>Region__c</code> Picklist using the "Regions" global value set</li>
+        <li><code>Category__c</code> Picklist: Hardware, Software, Services</li>
+        <li><code>Sub_Category__c</code> Picklist: Laptop, Monitor, License, Subscription, Consulting, Training</li>
+        <li><code>Cancellation_Reason__c</code> Long Text Area</li>
+        <li><code>ERP_Project_Code__c</code> Text(20), External ID, Unique</li>
+        <li><code>Duration_Days__c</code> Formula (Number): <code>End_Date__c - Start_Date__c</code></li>
+      </ul>
+    </li>
+    <li><b>Dependent picklist.</b> Object Manager → Project → Fields → Field Dependencies → New. Controlling: Category, Dependent: Sub-Category. Map Hardware → Laptop, Monitor; Software → License, Subscription; Services → Consulting, Training.</li>
+    <li><b>Validation rule.</b> End date after start date: <code>End_Date__c &lt; Start_Date__c</code>, error on End Date.</li>
+    <li><b>Record types and layouts.</b> Create record types "Internal" and "Client". Create two page layouts: the Client layout includes Budget and ERP Project Code; the Internal layout hides them. Assign layouts by profile + record type. Remove "Cancelled" from the Internal record type's Status values.</li>
+    <li><b>Compact layout.</b> Project Number, Project Title, Status, Region, Budget. Make it the primary compact layout.</li>
+    <li><b>Lightning record page with Dynamic Forms.</b> Open a Project record → Edit Page → Upgrade Now to migrate the layout to Dynamic Forms. Add a visibility rule so Cancellation Reason appears only when Status = Cancelled. Activate as the org default.</li>
+    <li><b>Code.</b> Run examples 1–4 in Execute Anonymous. Deploy the LWC (example 5) with VS Code + Salesforce CLI and drop it on the Project page.</li>
+    <li><b>Verify.</b> Create one record of each type, change Status to Cancelled and watch the field appear, and try saving an End Date before the Start Date.</li>
+  </ol>
+</section>
+
+<!-- 10 -->
+<section id="interview">
+  <div class="sechead"><span class="label">10 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <p>Answer out loud first, then open the model answer. Aim for 30–60 seconds per answer.</p>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 11 -->
+<section id="recap">
+  <div class="sechead"><span class="label">11 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>"I'll hide the field on the layout so they can't see it." Layouts are not security; use FLS.</li>
+    <li>"Required on the layout" doesn't stop Data Loader or Apex from saving a blank value.</li>
+    <li>Comparing picklists by label in code. Always use the API value.</li>
+    <li>Hardcoding record type IDs or querying them in a loop.</li>
+    <li>Saying record types restrict record visibility. They don't.</li>
+    <li>Saying dependent picklists are enforced by the API. They're UI-only.</li>
+    <li>Assuming a formula field change fires a trigger. Formulas aren't stored, so nothing "changes".</li>
+    <li>Mixing up 15- and 18-character IDs in Excel VLOOKUPs (15-char IDs are case-sensitive).</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>Multi-tenancy</b>Shared infrastructure, isolated by Org ID → governor limits.</div>
+    <div><b>Metadata-driven</b>Your customizations are stored as metadata and rendered at runtime.</div>
+    <div><b>Objects</b>Standard (no suffix) vs custom (<code>__c</code>). Relationships via <code>__r</code>.</div>
+    <div><b>Record types</b>Picklist values + layouts + business process. Not security.</div>
+    <div><b>Page layout vs Lightning page</b>Layout = details area by profile + RT. Lightning page = whole page by app/RT/profile.</div>
+    <div><b>Dynamic Forms</b>Fields on the Lightning page with visibility rules; fewer layouts.</div>
+    <div><b>Picklists</b>API name in code. Global value sets share lists. Dependencies are UI-only.</div>
+    <div><b>Code</b>Describe without global describe; RT IDs by DeveloperName; UI API for dependent picklists.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 2)</span>
+    <p>Relationships, formulas and validation rules: lookup vs master-detail, junction objects, roll-up summaries. Your <code>Project__c</code> object from today becomes the parent in that lab.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+// Render code blocks
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const pre = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  pre.appendChild(code); fig.append(cap, pre); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+// Interview Q&A
+const QA = [
+ ["Basic","What is multi-tenancy, and why does Salesforce have governor limits?",
+  `<p>Multi-tenancy means many customers (orgs) share the same servers, database and application code, while each org's data and configuration stay isolated by Org ID.</p><p>Because resources are shared, Salesforce enforces governor limits per transaction (for example 100 SOQL queries and 150 DML statements in synchronous Apex) so that one org's inefficient code can't degrade performance for others. The upside is automatic upgrades three times a year and no infrastructure to manage.</p>`],
+ ["Basic","What does 'metadata-driven' mean?",
+  `<p>Customizations such as objects, fields, layouts, flows and Apex are stored as metadata, a description of the app, not as physical database tables. At runtime the platform reads this metadata to generate the UI, APIs and logic for your org.</p><p>That's why a new custom object instantly gets a tab, reports and REST endpoints, and why we deploy metadata (change sets, CLI) separately from data (Data Loader).</p>`],
+ ["Basic","What's the difference between a 15- and 18-character record ID?",
+  `<p>The 15-character ID is case-sensitive and shown in the UI. The 18-character ID adds a 3-character checksum that makes it case-insensitive, which is safe for Excel, external systems and tools that ignore case. APIs and Apex return the 18-character version. The first 3 characters are the object's key prefix, e.g. <code>001</code> for Account.</p>`],
+ ["Basic","Standard vs custom objects: what can't you do with a standard object?",
+  `<p>You can't delete a standard object or its standard fields, you can't rename its API name, and some standard fields have fixed behavior. You can add custom fields, record types, layouts, validation rules and triggers to it. Custom objects end in <code>__c</code>, can be deleted (recoverable for 15 days), and let you choose Text or Auto Number for the Name field.</p>`],
+ ["Intermediate","Explain record type vs page layout vs Lightning record page.",
+  `<ul><li><b>Record type</b>: defines a kind of record. Controls available picklist values, business process (Opportunity stages, Lead/Case statuses) and which layout is used.</li><li><b>Page layout</b>: controls fields, sections, related lists and buttons in the details area. Assigned by profile + record type.</li><li><b>Lightning record page</b>: controls the whole page structure and components. Built in Lightning App Builder; assigned by org default, app default, or app + record type + profile.</li></ul>`],
+ ["Intermediate","If I remove a field from the page layout, is the data secure?",
+  `<p>No. Page layouts and Dynamic Forms visibility only affect the record page UI. The user can still see the field through reports, list views, search, related lists or the API. To restrict access you use field-level security on the profile or permission set. In Apex you also enforce it with <code>WITH USER_MODE</code> or <code>Security.stripInaccessible</code>.</p>`],
+ ["Intermediate","A field is marked required on the page layout. Can Data Loader still insert a blank value?",
+  `<p>Yes. Layout-level required is UI-only. To enforce it everywhere, make the field universally required (field-level setting) or add a validation rule. A validation rule is better when the requirement is conditional, e.g. required only when Status = Closed.</p>`],
+ ["Intermediate","What is Dynamic Forms and why use it?",
+  `<p>Dynamic Forms lets you place fields and field sections directly on a Lightning record page instead of inside one page layout block. Each field or section can have visibility rules based on record values, user, or device. It reduces the number of page layouts and record types, and gives a cleaner UI. Dynamic Actions does the same for buttons. It's still not security, only display.</p>`],
+ ["Intermediate","How do you get a record type ID in Apex, and why not by Name?",
+  `<p><code>Schema.SObjectType.Opportunity.getRecordTypeInfosByDeveloperName().get('Renewal').getRecordTypeId()</code>. It uses no SOQL query and works in every org without hardcoding. Use DeveloperName because the Name (label) can be renamed or translated, which would break <code>getRecordTypeInfosByName()</code>.</p>`],
+ ["Intermediate","How do you query multi-select picklists? What is toLabel?",
+  `<p>Use <code>INCLUDES</code> / <code>EXCLUDES</code>. <code>INCLUDES('A;B')</code> matches records that have both A and B; <code>INCLUDES('A','B')</code> matches records with A or B. <code>toLabel(field)</code> returns the translated label for the user's language instead of the stored API value.</p>`],
+ ["Intermediate","What is a global value set? What is a restricted picklist?",
+  `<p>A global value set is a reusable list of picklist values that many fields share. Change it once, and every field using it updates. A restricted picklist only accepts values defined in its list, even from the API, which protects data quality. Global value sets are always restricted.</p>`],
+ ["Advanced","What are the rules for dependent picklists? Are they enforced on the API?",
+  `<ul><li>Controlling field: standard or custom picklist (up to 300 values) or a checkbox.</li><li>Dependent field: custom picklist or multi-select.</li><li>Multi-select can't be controlling; standard picklists can't be dependent.</li><li>Dependencies are enforced only in the UI. Use a validation rule to enforce them for API loads and integrations.</li></ul><p>In LWC, use <code>getPicklistValues</code> from the UI API and filter by <code>controllerValues</code> and <code>validFor</code>.</p>`],
+ ["Advanced","Formula field vs roll-up summary vs a field set by a trigger/flow: how do you choose?",
+  `<ul><li><b>Formula</b>: calculated at read time, not stored. Always current; no storage; can't trigger automation on change; limited cross-object reach.</li><li><b>Roll-up summary</b>: stored aggregate on the master of a master-detail. Recalculates automatically, but locks the parent during child saves.</li><li><b>Trigger/flow-set field</b>: stored, flexible, works on lookups, can fire automation and be indexed, but you maintain the logic.</li></ul><p>Pick the simplest that meets the need: formula, then roll-up, then flow, then Apex.</p>`],
+ ["Advanced","Which Lightning record page does a user see if several are assigned?",
+  `<p>The most specific assignment wins: app + record type + profile, then app default, then org default, then the system default page.</p>`],
+ ["Scenario","Sales wants different stages for New Business and Renewal opportunities, with different fields. How do you design it?",
+  `<ol><li>Create two Sales Processes with the right subsets of Stage values.</li><li>Create two Opportunity record types, each linked to its sales process.</li><li>Use one Lightning page with Dynamic Forms visibility rules on <code>RecordType.DeveloperName</code>, or two page layouts assigned by profile + record type.</li><li>Assign record types to users via permission sets and set the default on the profile.</li><li>Adjust reports with Record Type as a filter.</li></ol>`],
+ ["Scenario","An external ERP sends projects nightly. How do you avoid duplicates and avoid storing Salesforce IDs in the ERP?",
+  `<p>Create a Text field like <code>ERP_Project_Code__c</code> marked External ID and Unique. The integration upserts on that field, so existing projects are updated and new ones inserted, with no Salesforce IDs needed in the ERP. External ID fields are also indexed, which keeps lookups fast.</p>`],
+ ["Scenario","You need to change a Text field to a Picklist in production. What do you check?",
+  `<p>Check where the field is referenced (Apex, flows, formulas, reports, integrations) since references can block the change. Analyze existing values: non-matching values become inactive or are lost depending on the conversion. Test in a full or partial sandbox first, back up the data, communicate with integration owners, and deploy with a rollback plan.</p>`]
+];
+const host = document.getElementById('qa');
+QA.forEach(([lvl, q, a], i) => {
+  const d = document.createElement('details'); d.className = 'qa'; d.id = 'q' + (i + 1);
+  d.innerHTML = `<summary><span class="n">Q${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+  host.appendChild(d);
+});
+document.getElementById('openAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+
+// Highlight current section in the TOC
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

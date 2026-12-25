@@ -1,0 +1,790 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 9: SOQL &amp; SOSL</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+</style>
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 9 contents</span>
+  <a href="#basics"><span>01</span>SOQL basics</a>
+  <a href="#filters"><span>02</span>Filters &amp; date literals</a>
+  <a href="#relationships"><span>03</span>Relationship queries</a>
+  <a href="#aggregates"><span>04</span>Aggregates</a>
+  <a href="#apex"><span>05</span>SOQL in Apex</a>
+  <a href="#dynamic"><span>06</span>Dynamic SOQL &amp; injection</a>
+  <a href="#special"><span>07</span>Locking, ALL ROWS, selectivity</a>
+  <a href="#sosl"><span>08</span>SOSL</a>
+  <a href="#code"><span>09</span>Code examples</a>
+  <a href="#bugs"><span>10</span>Spot the bug</a>
+  <a href="#lab"><span>11</span>Hands-on lab</a>
+  <a href="#interview"><span>12</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>13</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 2 · Apex core</span>
+  <h1>Day 9: SOQL &amp; SOSL</h1>
+  <p class="lede">SOQL reads records from one object and its relatives; SOSL searches text across many objects at once. Every Apex interview has a "write this query" question, and senior interviews ask about selectivity, injection and locking. Run every query on this page in your org.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can write filters, relationship queries and aggregates without notes.</div>
+    <div><b>You can secure</b>Dynamic SOQL with bind variables, queryWithBinds and field whitelisting.</div>
+    <div><b>You can choose</b>SOQL or SOSL, and explain FOR UPDATE, ALL ROWS and selective queries.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="basics">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>SOQL basics</h2></div>
+  <p>SOQL (Salesforce Object Query Language) looks like SQL's SELECT, with key differences: no <code>SELECT *</code>, no free-form joins (you follow relationships instead), and it's read-only.</p>
+  <script type="text/plain" class="code" data-lang="sql" data-title="Anatomy of a SOQL query">
+SELECT Id, Name, Status__c, Budget__c          -- fields (list them; no SELECT *)
+FROM Project__c                                -- one object
+WHERE Status__c = 'In Progress'                -- filters
+  AND Budget__c > 100000
+ORDER BY Budget__c DESC NULLS LAST             -- sorting
+LIMIT 10                                       -- max rows
+OFFSET 0                                       -- skip rows (max 2,000)
+  </script>
+  <div class="tbl"><table>
+    <thead><tr><th>Clause</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>SELECT</code></td><td>List fields explicitly. <code>FIELDS(STANDARD)</code> returns all standard fields; <code>FIELDS(ALL)</code> and <code>FIELDS(CUSTOM)</code> need <code>LIMIT 200</code> and are meant for exploring, not production code</td></tr>
+      <tr><td><code>WHERE</code></td><td><code>= != &lt; &lt;= &gt; &gt;= LIKE IN NOT IN INCLUDES EXCLUDES</code> combined with <code>AND OR NOT</code> and parentheses</td></tr>
+      <tr><td><code>ORDER BY</code></td><td><code>ASC</code>/<code>DESC</code>, <code>NULLS FIRST</code>/<code>NULLS LAST</code>; multiple fields allowed</td></tr>
+      <tr><td><code>LIMIT</code> / <code>OFFSET</code></td><td>OFFSET up to 2,000 rows; for deeper paging use a "keyset" filter like <code>WHERE Name &gt; :lastName</code></td></tr>
+      <tr><td><code>WITH USER_MODE</code></td><td>Enforce object, field and sharing access (Day 3)</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Field and object names are case-insensitive; text comparisons in WHERE are case-insensitive too.</li>
+    <li><b>Where to run queries</b>: Developer Console Query Editor, VS Code (SOQL Builder), Workbench, Salesforce Inspector, or <code>sf data query</code> on the CLI.</li>
+  </ul>
+</section>
+
+<!-- 02 -->
+<section id="filters">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>Filters and date literals</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Need</th><th>SOQL</th></tr></thead>
+    <tbody>
+      <tr><td>Starts with</td><td><code>WHERE Name LIKE 'Acme%'</code> (<code>%</code> = any characters, <code>_</code> = one character)</td></tr>
+      <tr><td>Contains</td><td><code>WHERE Name LIKE '%cloud%'</code> (leading <code>%</code> can't use an index: slow on big tables)</td></tr>
+      <tr><td>One of many</td><td><code>WHERE Region__c IN ('APAC', 'EMEA')</code></td></tr>
+      <tr><td>Blank / not blank</td><td><code>WHERE Budget__c = null</code> / <code>!= null</code></td></tr>
+      <tr><td>Multi-select picklist</td><td><code>INCLUDES ('Apex;LWC')</code> = both; <code>INCLUDES ('Apex','LWC')</code> = either (Day 1)</td></tr>
+      <tr><td>Boolean</td><td><code>WHERE IsActive__c = true</code></td></tr>
+      <tr><td>Date value</td><td><code>WHERE End_Date__c &lt; 2026-12-31</code> (no quotes)</td></tr>
+      <tr><td>Datetime value</td><td><code>WHERE CreatedDate &gt; 2026-11-01T00:00:00Z</code></td></tr>
+      <tr><td>Record type</td><td><code>WHERE RecordType.DeveloperName = 'Client'</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Date literals (relative dates)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Literal</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>TODAY</code>, <code>YESTERDAY</code>, <code>TOMORROW</code></td><td>That day</td></tr>
+      <tr><td><code>THIS_WEEK</code>, <code>LAST_MONTH</code>, <code>NEXT_QUARTER</code>, <code>THIS_YEAR</code></td><td>Calendar periods</td></tr>
+      <tr><td><code>LAST_N_DAYS:30</code>, <code>NEXT_N_DAYS:7</code></td><td>Rolling windows</td></tr>
+      <tr><td><code>THIS_FISCAL_QUARTER</code>, <code>LAST_FISCAL_YEAR</code></td><td>Uses the org's fiscal year settings</td></tr>
+    </tbody>
+  </table></div>
+  <p>Date functions group or filter on parts of a date: <code>CALENDAR_YEAR(CreatedDate)</code>, <code>CALENDAR_MONTH()</code>, <code>DAY_ONLY(CreatedDate)</code>, <code>FISCAL_QUARTER()</code>. Datetime literals use the running user's time zone for TODAY and similar.</p>
+</section>
+
+<!-- 03 -->
+<section id="relationships">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>Relationship queries (recap and more)</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Direction</th><th>Syntax</th><th>Depth</th></tr></thead>
+    <tbody>
+      <tr><td>Child → parent</td><td><code>SELECT Project__r.Name, Project__r.Owner.Email FROM Expense__c</code></td><td>Up to 5 levels</td></tr>
+      <tr><td>Parent → children</td><td><code>SELECT Name, (SELECT Amount__c FROM Expenses__r) FROM Project__c</code></td><td>One subquery level in Apex; several subqueries allowed side by side</td></tr>
+      <tr><td>Standard relationships</td><td><code>Account.Name</code>, <code>(SELECT LastName FROM Contacts)</code></td><td>Plural names for children</td></tr>
+      <tr><td>Semi-join</td><td><code>WHERE Id IN (SELECT Project__c FROM Expense__c)</code></td><td>Records that have related records</td></tr>
+      <tr><td>Anti-join</td><td><code>WHERE Id NOT IN (SELECT Project__c FROM Expense__c)</code></td><td>Records with none</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Polymorphic relationships and TYPEOF</h3>
+  <p>Some lookups can point to many objects: <code>Task.WhatId</code> (Account, Opportunity, Case, custom objects…), <code>Task.WhoId</code> (Contact or Lead), <code>OwnerId</code> (User or Queue). Filter by type with <code>What.Type = 'Account'</code>, or select different fields per type with <code>TYPEOF</code>:</p>
+  <script type="text/plain" class="code" data-lang="sql" data-title="TYPEOF">
+SELECT Id, Subject,
+    TYPEOF What
+        WHEN Account     THEN Name, Industry
+        WHEN Opportunity THEN Name, Amount, StageName
+        ELSE Name
+    END
+FROM Task
+WHERE What.Type IN ('Account', 'Opportunity')
+  </script>
+</section>
+
+<!-- 04 -->
+<section id="aggregates">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Aggregate queries</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Function</th><th>Returns</th></tr></thead>
+    <tbody>
+      <tr><td><code>COUNT()</code></td><td>Number of rows; in Apex returns an <code>Integer</code> directly</td></tr>
+      <tr><td><code>COUNT(field)</code>, <code>COUNT_DISTINCT(field)</code></td><td>Non-null values; unique non-null values</td></tr>
+      <tr><td><code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code></td><td>Numeric (MIN/MAX also dates and text)</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><code>GROUP BY</code> groups rows; every non-aggregated field in SELECT must be in GROUP BY.</li>
+    <li><code>HAVING</code> filters groups after aggregation: <code>HAVING SUM(Amount__c) &gt; 100000</code>. <code>WHERE</code> filters rows before.</li>
+    <li><code>GROUP BY ROLLUP(...)</code> adds subtotals; <code>GROUP BY CUBE(...)</code> adds every combination (Day 6).</li>
+    <li>In Apex the result type is <code>List&lt;AggregateResult&gt;</code>; read values with <code>ar.get('alias')</code>. Without an alias, the names are <code>expr0</code>, <code>expr1</code>…</li>
+    <li>Aggregate queries can't use <code>LIMIT</code> with <code>COUNT()</code> in a meaningful way, and the rows they scan still count toward the 50,000-row limit.</li>
+  </ul>
+</section>
+
+<!-- 05 -->
+<section id="apex">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>SOQL inside Apex</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Pattern</th><th>Code</th><th>Behaviour</th></tr></thead>
+    <tbody>
+      <tr><td>List</td><td><code>List&lt;Account&gt; a = [SELECT Id FROM Account];</code></td><td>Empty list if no rows. Safe</td></tr>
+      <tr><td>Single record</td><td><code>Account a = [SELECT Id FROM Account WHERE Id = :accId];</code></td><td>Throws QueryException if 0 or 2+ rows</td></tr>
+      <tr><td>Map</td><td><code>new Map&lt;Id, Account&gt;([SELECT ...])</code></td><td>Id → record</td></tr>
+      <tr><td>Count</td><td><code>Integer n = [SELECT COUNT() FROM Account];</code></td><td>Integer</td></tr>
+      <tr><td>Bind variable</td><td><code>WHERE Region__c = :region AND Id IN :idSet</code></td><td>Safe from injection; works with primitives, collections and <code>:acc.Id</code></td></tr>
+      <tr><td>SOQL for loop</td><td><code>for (Account a : [SELECT ...]) { }</code></td><td>Fetches in chunks of 200; reduces heap for large results</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Limits that matter</h3>
+  <ul>
+    <li><b>100 SOQL queries</b> per synchronous transaction (200 async); <b>50,000 rows</b> retrieved in total.</li>
+    <li>Subqueries count as part of the main query, but child rows count toward the 50,000-row limit.</li>
+    <li>Check usage with <code>Limits.getQueries()</code> / <code>Limits.getLimitQueries()</code> and <code>Limits.getQueryRows()</code>.</li>
+    <li>The golden rule: <b>never put a query inside a loop</b>. Collect IDs in a Set, query once, use a Map.</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section id="dynamic">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Dynamic SOQL and SOQL injection</h2></div>
+  <p>Dynamic SOQL builds the query as a String at runtime, for example when the user picks the fields, object or filters. It runs with <code>Database.query(...)</code>.</p>
+  <div class="callout warn"><span class="label">SOQL injection</span>
+    <p>If you concatenate user input into the query string, a user can change the query. Input <code>x' OR Name LIKE '%</code> turns <code>WHERE Name = 'x'</code> into a filter that returns every record.</p>
+  </div>
+  <h3>How to prevent it (best first)</h3>
+  <ol>
+    <li><b>Static SOQL with bind variables</b> whenever the shape of the query is fixed.</li>
+    <li><b><code>Database.queryWithBinds(query, bindMap, AccessLevel)</code></b>: binds values from a Map by name, no concatenation.</li>
+    <li><b>Bind variables in dynamic SOQL</b>: <code>Database.query('... WHERE Name = :name')</code> picks up a local variable named <code>name</code>.</li>
+    <li><b>Whitelist</b> field, object and sort names against a fixed list or describe results. Bind variables work only for values, not for field names.</li>
+    <li><code>String.escapeSingleQuotes(input)</code> as a last resort when you must concatenate a value.</li>
+  </ol>
+  <p>Also run dynamic queries in <b>user mode</b> (<code>AccessLevel.USER_MODE</code>) so users can't read fields they lack access to.</p>
+</section>
+
+<!-- 07 -->
+<section id="special">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>FOR UPDATE, ALL ROWS and query selectivity</h2></div>
+  <h3>FOR UPDATE: record locking</h3>
+  <ul>
+    <li><code>SELECT Id, Balance__c FROM Account WHERE Id = :id FOR UPDATE</code> locks the rows until the transaction ends, so two users can't update the same balance at once.</li>
+    <li>Other transactions trying to lock the same rows wait (around 10 seconds), then fail with <code>QueryException</code> ("Record Currently Unavailable").</li>
+    <li>Can't be combined with <code>ORDER BY</code> or aggregate queries. Use it sparingly: it reduces concurrency.</li>
+  </ul>
+  <h3>ALL ROWS: include deleted records</h3>
+  <ul>
+    <li><code>SELECT Id, Name FROM Project__c WHERE IsDeleted = true ALL ROWS</code> returns records in the Recycle Bin and archived activities. Apex only (the API equivalent is <code>queryAll</code>).</li>
+    <li>Can't be combined with FOR UPDATE.</li>
+  </ul>
+  <h3>Selective queries (intro, Day 22 goes deeper)</h3>
+  <ul>
+    <li>A query is <b>selective</b> when an indexed filter narrows results enough. On objects with over 200,000 records, a non-selective query in a <b>trigger</b> fails with "Non-selective query against large object type".</li>
+    <li><b>Indexed by default</b>: Id, Name, OwnerId, CreatedDate, SystemModstamp, RecordTypeId, lookup and master-detail fields, External ID and Unique fields. Salesforce support can add custom indexes.</li>
+    <li><b>Kill selectivity</b>: leading wildcards (<code>LIKE '%x'</code>), negative filters (<code>!=</code>, <code>NOT IN</code>), comparing to null on unindexed fields, and formula fields in filters.</li>
+    <li>Use the <b>Query Plan tool</b> in Developer Console (enable it in Preferences) to see cost and whether an index is used.</li>
+  </ul>
+</section>
+
+<!-- 08 -->
+<section id="sosl">
+  <div class="sechead"><span class="label">08 · Concepts</span><h2>SOSL: searching text across objects</h2></div>
+  <script type="text/plain" class="code" data-lang="sql" data-title="Anatomy of a SOSL query">
+FIND {Acme*}                              -- search term; * any chars, ? one char
+IN NAME FIELDS                            -- ALL FIELDS | NAME FIELDS | EMAIL FIELDS | PHONE FIELDS
+RETURNING
+    Account(Id, Name, Industry WHERE Industry = 'Technology' ORDER BY Name LIMIT 10),
+    Contact(Id, Name, Email),
+    Project__c(Id, Name, Project_Title__c)
+LIMIT 50
+  </script>
+  <ul>
+    <li>Uses the <b>search index</b>, so it finds words inside text fields fast, across many objects in one call.</li>
+    <li>In Apex, the result is <code>List&lt;List&lt;SObject&gt;&gt;</code>: one inner list per object, in the order of RETURNING.</li>
+    <li>In Apex braces become quotes: <code>[FIND 'Acme*' IN ALL FIELDS RETURNING Account(Name)]</code>. Dynamic: <code>Search.query(string)</code>.</li>
+    <li>Limits: <b>20 SOSL queries</b> per transaction and <b>2,000 results</b> per query. Search terms need at least 2 characters.</li>
+    <li>Newly created or updated records can take a short time to appear in the search index.</li>
+    <li>In tests, SOSL returns nothing unless you call <code>Test.setFixedSearchResults(ids)</code>.</li>
+  </ul>
+  <h3>SOQL or SOSL?</h3>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>SOQL</th><th>SOSL</th></tr></thead>
+    <tbody>
+      <tr><td>Use when</td><td>You know the object and the field to filter</td><td>You're searching text and don't know which field or object holds it</td></tr>
+      <tr><td>Objects</td><td>One (plus related via relationships)</td><td>Many in one query</td></tr>
+      <tr><td>Matching</td><td>Exact, LIKE, ranges, dates, numbers</td><td>Word and phrase search with wildcards, across fields</td></tr>
+      <tr><td>Result in Apex</td><td><code>List&lt;SObject&gt;</code></td><td><code>List&lt;List&lt;SObject&gt;&gt;</code></td></tr>
+      <tr><td>DML/aggregates</td><td>Aggregates, relationships, FOR UPDATE</td><td>None of these</td></tr>
+      <tr><td>Limits</td><td>100 queries, 50,000 rows</td><td>20 queries, 2,000 rows</td></tr>
+      <tr><td>Example</td><td>All open Projects in APAC</td><td>"Find 'Rao' in any Account, Contact or Lead"</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"I use SOQL when I know which object and fields to filter, and need relationships, aggregates or precise conditions. I use SOSL for a global search box: free text across several objects and fields at once, using the search index."</p>
+  </div>
+</section>
+
+<!-- 09 -->
+<section id="code">
+  <div class="sechead"><span class="label">09 · Developer</span><h2>Code examples</h2></div>
+
+  <h3>1. Everyday queries with bind variables</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="EverydayQueries.apex">
+String region = 'APAC';
+Set<String> statuses = new Set<String>{ 'Planned', 'In Progress' };
+Date cutoff = Date.today().addDays(30);
+
+// Binds: primitives, collections and dates. No string concatenation.
+List<Project__c> soon = [
+    SELECT Id, Name, Project_Title__c, End_Date__c, Owner.Name
+    FROM Project__c
+    WHERE Region__c = :region
+      AND Status__c IN :statuses
+      AND End_Date__c <= :cutoff
+    ORDER BY End_Date__c ASC NULLS LAST
+    LIMIT 50
+];
+System.debug(soon.size() + ' projects ending within 30 days');
+
+// Safe single-record pattern: query into a list, check, then take [0]
+List<Project__c> found = [SELECT Id, Name FROM Project__c WHERE Name = 'PRJ-0001' LIMIT 1];
+Project__c first = found.isEmpty() ? null : found[0];
+
+// Count
+Integer openCount = [SELECT COUNT() FROM Project__c WHERE Status__c != 'Completed'];
+
+// Map straight from the query
+Map<Id, Project__c> byId = new Map<Id, Project__c>(
+    [SELECT Id, Name, Budget__c FROM Project__c WHERE CreatedDate = LAST_N_DAYS:90]
+);
+
+// Bind a field from a record
+Project__c p = byId.values().isEmpty() ? null : byId.values()[0];
+if (p != null) {
+    List<Expense__c> exps = [SELECT Id, Amount__c FROM Expense__c WHERE Project__c = :p.Id];
+}
+System.debug('Queries used: ' + Limits.getQueries() + '/' + Limits.getLimitQueries());
+  </script>
+
+  <h3>2. Fixing the classic query-in-loop</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="NoQueryInLoop.apex">
+List<Project__c> projects = [SELECT Id, Name FROM Project__c LIMIT 200];
+
+// BAD: one query per project. 200 projects = 200 queries -> LimitException at 101
+// for (Project__c p : projects) {
+//     List<Expense__c> e = [SELECT Amount__c FROM Expense__c WHERE Project__c = :p.Id];
+// }
+
+// GOOD option A: one query + Map grouping
+Map<Id, List<Expense__c>> expByProject = new Map<Id, List<Expense__c>>();
+for (Expense__c e : [SELECT Id, Amount__c, Project__c FROM Expense__c
+                     WHERE Project__c IN :projects]) {   // a List of sObjects binds as its Ids
+    if (!expByProject.containsKey(e.Project__c)) expByProject.put(e.Project__c, new List<Expense__c>());
+    expByProject.get(e.Project__c).add(e);
+}
+
+// GOOD option B: one parent-child subquery
+for (Project__c p : [SELECT Id, Name, (SELECT Amount__c FROM Expenses__r)
+                     FROM Project__c WHERE Id IN :projects]) {
+    System.debug(p.Name + ': ' + p.Expenses__r.size() + ' expenses');
+}
+  </script>
+
+  <h3>3. Aggregates in Apex</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="Aggregates.apex">
+// Total, average and count of expenses per project, only projects spending over 1 lakh
+for (AggregateResult ar : [
+        SELECT Project__c projectId, Project__r.Name projectName,
+               SUM(Amount__c) total, AVG(Amount__c) average, COUNT(Id) cnt
+        FROM Expense__c
+        WHERE Status__c = 'Approved'
+        GROUP BY Project__c, Project__r.Name
+        HAVING SUM(Amount__c) > 100000
+        ORDER BY SUM(Amount__c) DESC]) {
+    System.debug(ar.get('projectName') + ' | total=' + ar.get('total')
+        + ' | avg=' + ((Decimal) ar.get('average')).setScale(2)
+        + ' | count=' + ar.get('cnt'));
+}
+
+// Distinct count and date grouping
+for (AggregateResult ar : [
+        SELECT CALENDAR_MONTH(Expense_Date__c) month, COUNT_DISTINCT(Project__c) projects
+        FROM Expense__c
+        WHERE Expense_Date__c = THIS_YEAR
+        GROUP BY CALENDAR_MONTH(Expense_Date__c)]) {
+    System.debug('Month ' + ar.get('month') + ': ' + ar.get('projects') + ' projects had expenses');
+}
+
+// Without an alias, values are expr0, expr1...
+AggregateResult totalAr = [SELECT SUM(Amount__c) FROM Expense__c];
+System.debug('Grand total: ' + totalAr.get('expr0'));
+  </script>
+
+  <h3>4. Safe dynamic SOQL</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectSearchService.cls">
+public with sharing class ProjectSearchService {
+
+    // Only these fields may be sorted on: field names can't be bound, so whitelist them
+    private static final Set<String> SORTABLE = new Set<String>{ 'name', 'budget__c', 'end_date__c' };
+
+    // BAD (do not do this): user input concatenated into the query
+    // String q = 'SELECT Id FROM Project__c WHERE Project_Title__c = \'' + title + '\'';
+    // title = "x' OR Name LIKE '%"  -> returns every project
+
+    public static List<Project__c> search(String titleTerm, String region, String sortField, Boolean descending) {
+        String orderBy = (sortField != null && SORTABLE.contains(sortField.toLowerCase()))
+            ? sortField : 'Name';
+
+        String soql = 'SELECT Id, Name, Project_Title__c, Region__c, Budget__c '
+                    + 'FROM Project__c '
+                    + 'WHERE Project_Title__c LIKE :titlePattern';
+        Map<String, Object> binds = new Map<String, Object>{
+            'titlePattern' => '%' + (titleTerm ?? '') + '%'
+        };
+        if (String.isNotBlank(region)) {
+            soql += ' AND Region__c = :region';
+            binds.put('region', region);
+        }
+        soql += ' ORDER BY ' + orderBy + (descending == true ? ' DESC' : ' ASC') + ' LIMIT 100';
+
+        // Values bound by name, and object/field/sharing access enforced for the user
+        return Database.queryWithBinds(soql, binds, AccessLevel.USER_MODE);
+    }
+
+    // Validate an object name from input against the schema before using it
+    public static Integer countRecords(String objectName) {
+        Schema.SObjectType t = Schema.getGlobalDescribe().get(objectName);  // fine for a one-off lookup
+        if (t == null || !t.getDescribe().isAccessible()) {
+            throw new AuraHandledException('Unknown or inaccessible object: ' + objectName);
+        }
+        return Database.countQuery('SELECT COUNT() FROM ' + t.getDescribe().getName(), AccessLevel.USER_MODE);
+    }
+}
+  </script>
+  <p class="explain">Three defences: values are bound (never concatenated), the sort field is whitelisted, and the object name is validated against the schema. <code>Database.countQuery</code> returns an Integer for dynamic counts.</p>
+
+  <h3>5. Locking with FOR UPDATE</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="BudgetLock.cls">
+public with sharing class BudgetLock {
+    // Two users approving expenses at the same moment must not both read the same remaining budget
+    public static void approveExpense(Id expenseId) {
+        Expense__c e = [SELECT Id, Amount__c, Project__c FROM Expense__c WHERE Id = :expenseId];
+
+        // Lock the parent project row until this transaction commits
+        Project__c p = [SELECT Id, Budget__c, Total_Expenses__c
+                        FROM Project__c WHERE Id = :e.Project__c FOR UPDATE];
+
+        Decimal remaining = (p.Budget__c ?? 0) - (p.Total_Expenses__c ?? 0);
+        if (e.Amount__c > remaining) {
+            throw new AuraHandledException('Not enough budget left: ' + remaining);
+        }
+        e.Status__c = 'Approved';
+        update e;
+    }
+}
+  </script>
+
+  <h3>6. Large results, deleted records and polymorphic lookups</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="SpecialQueries.apex">
+// SOQL for loop: processes in chunks of 200 to keep heap small
+Integer total = 0;
+for (List<Expense__c> chunk : [SELECT Id, Amount__c FROM Expense__c WHERE Amount__c != null]) {
+    for (Expense__c e : chunk) total += 1;      // each 'chunk' has up to 200 records
+}
+System.debug('Processed ' + total);             // still capped by the 50,000-row limit
+
+// Include deleted records from the Recycle Bin
+List<Project__c> deleted = [SELECT Id, Name FROM Project__c WHERE IsDeleted = true ALL ROWS];
+undelete deleted;                               // restore them
+
+// Polymorphic: Tasks related to Accounts or Opportunities
+for (Task t : [SELECT Subject, TYPEOF What WHEN Account THEN Name, Industry
+                                          WHEN Opportunity THEN Name, StageName END
+               FROM Task WHERE What.Type IN ('Account', 'Opportunity') LIMIT 20]) {
+    if (t.What instanceof Account) {
+        Account a = (Account) t.What;
+        System.debug('Account task: ' + a.Name + ' / ' + a.Industry);
+    } else if (t.What instanceof Opportunity) {
+        Opportunity o = (Opportunity) t.What;
+        System.debug('Opp task: ' + o.Name + ' / ' + o.StageName);
+    }
+}
+
+// Translated picklist labels (the user's language instead of the API value)
+for (Project__c pr : [SELECT Name, toLabel(Status__c) FROM Project__c LIMIT 5]) {
+    System.debug(pr.Name + ' ' + pr.Status__c);
+}
+  </script>
+
+  <h3>7. SOSL in Apex and a global search for LWC</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="GlobalSearchController.cls">
+public with sharing class GlobalSearchController {
+
+    public class SearchHit {
+        @AuraEnabled public Id id;
+        @AuraEnabled public String label;
+        @AuraEnabled public String objectName;
+        SearchHit(Id id, String label, String objectName) {
+            this.id = id; this.label = label; this.objectName = objectName;
+        }
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static List<SearchHit> search(String term) {
+        if (String.isBlank(term) || term.trim().length() < 2) {
+            return new List<SearchHit>();                 // SOSL needs 2+ characters
+        }
+        // Bind the term: no injection into the FIND clause
+        String searchTerm = term.trim() + '*';
+        List<List<SObject>> results = [
+            FIND :searchTerm IN NAME FIELDS
+            RETURNING
+                Account(Id, Name ORDER BY Name LIMIT 5),
+                Contact(Id, Name, Email LIMIT 5),
+                Project__c(Id, Name, Project_Title__c LIMIT 5)
+            WITH USER_MODE
+        ];
+
+        List<SearchHit> hits = new List<SearchHit>();
+        for (Account a : (List<Account>) results[0]) hits.add(new SearchHit(a.Id, a.Name, 'Account'));
+        for (Contact c : (List<Contact>) results[1]) hits.add(new SearchHit(c.Id, c.Name, 'Contact'));
+        for (Project__c p : (List<Project__c>) results[2]) {
+            hits.add(new SearchHit(p.Id, p.Name + ' - ' + p.Project_Title__c, 'Project'));
+        }
+        return hits;
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="GlobalSearchControllerTest.cls">
+@isTest
+private class GlobalSearchControllerTest {
+    @isTest
+    static void returnsFixedResults() {
+        Account a = new Account(Name = 'Acme Logistics');
+        insert a;
+        // SOSL returns nothing in tests unless you fix the results
+        Test.setFixedSearchResults(new List<Id>{ a.Id });
+
+        List<GlobalSearchController.SearchHit> hits = GlobalSearchController.search('Acme');
+        Assert.areEqual(1, hits.size());
+        Assert.areEqual('Account', hits[0].objectName);
+    }
+
+    @isTest
+    static void shortTermReturnsEmpty() {
+        Assert.areEqual(0, GlobalSearchController.search('A').size());
+    }
+}
+  </script>
+</section>
+
+<!-- 10 -->
+<section id="bugs">
+  <div class="sechead"><span class="label">10 · Interview drill</span><h2>Spot the bug</h2></div>
+  <p>Each snippet has a problem an interviewer expects you to find and fix.</p>
+  <div class="qa-tools">
+    <button class="btn" id="openAllB" type="button">Show all answers</button>
+    <button class="btn" id="closeAllB" type="button">Hide all answers</button>
+  </div>
+  <div id="bugList"></div>
+</section>
+
+<!-- 11 -->
+<section id="lab">
+  <div class="sechead"><span class="label">11 · Hands-on (about 90 minutes)</span><h2>Lab: 20 queries and a search component</h2></div>
+  <ol class="steps">
+    <li><b>Basics.</b> In the Query Editor: Projects in APAC with Budget over 5 lakh, sorted by Budget descending, top 10.</li>
+    <li><b>Dates.</b> Expenses from the last 30 days; Projects ending next quarter; Projects created this year grouped by <code>CALENDAR_MONTH(CreatedDate)</code>.</li>
+    <li><b>LIKE and IN.</b> Contacts whose LastName starts with "Sh"; Projects in Status Planned or On Hold.</li>
+    <li><b>Relationships.</b> Expenses with Project name and Project owner email; Projects with their Expenses and Assignments in one query; Projects without any Expenses.</li>
+    <li><b>Aggregates.</b> Total and average expense per Project, only where the total exceeds 1 lakh; count of Projects per Region with a ROLLUP total.</li>
+    <li><b>Polymorphic.</b> Log a few Tasks on Accounts and Opportunities, then run the TYPEOF query.</li>
+    <li><b>Apex binds.</b> Write an anonymous script using a Set of IDs and a Date bind; print <code>Limits.getQueries()</code>.</li>
+    <li><b>Injection.</b> Write the bad concatenated query and break it with <code>x' OR Name LIKE '%</code>. Then fix it three ways: static bind, <code>queryWithBinds</code>, <code>escapeSingleQuotes</code>.</li>
+    <li><b>Locking.</b> Deploy <code>BudgetLock</code>; open two Execute Anonymous windows and run them quickly to see the second wait.</li>
+    <li><b>Selectivity.</b> Enable the Query Plan tool and compare <code>WHERE Name = 'PRJ-0001'</code> with <code>WHERE Project_Title__c LIKE '%CRM%'</code>.</li>
+    <li><b>SOSL.</b> Run <code>FIND {Acme*} IN ALL FIELDS RETURNING Account(Name), Contact(Name), Project__c(Name)</code>; then deploy <code>GlobalSearchController</code> and its test.</li>
+    <li><b>Stretch.</b> Build a small LWC with a search box that calls <code>GlobalSearchController.search</code> imperatively with a 300 ms debounce and lists the hits (preview of Day 16).</li>
+  </ol>
+</section>
+
+<!-- 12 -->
+<section id="interview">
+  <div class="sechead"><span class="label">12 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <p>Answer out loud first, then open the model answer.</p>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 13 -->
+<section id="recap">
+  <div class="sechead"><span class="label">13 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Queries inside loops.</li>
+    <li>Assigning a query to a single sObject when it might return 0 or many rows.</li>
+    <li>Concatenating user input into dynamic SOQL.</li>
+    <li>Thinking bind variables work for field or object names. They only work for values.</li>
+    <li>Using <code>HAVING</code> where <code>WHERE</code> belongs (or the reverse).</li>
+    <li>Reading an aggregate without an alias by field name instead of <code>expr0</code>.</li>
+    <li>OFFSET beyond 2,000.</li>
+    <li>Leading-wildcard LIKE and <code>!=</code> filters on large objects in triggers.</li>
+    <li>Expecting SOSL to return results in tests without <code>Test.setFixedSearchResults</code>.</li>
+    <li>FOR UPDATE combined with ORDER BY.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>SOQL</b>SELECT fields FROM one object WHERE … ORDER BY … LIMIT/OFFSET. No SELECT *.</div>
+    <div><b>Dates</b>TODAY, LAST_N_DAYS:n, THIS_FISCAL_QUARTER; CALENDAR_MONTH() and friends.</div>
+    <div><b>Relationships</b>Dot notation up (5 levels), subquery down, semi/anti-joins, TYPEOF.</div>
+    <div><b>Aggregates</b>COUNT, SUM, AVG, MIN, MAX, GROUP BY, HAVING, ROLLUP; AggregateResult.get(alias).</div>
+    <div><b>In Apex</b>Bind with <code>:var</code>; 100 queries, 50,000 rows; never query in a loop.</div>
+    <div><b>Dynamic</b>queryWithBinds + USER_MODE; whitelist field names; escapeSingleQuotes last.</div>
+    <div><b>Special</b>FOR UPDATE locks rows; ALL ROWS includes deleted; selective = indexed filters.</div>
+    <div><b>SOSL</b>FIND text IN fields RETURNING objects; List&lt;List&lt;SObject&gt;&gt;; 20 queries, 2,000 rows.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 10)</span>
+    <p>DML, transactions and governor limits: Database methods, partial success, savepoints, mixed DML and bulkification patterns.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const pre = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  pre.appendChild(code); fig.append(cap, pre); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+
+const BUGS = [
+ ["Easy", `<code>for (Account a : accs) { List&lt;Contact&gt; cs = [SELECT Id FROM Contact WHERE AccountId = :a.Id]; }</code>`,
+  `<p><b>Query inside a loop</b>: fails after 100 accounts. Collect <code>accs</code> IDs, run one query with <code>WHERE AccountId IN :accs</code>, and group the results in a <code>Map&lt;Id, List&lt;Contact&gt;&gt;</code>, or use a parent-child subquery.</p>`],
+ ["Easy", `<code>Account a = [SELECT Id, Name FROM Account WHERE Name = :input];</code>`,
+  `<p>Throws <b>QueryException</b> when no account matches or several do. Query into a <code>List&lt;Account&gt;</code>, add <code>LIMIT 1</code> if one is enough, and check <code>isEmpty()</code>.</p>`],
+ ["Easy", `<code>String q = 'SELECT Id FROM Contact WHERE Email = \\'' + email + '\\''; Database.query(q);</code>`,
+  `<p><b>SOQL injection</b>. Use a bind: <code>Database.query('SELECT Id FROM Contact WHERE Email = :email')</code>, or <code>Database.queryWithBinds</code> with a bind map and USER_MODE.</p>`],
+ ["Medium", `<code>String f = userField; Database.query('SELECT Id FROM Account ORDER BY :f');</code>`,
+  `<p><b>Bind variables can't replace field names</b>; this fails or doesn't sort. Whitelist the field against a fixed Set or the describe field map, then concatenate the validated name.</p>`],
+ ["Medium", `<code>AggregateResult ar = [SELECT SUM(Amount) FROM Opportunity]; Decimal t = (Decimal) ar.get('Amount');</code>`,
+  `<p>Without an alias, the key is <b><code>expr0</code></b>, not <code>Amount</code>. Write <code>SUM(Amount) total</code> and read <code>ar.get('total')</code>.</p>`],
+ ["Medium", `<code>SELECT Industry, COUNT(Id) FROM Account WHERE COUNT(Id) &gt; 5 GROUP BY Industry</code>`,
+  `<p>Aggregates can't go in <b>WHERE</b>. Filter groups with <code>HAVING COUNT(Id) &gt; 5</code> after <code>GROUP BY</code>.</p>`],
+ ["Medium", `<code>SELECT Id FROM Account ORDER BY Name LIMIT 50 OFFSET 5000</code>`,
+  `<p><b>OFFSET maxes out at 2,000</b>. Use keyset paging: remember the last Name (and Id) seen and query <code>WHERE Name &gt; :lastName ORDER BY Name LIMIT 50</code>.</p>`],
+ ["Hard", `In a Contact trigger on an org with 3 million contacts: <code>[SELECT Id FROM Contact WHERE Email LIKE '%@gmail.com']</code>`,
+  `<p><b>Non-selective</b>: the leading wildcard can't use an index, so the trigger fails on a large object. Store the email domain in an indexed field (External ID or custom index) and filter with <code>=</code>, or move the work to async/batch.</p>`],
+ ["Hard", `<code>SELECT Id, Balance__c FROM Account WHERE Id IN :ids ORDER BY Name FOR UPDATE</code>`,
+  `<p><b>FOR UPDATE can't be combined with ORDER BY</b>. Remove the ORDER BY and sort in Apex if needed.</p>`],
+ ["Hard", `A test calls a method that runs <code>[FIND 'Acme' IN ALL FIELDS RETURNING Account(Name)]</code> and asserts 1 result after inserting Acme. It fails.`,
+  `<p>SOSL returns <b>no rows in test context</b> by default. Call <code>Test.setFixedSearchResults(new List&lt;Id&gt;{ acc.Id })</code> before the search.</p>`]
+];
+const bhost = renderQA('bugList', BUGS, 'b');
+document.getElementById('openAllB').onclick = () => bhost.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAllB').onclick = () => bhost.querySelectorAll('details').forEach(d => d.open = false);
+
+const QA = [
+ ["Basic","What's the difference between SOQL and SOSL?",
+  `<p>SOQL queries one object (plus related objects) with precise filters, relationships and aggregates, returning a List of sObjects. SOSL searches text across many objects and fields at once using the search index, returning a List of Lists. Use SOQL when you know where the data is; SOSL for free-text search.</p>`],
+ ["Basic","How do you query parent and child records?",
+  `<p>Child to parent with dot notation (<code>Contact.Account.Name</code>, <code>Expense__c.Project__r.Name</code>), up to 5 levels. Parent to child with a subquery using the child relationship name (<code>(SELECT LastName FROM Contacts)</code>, <code>(SELECT Amount__c FROM Expenses__r)</code>).</p>`],
+ ["Basic","What are the SOQL governor limits?",
+  `<p>100 SOQL queries per synchronous transaction and 200 in async, and 50,000 total rows retrieved. SOSL: 20 queries and 2,000 rows per query.</p>`],
+ ["Basic","WHERE vs HAVING?",
+  `<p>WHERE filters individual rows before grouping and can't contain aggregate functions. HAVING filters groups after GROUP BY and uses aggregates, e.g. <code>HAVING SUM(Amount) &gt; 100000</code>.</p>`],
+ ["Intermediate","What is a bind variable and why use it?",
+  `<p>A colon-prefixed Apex variable inside SOQL, like <code>WHERE Id IN :ids</code>. Salesforce passes it as a value, so input can't change the query structure (no injection), and you can bind primitives, collections, dates and record fields without building strings.</p>`],
+ ["Intermediate","How do you prevent SOQL injection?",
+  `<p>Prefer static SOQL with bind variables. For dynamic SOQL use bind variables or <code>Database.queryWithBinds</code> with a bind map. Whitelist field, object and sort names against the schema or a fixed list. As a last resort, <code>String.escapeSingleQuotes</code>. Also run in user mode to enforce access.</p>`],
+ ["Intermediate","What happens if you assign a query to a single sObject and it returns no rows?",
+  `<p>It throws System.QueryException: "List has no rows for assignment to SObject". It also throws when there are multiple rows. Query into a List and check <code>isEmpty()</code> instead.</p>`],
+ ["Intermediate","What does FOR UPDATE do?",
+  `<p>It locks the selected rows for the rest of the transaction so other transactions can't update them at the same time. Others wait up to about 10 seconds and then get a QueryException. It can't be used with ORDER BY or aggregates. Use it for counters, balances and sequence numbers.</p>`],
+ ["Intermediate","What is ALL ROWS?",
+  `<p>An Apex-only keyword that includes deleted records in the Recycle Bin and archived activities in the results. Combine it with <code>IsDeleted = true</code> to find deleted records, for example to undelete them. It can't be combined with FOR UPDATE.</p>`],
+ ["Intermediate","How do you query a polymorphic field like Task.WhatId?",
+  `<p>Filter by type with <code>What.Type = 'Account'</code>, and select type-specific fields with <code>TYPEOF What WHEN Account THEN Name, Industry WHEN Opportunity THEN Amount END</code>. In Apex, check <code>t.What instanceof Account</code> and cast.</p>`],
+ ["Advanced","What makes a SOQL query selective?",
+  `<p>A filter on an indexed field that returns a small enough share of the object's records. Standard indexes include Id, Name, OwnerId, CreatedDate, SystemModstamp, RecordTypeId, lookups, External ID and unique fields. Leading wildcards, negative operators, null checks on unindexed fields and formula fields usually make a query non-selective. In triggers on objects over 200,000 rows, non-selective queries fail. Check with the Query Plan tool.</p>`],
+ ["Advanced","How do you page through more than 2,000 records?",
+  `<p>OFFSET stops at 2,000, so use keyset pagination: order by an indexed unique field (or Name plus Id), remember the last value, and filter <code>WHERE Id &gt; :lastId ORDER BY Id LIMIT 200</code>. For processing millions of records, use Batch Apex with a QueryLocator (Day 13). The API also offers query locators for paging.</p>`],
+ ["Advanced","How do you test code that uses SOSL?",
+  `<p>SOSL returns empty results in tests, so call <code>Test.setFixedSearchResults(listOfIds)</code> before the search. The search then returns those records, still filtered by the RETURNING clause and WHERE conditions.</p>`],
+ ["Advanced","Can you use SOQL to join two unrelated objects?",
+  `<p>No. SOQL follows defined relationships only. For unrelated objects, run two queries and join them in Apex with a Map on a shared key (e.g. an External ID or email), or create a relationship or junction object if the link is real.</p>`],
+ ["Scenario","Build a search box that finds Accounts, Contacts and Projects by name. How?",
+  `<p>An <code>@AuraEnabled(cacheable=true)</code> method using SOSL: <code>FIND :term IN NAME FIELDS RETURNING Account(Id, Name LIMIT 5), Contact(Id, Name LIMIT 5), Project__c(Id, Name LIMIT 5) WITH USER_MODE</code>, require at least 2 characters, append <code>*</code> for prefix matching, and map results to a wrapper list. In the LWC, debounce input. Test with <code>Test.setFixedSearchResults</code>.</p>`],
+ ["Scenario","A report-like page must show total expenses per Region for this year. Write the query.",
+  `<p><code>SELECT Project__r.Region__c region, SUM(Amount__c) total FROM Expense__c WHERE Expense_Date__c = THIS_YEAR AND Status__c = 'Approved' GROUP BY ROLLUP(Project__r.Region__c)</code>. Read with <code>ar.get('region')</code> and <code>ar.get('total')</code>; the ROLLUP row with a null region is the grand total.</p>`]
+];
+const host = renderQA('qa', QA, 'q');
+document.getElementById('openAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

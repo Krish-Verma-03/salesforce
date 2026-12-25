@@ -1,0 +1,668 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 6: Order of Execution, Data &amp; Reports</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+</style>
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 6 contents</span>
+  <a href="#ooe"><span>01</span>Order of execution</a>
+  <a href="#recursion"><span>02</span>Re-runs &amp; recursion</a>
+  <a href="#approvals"><span>03</span>Approval processes</a>
+  <a href="#dupes"><span>04</span>Duplicate management</a>
+  <a href="#data"><span>05</span>Data import &amp; export</a>
+  <a href="#reports"><span>06</span>Reports</a>
+  <a href="#dashboards"><span>07</span>Dashboards</a>
+  <a href="#code"><span>08</span>Code examples</a>
+  <a href="#lab"><span>09</span>Hands-on lab</a>
+  <a href="#interview"><span>10</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>11</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 1 · Admin foundations</span>
+  <h1>Day 6: Order of Execution, Data &amp; Reports</h1>
+  <p class="lede">The order of execution is the single most asked Salesforce interview question, for admins and developers alike. Today you learn it step by step, then cover the tools that move and check data (approvals, duplicate rules, Data Loader) and the tools that show it (reports and dashboards).</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can recite the order of execution and explain why each step sits where it does.</div>
+    <div><b>You can design</b>An approval process, duplicate rules, a safe data load and a dashboard.</div>
+    <div><b>You can code</b>Submit approvals, bypass duplicate rules safely, and run reports from Apex.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="ooe">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>The order of execution, step by step</h2></div>
+  <p>When a record is saved (insert, update or upsert), from the UI, API, Apex or a flow, Salesforce runs these steps in this order, all inside one transaction. Nothing is permanent until step 18.</p>
+  <ol class="steps">
+    <li><b>Load the record.</b> The original record is loaded from the database (or a new one is initialised for insert).</li>
+    <li><b>Apply new values + system validation.</b> New field values overwrite old ones. From a standard UI page: layout-required fields, field formats and lengths are checked. From the API/Apex: only foreign keys and restricted picklists are checked here.</li>
+    <li><b>Before-save record-triggered flows</b> run.</li>
+    <li><b>Before triggers</b> run (<code>before insert</code>, <code>before update</code>).</li>
+    <li><b>System validation again + custom validation rules.</b> Required fields, formats, and your validation rules. Layout-specific rules aren't re-run.</li>
+    <li><b>Duplicate rules.</b> If a rule blocks, the save stops here: no after triggers, nothing else.</li>
+    <li><b>Save to the database</b>, not committed yet. The record now has an Id.</li>
+    <li><b>After triggers</b> run (<code>after insert</code>, <code>after update</code>).</li>
+    <li><b>Assignment rules</b> (Leads, Cases).</li>
+    <li><b>Auto-response rules</b> (Leads, Cases).</li>
+    <li><b>Workflow rules.</b> If a workflow field update fires, the record is updated again and <b>before and after update triggers run one more time</b> (only once more). Validation rules and duplicate rules are not re-run.</li>
+    <li><b>Escalation rules</b> (Cases).</li>
+    <li><b>Processes and flows launched by processes or workflow</b> (legacy Process Builder), in no guaranteed order.</li>
+    <li><b>After-save record-triggered flows</b> run.</li>
+    <li><b>Entitlement rules</b> (Service Cloud).</li>
+    <li><b>Roll-up summaries and cross-object workflow.</b> The parent record is recalculated and goes through its <b>own</b> save procedure; then the grandparent, if needed.</li>
+    <li><b>Criteria-based sharing</b> is evaluated.</li>
+    <li><b>Commit.</b> All DML is written to the database permanently.</li>
+    <li><b>Post-commit logic.</b> Emails are sent; async Apex (<code>@future</code>, Queueable) is enqueued; async paths of record-triggered flows run.</li>
+  </ol>
+
+  <h3>A memory trick</h3>
+  <div class="flow"><span>Flow (before)</span><i>▸</i><span>Trigger (before)</span><i>▸</i><span>Validate</span><i>▸</i><span>Duplicates</span><i>▸</i><span>Save</span><i>▸</i><span>Trigger (after)</span><i>▸</i><span>Rules</span><i>▸</i><span>Flow (after)</span><i>▸</i><span>Roll-ups</span><i>▸</i><span class="end">Commit</span></div>
+  <p>"<b>B</b>efore-flows, <b>B</b>efore-triggers, <b>V</b>alidate, <b>D</b>edupe, <b>S</b>ave, <b>A</b>fter-triggers, <b>R</b>ules, <b>A</b>fter-flows, <b>R</b>oll-ups, <b>C</b>ommit."</p>
+
+  <h3>Why each position matters</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Fact</th><th>Practical consequence</th></tr></thead>
+    <tbody>
+      <tr><td>Before-save flows run before before-triggers</td><td>A before trigger can overwrite a value the flow set</td></tr>
+      <tr><td>Validation rules run after before-triggers</td><td>A before trigger can fix data so it passes validation; validation also checks values your trigger set</td></tr>
+      <tr><td>The Id doesn't exist until step 7</td><td>Before-insert triggers and flows can't use the record's Id or create child records</td></tr>
+      <tr><td>After triggers can't edit <code>Trigger.new</code></td><td>Changing the same record in an after trigger needs another DML, which re-runs the whole cycle</td></tr>
+      <tr><td>Roll-ups save the parent</td><td>Saving a child can fire the parent's triggers, flows and validation rules</td></tr>
+      <tr><td>Emails and async jobs run after commit</td><td>If the transaction fails, no email is sent and no future/queueable job runs</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Delete and other operations</h3>
+  <ul>
+    <li><b>Delete</b>: before delete triggers → (before-delete flows) → record deleted → after delete triggers → roll-ups recalculated → commit. Validation rules don't run on delete.</li>
+    <li><b>Undelete</b>: after undelete triggers only.</li>
+    <li><b>Merge</b> (Accounts, Contacts, Leads): delete triggers fire for the losing records and update triggers for the winner.</li>
+    <li>Some operations skip triggers: mass address updates, some cascade deletes of child records, and changes to picklist values.</li>
+  </ul>
+
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"System validation, before-save flows, before triggers, custom validation and duplicate rules, then the save without commit, after triggers, assignment and auto-response rules, workflow (which can re-fire update triggers once), escalation rules, after-save flows, entitlements, roll-ups that save the parent, sharing, and finally commit, with emails and async jobs after commit."</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="recursion">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>What runs twice, and how recursion happens</h2></div>
+  <ul>
+    <li><b>Workflow field update</b> → before/after <i>update</i> triggers run once more. (Legacy, but still in old orgs.)</li>
+    <li><b>After-save flow that updates <code>$Record</code></b> → a brand-new save cycle: before-save flows, triggers and validation run again for that update.</li>
+    <li><b>After trigger that updates the same records</b> → another full cycle; without a guard it can loop until it hits the limit of 16 trigger recursion levels or other limits.</li>
+    <li><b>Roll-up summary on the parent</b> → the parent's automation runs, which may update children, which recalculates the roll-up…</li>
+  </ul>
+  <div class="callout tip"><span class="label">Prevention</span>
+    <p>Set same-record fields in <b>before</b> contexts (before-save flow or before trigger), so no extra DML is needed. Only act when a field actually changed (compare with <code>Trigger.oldMap</code> or <code>$Record__Prior</code>). In Apex, track processed record IDs in a static Set (Day 11).</p>
+  </div>
+</section>
+
+<!-- 03 -->
+<section id="approvals">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>Approval processes</h2></div>
+  <p>An approval process routes a record to one or more people who approve or reject it. Example: projects with a budget over ₹10,00,000 need the Delivery Head's approval.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th>What you configure</th></tr></thead>
+    <tbody>
+      <tr><td><b>Entry criteria</b></td><td>Which records can be submitted (Budget &gt; 1,000,000)</td></tr>
+      <tr><td><b>Initial submitters</b></td><td>Who may submit: owner, roles, groups</td></tr>
+      <tr><td><b>Record locking</b></td><td>Record is locked once submitted; only admins and the current approver can edit (configurable)</td></tr>
+      <tr><td><b>Approval steps</b></td><td>One or more steps, each with its own criteria and approver: a specific user, a queue, a related user field, or the submitter's <b>Manager</b> (standard field) or a custom hierarchy field</td></tr>
+      <tr><td><b>Multiple approvers</b></td><td>Unanimous (all must approve) or first response wins</td></tr>
+      <tr><td><b>Actions</b></td><td>On initial submission, each step's approval/rejection, final approval, final rejection and recall: field updates, email alerts, tasks, outbound messages</td></tr>
+      <tr><td><b>Recall</b></td><td>Let the submitter withdraw the request</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Approvers act from the record, the Approval Requests list, email replies (type APPROVE or REJECT, if enabled), or mobile.</li>
+    <li><b>Delegated approver</b> on the user record can approve on someone's behalf.</li>
+    <li>History shows in the <b>Approval History</b> related list; in SOQL it's <code>ProcessInstance</code>, <code>ProcessInstanceStep</code> and <code>ProcessInstanceWorkitem</code>.</li>
+    <li>Auto-submit with a flow or Apex (the <b>Submit for Approval</b> flow action or <code>Approval.process</code>). There's no native auto-submit inside the approval process itself.</li>
+    <li><b>Flow Approval Processes</b> (built on Flow Orchestration) are the modern alternative, with more flexible routing and parallel steps. Classic approvals are still widely used.</li>
+  </ul>
+</section>
+
+<!-- 04 -->
+<section id="dupes">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Duplicate management: matching rules and duplicate rules</h2></div>
+  <p>Two pieces work together. A <b>matching rule</b> defines <i>what counts as a duplicate</i>. A <b>duplicate rule</b> defines <i>what happens</i> when one is found.</p>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Matching rule</th><th>Duplicate rule</th></tr></thead>
+    <tbody>
+      <tr><td>Answers</td><td>"Are these two records the same?"</td><td>"What do we do about it?"</td></tr>
+      <tr><td>Configure</td><td>Fields and matching method: <b>Exact</b> or <b>Fuzzy</b> (handles typos, nicknames, abbreviations), with logic like (1 AND 2) OR 3</td><td>Object, which matching rule(s), conditions, who it applies to, and actions on create and on edit</td></tr>
+      <tr><td>Actions</td><td>N/A</td><td><b>Allow</b> (with an alert and/or report) or <b>Block</b></td></tr>
+      <tr><td>Standard ones</td><td>Standard rules for Accounts, Contacts, Leads</td><td>Standard rules for Accounts, Contacts, Leads</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Duplicate rules can compare <b>across objects</b>: a new Lead matched against existing Contacts.</li>
+    <li>"Report" action logs <b>Duplicate Record Sets</b> and <b>Duplicate Record Items</b>, so you can report on and merge them.</li>
+    <li>They run for UI, API, Apex and imports. Apex can choose to save anyway with <code>DMLOptions.DuplicateRuleHeader.allowSave</code> (example 3).</li>
+    <li>Custom objects support custom matching and duplicate rules too.</li>
+    <li>For data loads, a duplicate rule that blocks will fail those rows. Review results files, or temporarily adjust rules.</li>
+    <li><b>Merge</b>: Accounts, Contacts and Leads can be merged (up to 3 records at a time in the UI). Custom objects can't be merged natively.</li>
+  </ul>
+</section>
+
+<!-- 05 -->
+<section id="data">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Data import and export tools</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Data Import Wizard</th><th>Data Loader</th></tr></thead>
+    <tbody>
+      <tr><td>Where</td><td>In the browser (Setup)</td><td>Desktop app (also command line); dataloader.io is a web alternative</td></tr>
+      <tr><td>Records</td><td>Up to 50,000 per import</td><td>Up to 5 million (more with Bulk API jobs)</td></tr>
+      <tr><td>Objects</td><td>Accounts, Contacts, Leads, Solutions, Campaign Members, Person Accounts, custom objects</td><td>All objects that support the API</td></tr>
+      <tr><td>Operations</td><td>Insert, update, upsert</td><td>Insert, update, upsert, delete, hard delete, export, export all (includes deleted/archived)</td></tr>
+      <tr><td>Duplicate check</td><td>Built-in matching by name, email, Id or External ID</td><td>Use upsert on an External ID</td></tr>
+      <tr><td>Automation</td><td>Option to not trigger workflow/processes for some objects</td><td>Everything fires: triggers, flows, validation</td></tr>
+      <tr><td>Scheduling</td><td>No</td><td>Yes, through the command-line interface</td></tr>
+      <tr><td>Best for</td><td>Admins and business users doing small, simple loads</td><td>Large loads, migrations, deletes, repeatable jobs</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Data load best practices</h3>
+  <ul>
+    <li><b>Load parents first</b>: Users → Accounts → Contacts → Opportunities → children.</li>
+    <li><b>Use External IDs</b> to upsert and to link children to parents without knowing Salesforce IDs (CSV column like <code>Project__r.ERP_Project_Code__c</code>).</li>
+    <li><b>Bypass automation</b> during migrations with a custom permission (<code>$Permission.Bypass_Automation</code> in flows, validation rules and triggers), assigned temporarily to the migration user.</li>
+    <li><b>Bulk API</b> for large volumes; use <b>serial mode</b> or sort by parent ID when you get <code>UNABLE_TO_LOCK_ROW</code>.</li>
+    <li>Check Data Loader settings: batch size (200 for SOAP API, up to 10,000 for Bulk API), "Insert null values", time zone, and date formats.</li>
+    <li><b>Hard delete</b> skips the Recycle Bin and needs the "Bulk API Hard Delete" permission.</li>
+    <li>Always <b>export a backup</b> first and keep the success and error files.</li>
+    <li>Test in a sandbox with a sample, then full volume.</li>
+  </ul>
+  <h3>Other data tools</h3>
+  <ul>
+    <li><b>Data Export Service</b> (Setup → Data Export): weekly or monthly CSV backup of the whole org.</li>
+    <li><b>Mass Delete Records</b>, <b>Mass Transfer Records</b>, and the Recycle Bin (15 days).</li>
+    <li>Third-party tools like Workbench or Salesforce Inspector for quick queries and edits.</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section id="reports">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Reports</h2></div>
+  <h3>Report types: which data a report can see</h3>
+  <p>A report type defines the <b>primary object</b> and up to three related objects, plus which fields are available. Standard report types are created automatically; <b>custom report types</b> let you control objects, fields and the join.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Relationship option</th><th>Result</th><th>SQL analogy</th></tr></thead>
+    <tbody>
+      <tr><td>"Each A record must have at least one related B"</td><td>Only Projects that have Expenses</td><td>Inner join</td></tr>
+      <tr><td>"A records may or may not have related B"</td><td>All Projects, with Expenses if any</td><td>Left outer join</td></tr>
+    </tbody>
+  </table></div>
+  <p>To find Projects <b>without</b> Expenses, use a <b>cross filter</b>: "Projects without Expenses".</p>
+
+  <h3>Report formats</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Format</th><th>Shape</th><th>Use for</th></tr></thead>
+    <tbody>
+      <tr><td><b>Tabular</b></td><td>Simple list, like a spreadsheet</td><td>Exports, contact lists. Can't be used in most dashboard charts unless limited by row count</td></tr>
+      <tr><td><b>Summary</b></td><td>Rows grouped (up to 3 levels) with subtotals</td><td>Projects by Region with total budget</td></tr>
+      <tr><td><b>Matrix</b></td><td>Grouped by rows <b>and</b> columns, like a pivot table</td><td>Budget by Region × Status</td></tr>
+      <tr><td><b>Joined</b></td><td>Several blocks, each from its own report type, side by side</td><td>Projects and Cases for the same Accounts in one view</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Report features to know</h3>
+  <ul>
+    <li><b>Filters</b> with filter logic (1 AND (2 OR 3)), and <b>cross filters</b> (with / without related records).</li>
+    <li><b>Bucket fields</b>: group values into categories without a new field (Budget: Small &lt; 25k, Medium, Large).</li>
+    <li><b>Summary formulas</b>: calculations on grouped totals (e.g. % of total budget spent).</li>
+    <li><b>Row-level formula</b>: one per report, calculated per row (e.g. days until End Date).</li>
+    <li><b>Conditional formatting</b>, report <b>charts</b>, <b>subscriptions</b> (email on schedule or when conditions are met).</li>
+    <li><b>Historical trend reporting</b> and <b>reporting snapshots</b> (store report results in a custom object on a schedule) to see change over time.</li>
+    <li>The Lightning report view shows up to 2,000 rows; export for more.</li>
+  </ul>
+  <h3>Report security</h3>
+  <ul>
+    <li>Reports show only records and fields the <b>running user</b> can see (sharing and FLS).</li>
+    <li>Report <b>folders</b> control who can see the report itself: share with users, roles or groups as Viewer, Editor or Manager.</li>
+    <li>"Export Reports" is a separate permission. Remove it for users who shouldn't download data.</li>
+  </ul>
+</section>
+
+<!-- 07 -->
+<section id="dashboards">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>Dashboards</h2></div>
+  <ul>
+    <li>A dashboard shows <b>components</b> (bar, line, donut, funnel, gauge, metric, table, scatter), each powered by <b>one source report</b> (summary or matrix, or tabular with a row limit).</li>
+    <li><b>Dashboard filters</b> (up to 3) let viewers slice all components at once, e.g. by Region.</li>
+    <li>Dashboards refresh on demand or on a schedule; subscribers get an email snapshot.</li>
+  </ul>
+  <h3>Who is the dashboard "running as"?</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Type</th><th>Data shown</th><th>Use for</th></tr></thead>
+    <tbody>
+      <tr><td><b>Static</b> ("Run as specified user")</td><td>Everyone sees what that one user can see</td><td>Company-wide view, e.g. CEO's pipeline dashboard shared with all managers</td></tr>
+      <tr><td><b>Dynamic</b> ("Run as logged-in user")</td><td>Each viewer sees their own data</td><td>One "My Projects" dashboard for every PM instead of 20 copies</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="label">Static dashboards can leak data</span>
+    <p>If the running user is an admin, every viewer sees admin-level data in the components, even records they couldn't open themselves. Choose the running user carefully. Dynamic dashboards are limited in number per edition.</p>
+  </div>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Code examples</h2></div>
+
+  <h3>1. Seeing the order of execution in a debug log</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectTraceTrigger.trigger">
+// Temporary trigger to watch the order of execution. Delete after the lab.
+trigger ProjectTraceTrigger on Project__c (before insert, before update, after insert, after update) {
+    for (Project__c p : Trigger.new) {
+        System.debug(LoggingLevel.WARN, '>>> ' + Trigger.operationType
+            + ' | Id=' + p.Id                                  // null in BEFORE_INSERT
+            + ' | Priority=' + p.Priority__c                   // already set by the before-save flow (Day 5)
+            + ' | Status=' + p.Status__c);
+    }
+    if (Trigger.isBefore && Trigger.isUpdate) {
+        for (Project__c p : Trigger.new) {
+            Project__c old = Trigger.oldMap.get(p.Id);
+            if (p.Status__c != old.Status__c) {
+                System.debug(LoggingLevel.WARN, '>>> Status changed from ' + old.Status__c + ' to ' + p.Status__c);
+            }
+        }
+    }
+}
+// Open Developer Console, save a Project, then in the log filter by ">>>"
+// and look for FLOW_START_INTERVIEW, VALIDATION_RULE, CODE_UNIT_STARTED lines in order.
+  </script>
+  <p class="explain">In the log you'll see the before-save flow, then BEFORE_INSERT, then <code>VALIDATION_RULE</code> entries, then AFTER_INSERT, then after-save flow interviews. Reading logs like this is how you settle "which ran first?" arguments in a real project.</p>
+
+  <h3>2. Approvals from Apex: submit, approve, lock</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectApprovalService.cls">
+public with sharing class ProjectApprovalService {
+
+    // Submit a record into an approval process
+    public static Approval.ProcessResult submit(Id projectId, String comment) {
+        Approval.ProcessSubmitRequest req = new Approval.ProcessSubmitRequest();
+        req.setObjectId(projectId);
+        req.setComments(comment);
+        req.setSubmitterId(UserInfo.getUserId());
+        req.setProcessDefinitionNameOrId('Project_Budget_Approval'); // API name of the process
+        req.setSkipEntryCriteria(false);                              // respect entry criteria
+
+        Approval.ProcessResult result = Approval.process(req);
+        System.debug('Submitted: ' + result.isSuccess() + ', status: ' + result.getInstanceStatus());
+        return result;
+    }
+
+    // Approve or reject the pending work item for a record
+    public static void decide(Id projectId, Boolean approve, String comment) {
+        List<ProcessInstanceWorkitem> items = [
+            SELECT Id FROM ProcessInstanceWorkitem
+            WHERE ProcessInstance.TargetObjectId = :projectId
+              AND ProcessInstance.Status = 'Pending'
+            LIMIT 1
+        ];
+        if (items.isEmpty()) {
+            throw new AuraHandledException('This project has no pending approval.');
+        }
+        Approval.ProcessWorkitemRequest wr = new Approval.ProcessWorkitemRequest();
+        wr.setWorkitemId(items[0].Id);
+        wr.setAction(approve ? 'Approve' : 'Reject');   // 'Removed' = recall (admins/submitter)
+        wr.setComments(comment);
+        Approval.process(wr);
+    }
+
+    // Lock/unlock records without an approval process.
+    // Requires "Enable record locking and unlocking in Apex" in Process Automation Settings.
+    public static void freezeProjects(List<Id> ids) {
+        Approval.LockResult[] results = Approval.lock(ids, false);   // allOrNone = false
+        for (Approval.LockResult lr : results) {
+            if (!lr.isSuccess()) System.debug('Lock failed: ' + lr.getErrors()[0].getMessage());
+        }
+        System.debug('First is locked: ' + Approval.isLocked(ids[0]));
+    }
+}
+  </script>
+  <p class="explain"><code>Approval.process</code> also accepts a list for bulk submissions. Approval history lives in <code>ProcessInstance</code> (one per submission), <code>ProcessInstanceStep</code> (completed steps) and <code>ProcessInstanceWorkitem</code> (pending items).</p>
+
+  <h3>3. Duplicate rules in Apex</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="DuplicateHandling.apex">
+// A) Check for duplicates BEFORE saving, using the org's active duplicate rules
+Account candidate = new Account(Name = 'Acme Corporation', BillingCity = 'Jaipur');
+Datacloud.FindDuplicatesResult[] results =
+    Datacloud.FindDuplicates.findDuplicates(new List<SObject>{ candidate });
+
+for (Datacloud.DuplicateResult dr : results[0].getDuplicateResults()) {
+    System.debug('Rule: ' + dr.getDuplicateRule());
+    for (Datacloud.MatchResult mr : dr.getMatchResults()) {
+        for (Datacloud.MatchRecord rec : mr.getMatchRecords()) {
+            System.debug('Possible duplicate: ' + rec.getRecord().get('Name')
+                + ' (confidence ' + rec.getMatchConfidence() + ')');
+        }
+    }
+}
+
+// B) A normal insert fails if an active duplicate rule BLOCKS, or returns an alert error
+Database.SaveResult sr = Database.insert(candidate, false);
+if (!sr.isSuccess()) {
+    for (Database.Error err : sr.getErrors()) {
+        if (err instanceof Database.DuplicateError) {
+            System.debug('Duplicate detected: ' + err.getMessage());
+        }
+    }
+}
+
+// C) Save anyway when the rule's action is "Allow" (alert). Blocked rules still block.
+Database.DMLOptions dml = new Database.DMLOptions();
+dml.DuplicateRuleHeader.allowSave = true;
+dml.DuplicateRuleHeader.runAsCurrentUser = true;   // apply rules as the running user
+Database.SaveResult forced = Database.insert(candidate, dml);
+System.debug('Saved despite alert: ' + forced.isSuccess());
+  </script>
+  <p class="explain">Interview point: unlike the UI, Apex doesn't show a "Save anyway?" dialog. For duplicate rules set to Allow with an alert, Apex DML fails unless you set <code>allowSave = true</code>.</p>
+
+  <h3>4. Data Loader / Bulk API CSV with External ID relationships</h3>
+  <script type="text/plain" class="code" data-lang="plaintext" data-title="projects_upsert.csv (upsert on ERP_Project_Code__c)">
+ERP_Project_Code__c,Project_Title__c,Status__c,Region__c,Budget__c,Start_Date__c
+ERP-1001,CRM Revamp,In Progress,APAC,1500000,2026-11-01
+ERP-1002,Data Migration,Planned,EMEA,400000,2026-12-01
+ERP-1003,Service Console,Planned,APAC,250000,2027-01-15
+  </script>
+  <script type="text/plain" class="code" data-lang="plaintext" data-title="expenses_insert.csv (parent linked by External ID)">
+Name,Amount__c,Expense_Date__c,Status__c,Project__r.ERP_Project_Code__c
+Laptops,180000,2026-11-05,Approved,ERP-1001
+Cloud hosting,24000,2026-11-06,Submitted,ERP-1001
+Consultant fees,95000,2026-12-03,Submitted,ERP-1002
+  </script>
+  <p class="explain">The header <code>Project__r.ERP_Project_Code__c</code> tells the Bulk API to find the parent by its External ID. In the Data Loader UI, map the Project lookup and choose the External ID field. Upsert the parents first, then insert the children. Dates use <code>YYYY-MM-DD</code>.</p>
+
+  <h3>5. Running a report from Apex</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ReportRunner.apex">
+// Find the report by its unique name (never hardcode the Id)
+Report r = [SELECT Id FROM Report WHERE DeveloperName = 'Projects_by_Region' LIMIT 1];
+
+// Run synchronously; true = include detail rows
+Reports.ReportResults results = Reports.ReportManager.runReport(r.Id, true);
+
+// Grand totals live under the key 'T!T'
+Reports.ReportFactWithDetails grand =
+    (Reports.ReportFactWithDetails) results.getFactMap().get('T!T');
+System.debug('Grand total (first aggregate): ' + grand.getAggregates()[0].getLabel());
+
+// Each grouping: label plus its own fact map key ('0!T', '1!T', ...)
+for (Reports.GroupingValue g : results.getGroupingsDown().getGroupings()) {
+    Reports.ReportFact fact = results.getFactMap().get(g.getKey() + '!T');
+    System.debug(g.getLabel() + ' -> ' + fact.getAggregates()[0].getLabel());
+}
+  </script>
+  <p class="explain">Reports run in Apex respect the running user's access. For heavy reports use <code>runAsyncReport</code>. Often a plain aggregate SOQL query is simpler for code:</p>
+  <script type="text/plain" class="code" data-lang="sql" data-title="SummaryWithSoql.soql">
+-- Same as a summary report: projects and budget by Region, with a grand total row
+SELECT Region__c, COUNT(Id) projects, SUM(Budget__c) totalBudget
+FROM Project__c
+GROUP BY ROLLUP(Region__c)
+
+-- Matrix-like: Region x Status
+SELECT Region__c, Status__c, SUM(Budget__c) totalBudget
+FROM Project__c
+GROUP BY CUBE(Region__c, Status__c)
+  </script>
+</section>
+
+<!-- 09 -->
+<section id="lab">
+  <div class="sechead"><span class="label">09 · Hands-on (about 2 hours)</span><h2>Lab: trace, approve, dedupe, load and report</h2></div>
+  <ol class="steps">
+    <li><b>Trace the order of execution.</b> Deploy the trace trigger (example 1). Open Developer Console, set the Workflow and Validation log levels to Info, save a Project, and find the before-save flow, before trigger, validation rules, after trigger and after-save flow in the log. Write the order in your notes. Then delete the trigger.</li>
+    <li><b>Approval process.</b> On Project: "Project Budget Approval". Entry criteria Budget &gt; 1,000,000. Approver: the submitter's Manager (set Priya's Manager to the Delivery Head user). Initial submission: field update Status = Pending Approval (add the picklist value), record locked. Final approval: Status = In Progress. Final rejection: Status = Planned, email alert to owner. Allow recall.</li>
+    <li><b>Approve from Apex.</b> Deploy <code>ProjectApprovalService</code>. Submit a project from Execute Anonymous, approve it as the manager (Login As), and query <code>ProcessInstance</code> and <code>ProcessInstanceStep</code>.</li>
+    <li><b>Duplicate management.</b> Create a matching rule on Project: Project Title (Fuzzy) AND Region (Exact). Activate it. Create a duplicate rule: on create, Allow with alert and report; on edit, Block. Test in the UI, then with example 3.</li>
+    <li><b>Data Loader.</b> Install Data Loader. Export all Projects as a backup. Upsert the projects CSV on ERP_Project_Code__c, then insert the expenses CSV using the External ID relationship. Check the success and error files.</li>
+    <li><b>Bypass for loads.</b> Create custom permission <code>Bypass_Automation</code>. Add it as an entry condition to one flow and one validation rule. Assign it to yourself, reload, and confirm automation was skipped. Remove it again.</li>
+    <li><b>Custom report type.</b> "Projects with or without Expenses". Then build:
+      <ul>
+        <li>A summary report grouped by Region with Sum of Budget and a bucket field Budget Size (Small, Medium, Large).</li>
+        <li>A matrix report: Region × Status, Sum of Budget, with conditional formatting.</li>
+        <li>A report with a cross filter "Projects without Expenses".</li>
+        <li>A joined report: Projects block + Project Assignments block.</li>
+        <li>A row-level formula "Days to End" (<code>End_Date__c - TODAY()</code>).</li>
+      </ul>
+    </li>
+    <li><b>Dashboard.</b> "Project Portfolio": donut by Status, bar by Region, metric Total Budget, table of top 10 projects by budget. Add a Region dashboard filter.</li>
+    <li><b>Dynamic dashboard.</b> Save a copy as "My Projects", set to Run as logged-in user, and compare what Priya and Ravi see.</li>
+    <li><b>Apex report.</b> Run example 5 against your summary report and compare its totals with the aggregate SOQL.</li>
+  </ol>
+</section>
+
+<!-- 10 -->
+<section id="interview">
+  <div class="sechead"><span class="label">10 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <p>Answer out loud first, then open the model answer. Aim for 30–60 seconds per answer.</p>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 11 -->
+<section id="recap">
+  <div class="sechead"><span class="label">11 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Saying validation rules run before before-triggers. They run after.</li>
+    <li>Saying before-save flows run after before-triggers. They run before.</li>
+    <li>Forgetting duplicate rules sit between validation and the save, and a block stops after triggers.</li>
+    <li>Thinking emails or async jobs run if the transaction later fails. They run only after commit.</li>
+    <li>Forgetting a roll-up makes the parent go through its own save, firing its automation.</li>
+    <li>Claiming validation rules re-run after a workflow field update. They don't; update triggers do, once.</li>
+    <li>Using Import Wizard for 200,000 records or for delete operations.</li>
+    <li>Using a static dashboard with an admin running user for everyone.</li>
+    <li>Expecting Apex to "save anyway" past a duplicate alert without <code>allowSave</code>.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>Order of execution</b>Before-flows, before-triggers, validation, duplicates, save, after-triggers, rules, after-flows, roll-ups, commit, post-commit.</div>
+    <div><b>Re-runs</b>Workflow field updates re-fire update triggers once; after-save updates start a new cycle.</div>
+    <div><b>Approvals</b>Entry criteria, steps, approvers, actions, locking, recall. Apex: Approval.process.</div>
+    <div><b>Duplicates</b>Matching rule = what's a duplicate. Duplicate rule = allow/alert/report or block.</div>
+    <div><b>Data tools</b>Import Wizard ≤ 50k, simple. Data Loader ≤ 5M, all objects, delete, CLI.</div>
+    <div><b>Loads</b>Parents first, External IDs, bypass permission, backup, Bulk API, serial mode for locks.</div>
+    <div><b>Reports</b>Report types (inner/outer), tabular/summary/matrix/joined, buckets, cross filters.</div>
+    <div><b>Dashboards</b>One source report per component. Static vs dynamic running user. Filters.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 7)</span>
+    <p>Sales Cloud and Service Cloud for admins, plus your Week 1 review. Re-answer the questions from Days 1–6 before moving to Apex in Week 2.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const pre = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  pre.appendChild(code); fig.append(cap, pre); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+const QA = [
+ ["Basic","Walk me through the order of execution.",
+  `<ol><li>Load record, apply new values, system validation</li><li>Before-save flows</li><li>Before triggers</li><li>System validation again and custom validation rules</li><li>Duplicate rules</li><li>Save (no commit)</li><li>After triggers</li><li>Assignment rules, auto-response rules</li><li>Workflow rules (field updates re-run update triggers once)</li><li>Escalation rules, processes, after-save flows</li><li>Entitlement rules</li><li>Roll-up summaries and cross-object updates (parent saves too)</li><li>Criteria-based sharing</li><li>Commit</li><li>Post-commit: emails, async Apex, flow async paths</li></ol>`],
+ ["Basic","Which runs first: a validation rule or a before trigger?",
+  `<p>The before trigger. Before-save flows run first, then before triggers, then custom validation rules. So a before trigger can set or correct values, and validation rules check the final values, including what the trigger set.</p>`],
+ ["Basic","What's the difference between a matching rule and a duplicate rule?",
+  `<p>A matching rule defines how to identify duplicates: which fields to compare and whether matching is exact or fuzzy. A duplicate rule uses one or more matching rules and decides what happens when a duplicate is found: allow with an alert and/or report, or block, separately for create and edit.</p>`],
+ ["Basic","Data Import Wizard vs Data Loader?",
+  `<p>Import Wizard is browser-based, up to 50,000 records, supports a limited set of objects, insert/update/upsert, with built-in duplicate matching. Data Loader is a desktop and command-line tool for up to 5 million records, all API objects, and supports delete, hard delete, export and scheduled jobs.</p>`],
+ ["Basic","What are the four report formats?",
+  `<p>Tabular (a simple list), Summary (grouped rows with subtotals), Matrix (grouped by rows and columns, like a pivot), and Joined (multiple blocks from different report types in one report).</p>`],
+ ["Intermediate","When do triggers fire twice in one save?",
+  `<p>When a workflow field update fires: the record is updated again and before and after update triggers run once more. Also, when an after-save flow or an after trigger updates the same record, a new save cycle starts and everything runs again for that update. Roll-up summaries make the parent record run through its own save cycle.</p>`],
+ ["Intermediate","Why are emails or future methods not sent when a transaction fails?",
+  `<p>Emails, @future and Queueable jobs and flow async paths are post-commit actions. They're queued during the transaction but only sent or started after a successful commit. If anything fails before commit, the whole transaction rolls back and they never run.</p>`],
+ ["Intermediate","Explain the parts of an approval process.",
+  `<p>Entry criteria, initial submitters, record locking, one or more approval steps with criteria and approvers (user, queue, related user field or manager hierarchy), unanimous or first-response for multiple approvers, and actions for initial submission, each step, final approval, final rejection and recall (field updates, email alerts, tasks, outbound messages).</p>`],
+ ["Intermediate","How do you load child records without knowing parent Salesforce IDs?",
+  `<p>Put an External ID on the parent. Upsert the parents on that External ID, then load the children with a relationship column like <code>Project__r.ERP_Project_Code__c</code> (or map the lookup to the External ID in Data Loader). Salesforce resolves the parent during the load.</p>`],
+ ["Intermediate","Static vs dynamic dashboards?",
+  `<p>A static dashboard runs as one specified user, so every viewer sees that user's data. A dynamic dashboard runs as the logged-in user, so each viewer sees only their own data. Dynamic dashboards replace many per-person copies but are limited in number per edition.</p>`],
+ ["Intermediate","How do you report on records that have no related records?",
+  `<p>Use a cross filter: e.g. "Projects without Expenses". A custom report type set to "may or may not have related records" gives an outer join, but the cross filter is what isolates records with none.</p>`],
+ ["Advanced","Do duplicate rules apply in Apex, and how do you handle them?",
+  `<p>Yes. A blocking rule makes DML fail; an alert rule also fails DML in Apex because there's no UI dialog. Check <code>Database.DuplicateError</code> in SaveResults. To save despite an alert, set <code>DMLOptions.DuplicateRuleHeader.allowSave = true</code>. To check before saving, call <code>Datacloud.FindDuplicates.findDuplicates()</code>.</p>`],
+ ["Advanced","How do you submit and approve records from Apex?",
+  `<p>Use <code>Approval.ProcessSubmitRequest</code> with the record Id, comments and optionally a process name, then <code>Approval.process()</code>. To approve or reject, query <code>ProcessInstanceWorkitem</code> for the record and use <code>Approval.ProcessWorkitemRequest</code> with action Approve, Reject or Removed. <code>Approval.lock()</code> and <code>unlock()</code> lock records directly when enabled in Process Automation Settings.</p>`],
+ ["Advanced","Your data migration of 2 million records keeps failing with UNABLE_TO_LOCK_ROW. What do you do?",
+  `<p>Records are competing for locks on the same parent, often from data skew or roll-ups. Sort the file by parent Id so batches don't overlap, use Bulk API serial mode for the problem subset, reduce batch size, bypass non-essential automation with a custom permission, defer roll-up recalculation, and retry failures from the error file.</p>`],
+ ["Scenario","A field set by a before-save flow keeps getting overwritten. Where do you look?",
+  `<p>In the order of execution: before triggers run after before-save flows and could overwrite it; a workflow field update or an after-save flow could change it later; another before-save flow with a later trigger order could also set it. Check Flow Trigger Explorer and the debug log to see which automation touches the field last, then give one tool ownership of it.</p>`],
+ ["Scenario","Marketing wants to import 30,000 leads from an event without creating duplicates. How?",
+  `<p>Make sure Lead matching and duplicate rules are active, including Lead-to-Contact matching. Use Data Import Wizard (under 50,000, Leads are supported) with matching by email, or Data Loader upsert on an External ID like Event_Registration_Id__c. Test a sample in a sandbox, review the duplicate report, and assign via lead assignment rules.</p>`],
+ ["Scenario","Twenty project managers each want a dashboard of their own projects. How do you build it?",
+  `<p>One dynamic dashboard set to "Run as logged-in user", with source reports filtered to "My projects" or relying on sharing. Each manager sees only their data. Add a dashboard filter for Region or Status, schedule subscriptions, and keep it in a folder shared with the Project Manager role.</p>`]
+];
+const host = document.getElementById('qa');
+QA.forEach(([lvl, q, a], i) => {
+  const d = document.createElement('details'); d.className = 'qa'; d.id = 'q' + (i + 1);
+  d.innerHTML = `<summary><span class="n">Q${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+  host.appendChild(d);
+});
+document.getElementById('openAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

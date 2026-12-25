@@ -1,0 +1,717 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 13: Batch &amp; Schedulable Apex</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 13 contents</span>
+  <a href="#batch"><span>01</span>Batch Apex basics</a>
+  <a href="#start"><span>02</span>QueryLocator vs Iterable</a>
+  <a href="#stateful"><span>03</span>State, callouts &amp; errors</a>
+  <a href="#queue"><span>04</span>Flex Queue &amp; chaining</a>
+  <a href="#schedule"><span>05</span>Schedulable &amp; cron</a>
+  <a href="#choose"><span>06</span>Choosing an async tool</a>
+  <a href="#code"><span>07</span>Code examples</a>
+  <a href="#bugs"><span>08</span>Spot the bug</a>
+  <a href="#lab"><span>09</span>Hands-on lab</a>
+  <a href="#interview"><span>10</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>11</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 2 · Apex core</span>
+  <h1>Day 13: Batch &amp; Schedulable Apex</h1>
+  <p class="lede">Batch Apex processes millions of records by splitting them into chunks, each in its own transaction. Schedulable Apex runs code at set times. Together they power nightly cleanups, recalculations, archiving and integrations. Interviewers ask about the three methods, scope size, Database.Stateful, the Flex Queue and cron expressions.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can write a Batch class from memory and explain what each method does.</div>
+    <div><b>You can design</b>Stateful batches with error reporting, callouts and chaining.</div>
+    <div><b>You can schedule</b>Jobs with cron expressions and test both batch and scheduled code.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="batch">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>Batch Apex basics</h2></div>
+  <p>Batch Apex implements <code>Database.Batchable</code> with three methods. Salesforce calls them for you.</p>
+  <div class="flow"><span>start(): gather the records</span><i>▸</i><span>execute(): process chunk 1</span><i>▸</i><span>execute(): chunk 2 …</span><i>▸</i><span class="end">finish(): wrap up</span></div>
+  <script type="text/plain" class="code" data-lang="java" data-title="Shape of a Batch class">
+public class ArchiveProjectsBatch implements Database.Batchable<SObject> {
+
+    // 1. Runs once: return the records to process
+    public Database.QueryLocator start(Database.BatchableContext bc) {
+        return Database.getQueryLocator('SELECT Id FROM Project__c WHERE Status__c = \'Completed\'');
+    }
+
+    // 2. Runs once per chunk (scope), each in its own transaction
+    public void execute(Database.BatchableContext bc, List<SObject> scope) {
+        // process up to 'scope size' records here
+    }
+
+    // 3. Runs once at the end: notify, log, chain the next job
+    public void finish(Database.BatchableContext bc) {
+    }
+}
+// Id jobId = Database.executeBatch(new ArchiveProjectsBatch(), 200);   // scope size 200
+  </script>
+  <div class="tbl"><table>
+    <thead><tr><th>Fact</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td>Scope size</td><td>Default <b>200</b>, minimum 1, maximum <b>2,000</b> with a QueryLocator</td></tr>
+      <tr><td>Transactions</td><td>start, each execute, and finish are <b>separate transactions</b>, each with fresh async limits</td></tr>
+      <tr><td>Failure</td><td>If one execute fails, only that chunk rolls back; other chunks stay committed</td></tr>
+      <tr><td>Concurrency</td><td>Up to <b>5</b> batch jobs active (queued or processing) at once; more wait in the Flex Queue</td></tr>
+      <tr><td>Order</td><td>Chunks are processed in order of the query, but don't rely on it for business logic</td></tr>
+      <tr><td>Static variables</td><td>Reset in every transaction; use <code>Database.Stateful</code> to keep instance variables</td></tr>
+      <tr><td>Not allowed</td><td>Calling <code>@future</code> methods from a batch</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 02 -->
+<section id="start">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>QueryLocator vs Iterable</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th><code>Database.QueryLocator</code></th><th><code>Iterable&lt;T&gt;</code></th></tr></thead>
+    <tbody>
+      <tr><td>Records</td><td>Up to <b>50 million</b></td><td>Limited by normal limits (e.g. 50,000 SOQL rows)</td></tr>
+      <tr><td>Source</td><td>One SOQL query</td><td>Anything: a list you build, several queries, an API's pages, a custom iterator</td></tr>
+      <tr><td>Max scope</td><td>2,000</td><td>No fixed maximum, but keep it practical</td></tr>
+      <tr><td>Use when</td><td>The data is a simple query, especially large volumes</td><td>Complex sources or logic that a single query can't express</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Keep the start query <b>selective</b> (Day 9) and select only fields execute needs.</li>
+    <li>Records are read by the query locator in chunks, so an execute may see field values changed since the job started. Re-check conditions in execute if it matters.</li>
+  </ul>
+</section>
+
+<!-- 03 -->
+<section id="stateful">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>State, callouts and error handling</h2></div>
+  <h3>Database.Stateful</h3>
+  <ul>
+    <li>Without it, instance variables reset for every execute. With <code>implements Database.Batchable&lt;SObject&gt;, Database.Stateful</code>, instance variables keep their values across all chunks: counters, error lists, totals.</li>
+    <li>The state is serialized between transactions, so keep it small (counts and short messages, not lists of whole records).</li>
+    <li>Static variables are never kept, Stateful or not.</li>
+  </ul>
+  <h3>Callouts</h3>
+  <ul>
+    <li>Add <code>Database.AllowsCallouts</code>. Up to 100 callouts per execute (and per start/finish).</li>
+    <li>Lower the scope size so each chunk's callouts fit in time limits (e.g. scope 50 for one callout per record).</li>
+  </ul>
+  <h3>Errors</h3>
+  <ul>
+    <li>Use <code>Database.update(scope, false)</code> inside execute so one bad record doesn't fail the chunk; record failures in Stateful variables or an error object.</li>
+    <li>Implement <code>Database.RaisesPlatformEvents</code> to have Salesforce publish a <b>BatchApexErrorEvent</b> whenever an execute throws an unhandled exception (even limit errors). Subscribe with a trigger to log or retry the failed chunk's record Ids.</li>
+    <li>Monitor with <code>AsyncApexJob</code>: <code>TotalJobItems</code>, <code>JobItemsProcessed</code>, <code>NumberOfErrors</code>, <code>ExtendedStatus</code>.</li>
+  </ul>
+</section>
+
+<!-- 04 -->
+<section id="queue">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>The Apex Flex Queue and chaining</h2></div>
+  <ul>
+    <li>When you call <code>Database.executeBatch</code> and 5 batches are already active, the job waits in the <b>Apex Flex Queue</b> with status <b>Holding</b>. Up to 100 jobs can wait there.</li>
+    <li>Admins can reorder held jobs in Setup → Apex Flex Queue; code can use <code>System.FlexQueue.moveJobToFront(jobId)</code>.</li>
+    <li><b>Chain batches</b> by calling <code>Database.executeBatch</code> in <code>finish()</code>: e.g. archive projects, then archive their expenses.</li>
+    <li>A batch's execute can enqueue <b>one Queueable</b> per execute; it can't call <code>@future</code>.</li>
+    <li><b>Don't start batches from triggers</b>: a data load would try to start one per chunk of 200 and fill the queue. Use a flag field plus a scheduled batch, or a Queueable.</li>
+  </ul>
+</section>
+
+<!-- 05 -->
+<section id="schedule">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Schedulable Apex and cron expressions</h2></div>
+  <script type="text/plain" class="code" data-lang="java" data-title="Shape of a Schedulable class">
+public class NightlyArchiveScheduler implements Schedulable {
+    public void execute(SchedulableContext sc) {
+        Database.executeBatch(new ArchiveProjectsBatch(), 200);   // usually: start a batch or queueable
+    }
+}
+// Schedule it (seconds minutes hours day-of-month month day-of-week [year])
+// Id cronId = System.schedule('Nightly archive 2 AM', '0 0 2 * * ?', new NightlyArchiveScheduler());
+  </script>
+  <h3>Cron expression fields</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Position</th><th>Field</th><th>Values</th><th>Special characters</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td>Seconds</td><td>0–59</td><td>none</td></tr>
+      <tr><td class="n">2</td><td>Minutes</td><td>0–59</td><td>none</td></tr>
+      <tr><td class="n">3</td><td>Hours</td><td>0–23</td><td><code>, - * /</code></td></tr>
+      <tr><td class="n">4</td><td>Day of month</td><td>1–31</td><td><code>, - * ? / L W</code></td></tr>
+      <tr><td class="n">5</td><td>Month</td><td>1–12 or JAN–DEC</td><td><code>, - * /</code></td></tr>
+      <tr><td class="n">6</td><td>Day of week</td><td>1–7 (1 = Sunday) or SUN–SAT</td><td><code>, - * ? / L #</code></td></tr>
+      <tr><td class="n">7</td><td>Year (optional)</td><td>1970–2099</td><td><code>, - * /</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Cron</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>0 0 2 * * ?</code></td><td>Every day at 2:00 AM</td></tr>
+      <tr><td><code>0 30 8 ? * MON-FRI</code></td><td>Weekdays at 8:30 AM</td></tr>
+      <tr><td><code>0 0 0 1 * ?</code></td><td>Midnight on the 1st of every month</td></tr>
+      <tr><td><code>0 0 18 L * ?</code></td><td>6 PM on the last day of every month</td></tr>
+      <tr><td><code>0 0 9 ? * 2#1</code></td><td>9 AM on the first Monday of every month</td></tr>
+      <tr><td><code>0 0 * * * ?</code></td><td>Every hour, on the hour</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Exactly one of day-of-month and day-of-week must be <code>?</code> ("no specific value").</li>
+    <li>Times use the <b>time zone of the user who scheduled</b> the job.</li>
+    <li>The minimum interval with cron is one hour per scheduled job; for more frequent runs, schedule several jobs at different minutes (each counts toward the limit) or self-reschedule.</li>
+    <li>Up to <b>100</b> scheduled Apex jobs at once in an org.</li>
+    <li>Scheduled Apex can't make callouts directly; start a Queueable or batch with callouts.</li>
+    <li>Other options: Setup → Apex Classes → <b>Schedule Apex</b> (simple daily/weekly UI), and <code>System.scheduleBatch(batch, name, minutesFromNow, scope)</code> to run a batch once after a delay.</li>
+    <li>A scheduled class can't be changed or deployed while scheduled, unless the org enables "Allow deployments of components when corresponding Apex jobs are pending or in progress" (Deployment Settings). Otherwise, abort, deploy, reschedule.</li>
+    <li>Find and stop jobs via <code>CronTrigger</code> / <code>CronJobDetail</code> and <code>System.abortJob</code>, or Setup → Scheduled Jobs.</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section id="choose">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Choosing the right async tool</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Need</th><th>Use</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Callout from a trigger for a few records</td><td>Queueable</td><td>Job Id, AllowsCallouts, finalizer retries</td></tr>
+      <tr><td>Tiny fire-and-forget task with primitive data</td><td>@future</td><td>Least code</td></tr>
+      <tr><td>Steps that must run in sequence</td><td>Chained Queueables</td><td>One child per job enforces order</td></tr>
+      <tr><td>Thousands to millions of records</td><td>Batch Apex</td><td>Chunks with fresh limits, up to 50M records</td></tr>
+      <tr><td>Run at a specific time or recurring</td><td>Schedulable (starting a Batch/Queueable)</td><td>Cron timing</td></tr>
+      <tr><td>Admin-maintained nightly update, modest volume</td><td>Schedule-triggered flow</td><td>No code</td></tr>
+      <tr><td>Decoupled, event-driven processing</td><td>Platform events (Day 19)</td><td>Publisher and subscriber independent</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"Queueable is my default for async work, Batch when the volume needs chunking up to millions of records, and Schedulable only to decide when something starts, usually a batch. I use Database.Stateful for counters and error summaries, keep scope small when there are callouts, and add BatchApexErrorEvent handling so failures don't go unnoticed."</p>
+  </div>
+</section>
+
+<!-- 07 -->
+<section id="code">
+  <div class="sechead"><span class="label">07 · Developer</span><h2>Code examples</h2></div>
+
+  <h3>1. A stateful batch with partial success and a summary</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ArchiveProjectsBatch.cls">
+public class ArchiveProjectsBatch implements Database.Batchable<SObject>, Database.Stateful,
+                                             Database.RaisesPlatformEvents {
+
+    private Date cutoff;
+    // Stateful: these survive across execute() transactions
+    private Integer processed = 0;
+    private Integer failed = 0;
+    private List<String> errors = new List<String>();
+
+    public ArchiveProjectsBatch(Integer olderThanDays) {
+        this.cutoff = Date.today().addDays(-olderThanDays);
+    }
+
+    public Database.QueryLocator start(Database.BatchableContext bc) {
+        // Bind variables work in getQueryLocator strings too
+        return Database.getQueryLocator([
+            SELECT Id, Status__c, End_Date__c
+            FROM Project__c
+            WHERE Status__c = 'Completed' AND End_Date__c < :cutoff AND Is_Archived__c = false
+        ]);
+    }
+
+    public void execute(Database.BatchableContext bc, List<Project__c> scope) {
+        for (Project__c p : scope) {
+            p.Is_Archived__c = true;
+        }
+        Database.SaveResult[] results = Database.update(scope, false);   // partial success
+        for (Integer i = 0; i < results.size(); i++) {
+            if (results[i].isSuccess()) {
+                processed++;
+            } else {
+                failed++;
+                if (errors.size() < 50) {                                  // keep state small
+                    errors.add(scope[i].Id + ': ' + results[i].getErrors()[0].getMessage());
+                }
+            }
+        }
+    }
+
+    public void finish(Database.BatchableContext bc) {
+        AsyncApexJob job = [SELECT Status, NumberOfErrors, TotalJobItems, CreatedBy.Email
+                            FROM AsyncApexJob WHERE Id = :bc.getJobId()];
+
+        String summary = 'Archived ' + processed + ' projects, ' + failed + ' failed, '
+                       + job.NumberOfErrors + ' chunk errors out of ' + job.TotalJobItems + ' chunks.';
+        if (!errors.isEmpty()) summary += '\n' + String.join(errors, '\n');
+
+        Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
+        mail.setToAddresses(new List<String>{ job.CreatedBy.Email });
+        mail.setSubject('Project archive: ' + job.Status);
+        mail.setPlainTextBody(summary);
+        Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
+
+        // Chain the next step: archive the expenses of archived projects
+        Database.executeBatch(new ArchiveExpensesBatch(), 500);
+    }
+}
+// Run: Database.executeBatch(new ArchiveProjectsBatch(365), 200);
+  </script>
+  <p class="explain">Add an <code>Is_Archived__c</code> checkbox to Project. <code>ArchiveExpensesBatch</code> is the next link you'll write in the lab. In Developer Edition, outbound email may be limited; logging to <code>Error_Log__c</code> works too.</p>
+
+  <h3>2. Handling unhandled chunk failures with BatchApexErrorEvent</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="BatchApexErrorTrigger.trigger">
+// Fires when an execute() in a batch implementing Database.RaisesPlatformEvents throws,
+// including limit exceptions that a try/catch can't catch
+trigger BatchApexErrorTrigger on BatchApexErrorEvent (after insert) {
+    List<Error_Log__c> logs = new List<Error_Log__c>();
+    for (BatchApexErrorEvent evt : Trigger.new) {
+        logs.add(new Error_Log__c(
+            Flow_Name__c = 'Batch ' + evt.AsyncApexJobId,
+            Message__c   = (evt.ExceptionType + ': ' + evt.Message
+                           + '\nRecords in failed chunk: ' + evt.JobScope).left(32000)
+        ));
+    }
+    insert logs;
+}
+  </script>
+  <p class="explain"><code>JobScope</code> lists the record Ids of the failed chunk, so a retry job can reprocess exactly those records.</p>
+
+  <h3>3. A batch with callouts and a small scope</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="PmoNightlySyncBatch.cls">
+public class PmoNightlySyncBatch implements Database.Batchable<SObject>, Database.AllowsCallouts {
+
+    public Database.QueryLocator start(Database.BatchableContext bc) {
+        return Database.getQueryLocator([
+            SELECT Id, Name, Project_Title__c, Budget__c
+            FROM Project__c WHERE Synced_To_PMO__c = false
+        ]);
+    }
+
+    // Started with a small scope (e.g. 50): one bulk callout per chunk
+    public void execute(Database.BatchableContext bc, List<Project__c> scope) {
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint('callout:PMO_System/projects/bulk');
+        req.setMethod('POST');
+        req.setHeader('Content-Type', 'application/json');
+        req.setBody(JSON.serialize(scope));
+        HttpResponse res = new Http().send(req);       // callout BEFORE any DML
+
+        if (res.getStatusCode() < 300) {
+            for (Project__c p : scope) {
+                p.Synced_To_PMO__c = true;
+                p.Last_Sync__c = System.now();
+            }
+            update scope;
+        } else {
+            insert new Error_Log__c(Flow_Name__c = 'PmoNightlySyncBatch',
+                                    Message__c = 'Chunk failed: ' + res.getStatusCode() + ' ' + res.getBody());
+        }
+    }
+
+    public void finish(Database.BatchableContext bc) {}
+}
+// Database.executeBatch(new PmoNightlySyncBatch(), 50);
+  </script>
+
+  <h3>4. An Iterable batch for a custom data source</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="RegionReminderBatch.cls">
+// Processes a list built in code instead of a single query
+public class RegionReminderBatch implements Database.Batchable<String> {
+
+    public Iterable<String> start(Database.BatchableContext bc) {
+        List<String> regions = new List<String>();
+        for (AggregateResult ar : [SELECT Region__c r FROM Project__c
+                                   WHERE Status__c = 'In Progress' AND End_Date__c = NEXT_N_DAYS:7
+                                   GROUP BY Region__c]) {
+            regions.add((String) ar.get('r'));
+        }
+        return regions;
+    }
+
+    public void execute(Database.BatchableContext bc, List<String> scope) {
+        List<Task> tasks = new List<Task>();
+        for (Project__c p : [SELECT Id, OwnerId, Name FROM Project__c
+                             WHERE Region__c IN :scope AND Status__c = 'In Progress'
+                               AND End_Date__c = NEXT_N_DAYS:7]) {
+            tasks.add(new Task(Subject = 'Project ends this week: ' + p.Name,
+                               WhatId = p.Id, OwnerId = p.OwnerId, ActivityDate = Date.today()));
+        }
+        insert tasks;
+    }
+
+    public void finish(Database.BatchableContext bc) {}
+}
+// Database.executeBatch(new RegionReminderBatch(), 1);   // one region per chunk
+  </script>
+
+  <h3>5. Scheduling: cron, scheduleBatch and self-describing jobs</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="NightlyArchiveScheduler.cls">
+public class NightlyArchiveScheduler implements Schedulable {
+
+    public static final String JOB_NAME = 'Nightly project archive';
+    public static final String CRON = '0 0 2 * * ?';     // 2:00 AM every day
+
+    public void execute(SchedulableContext sc) {
+        Database.executeBatch(new ArchiveProjectsBatch(365), 200);
+    }
+
+    // Helper so admins can (re)schedule from Execute Anonymous with one line
+    public static Id scheduleIt() {
+        for (CronTrigger ct : [SELECT Id FROM CronTrigger WHERE CronJobDetail.Name = :JOB_NAME]) {
+            System.abortJob(ct.Id);                       // avoid duplicates
+        }
+        return System.schedule(JOB_NAME, CRON, new NightlyArchiveScheduler());
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="SchedulingAndMonitoring.apex">
+// Schedule the nightly job
+Id cronId = NightlyArchiveScheduler.scheduleIt();
+
+// Run a batch ONCE, 30 minutes from now, scope 100
+System.scheduleBatch(new PmoNightlySyncBatch(), 'One-off PMO sync', 30, 100);
+
+// What's scheduled, and when does it run next?
+for (CronTrigger ct : [SELECT Id, CronJobDetail.Name, CronExpression, State, NextFireTime, PreviousFireTime
+                       FROM CronTrigger ORDER BY NextFireTime]) {
+    System.debug(ct.CronJobDetail.Name + ' | ' + ct.CronExpression + ' | next: ' + ct.NextFireTime);
+}
+
+// Progress of running batches
+for (AsyncApexJob j : [SELECT ApexClass.Name, Status, JobItemsProcessed, TotalJobItems, NumberOfErrors
+                       FROM AsyncApexJob WHERE JobType = 'BatchApex' AND CreatedDate = TODAY]) {
+    System.debug(j.ApexClass.Name + ': ' + j.JobItemsProcessed + '/' + j.TotalJobItems
+                 + ' chunks, errors ' + j.NumberOfErrors + ', ' + j.Status);
+}
+
+// Jobs waiting in the Flex Queue
+for (AsyncApexJob j : [SELECT Id, ApexClass.Name FROM AsyncApexJob WHERE Status = 'Holding']) {
+    System.debug('Holding: ' + j.ApexClass.Name);
+}
+  </script>
+
+  <h3>6. Testing batch and scheduled Apex</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ArchiveProjectsBatchTest.cls">
+@isTest
+private class ArchiveProjectsBatchTest {
+
+    @testSetup
+    static void data() {
+        List<Project__c> projects = new List<Project__c>();
+        for (Integer i = 0; i < 150; i++) {          // fits in ONE execute: tests run only one chunk
+            projects.add(new Project__c(Project_Title__c = 'Old ' + i, Status__c = 'Completed',
+                Start_Date__c = Date.today().addYears(-3), End_Date__c = Date.today().addYears(-2)));
+        }
+        projects.add(new Project__c(Project_Title__c = 'Recent', Status__c = 'Completed',
+            Start_Date__c = Date.today().addDays(-30), End_Date__c = Date.today().addDays(-10)));
+        TriggerHandler.bypass('ProjectTriggerHandler');
+        insert projects;
+    }
+
+    @isTest
+    static void archivesOnlyOldCompletedProjects() {
+        Test.startTest();
+        Database.executeBatch(new ArchiveProjectsBatch(365), 200);
+        Test.stopTest();                              // start, execute and finish all run here
+
+        Assert.areEqual(150, [SELECT COUNT() FROM Project__c WHERE Is_Archived__c = true]);
+        Assert.areEqual(1,   [SELECT COUNT() FROM Project__c WHERE Is_Archived__c = false]);
+    }
+
+    @isTest
+    static void schedulerSchedulesAndRuns() {
+        Test.startTest();
+        Id cronId = NightlyArchiveScheduler.scheduleIt();
+        Test.stopTest();                              // the scheduled execute runs here
+
+        CronTrigger ct = [SELECT CronExpression, TimesTriggered FROM CronTrigger WHERE Id = :cronId];
+        Assert.areEqual(NightlyArchiveScheduler.CRON, ct.CronExpression);
+    }
+}
+  </script>
+  <p class="explain">In tests, a batch runs only <b>one execute</b>, so insert no more records than the scope size. <code>ArchiveExpensesBatch</code> must exist for the chained call in <code>finish()</code> to compile.</p>
+</section>
+
+<!-- 08 -->
+<section id="bugs">
+  <div class="sechead"><span class="label">08 · Interview drill</span><h2>Spot the bug</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAllB" type="button">Show all answers</button>
+    <button class="btn" id="closeAllB" type="button">Hide all answers</button>
+  </div>
+  <div id="bugList"></div>
+</section>
+
+<!-- 09 -->
+<section id="lab">
+  <div class="sechead"><span class="label">09 · Hands-on (about 2 hours)</span><h2>Lab: nightly archive and sync</h2></div>
+  <ol class="steps">
+    <li><b>Data.</b> Add <code>Is_Archived__c</code> to Project and Expense. Use Data Loader or an anonymous script to create 2,000 completed projects with old End Dates.</li>
+    <li><b>First batch.</b> Deploy <code>ArchiveProjectsBatch</code> (temporarily comment out the chain in finish). Run it with scope 200 and watch Apex Jobs: 10 chunks, the progress counters, then the summary email or log.</li>
+    <li><b>Stateful.</b> Remove <code>Database.Stateful</code> and run again: the counts in the summary come out as 0. Put it back.</li>
+    <li><b>Partial failure.</b> Add a validation rule that blocks archiving projects in one Region. Run again and see the failures listed in the summary while other records succeed.</li>
+    <li><b>Unhandled errors.</b> Deploy <code>BatchApexErrorTrigger</code>. Add a deliberate exception to execute for one chunk and confirm Error_Log__c records appear with the chunk's Ids.</li>
+    <li><b>Chain.</b> Write <code>ArchiveExpensesBatch</code> (archive Expenses whose Project is archived), restore the chained call, and run the whole flow.</li>
+    <li><b>Callouts.</b> Deploy <code>PmoNightlySyncBatch</code> and run it with scope 50 against your Day 12 test endpoint.</li>
+    <li><b>Iterable.</b> Deploy <code>RegionReminderBatch</code> and run it with scope 1.</li>
+    <li><b>Schedule.</b> Schedule <code>NightlyArchiveScheduler</code> with <code>scheduleIt()</code>, find it in Setup → Scheduled Jobs and with the CronTrigger query. Write cron expressions for: weekdays 7 PM, the 15th of each month at noon, the last Friday of each month at 6 PM.</li>
+    <li><b>Tests.</b> Deploy the test class and add a test for <code>PmoNightlySyncBatch</code> with an HttpCalloutMock.</li>
+  </ol>
+</section>
+
+<!-- 10 -->
+<section id="interview">
+  <div class="sechead"><span class="label">10 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 11 -->
+<section id="recap">
+  <div class="sechead"><span class="label">11 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Expecting instance variables to keep values without <code>Database.Stateful</code>.</li>
+    <li>Using static variables for batch totals.</li>
+    <li>Scope 2,000 with a callout per record.</li>
+    <li>Starting a batch from a trigger.</li>
+    <li>Calling @future from a batch.</li>
+    <li>Inserting more test records than the scope size.</li>
+    <li>Cron with both day fields set (neither is <code>?</code>).</li>
+    <li>Callouts directly in a Schedulable's execute.</li>
+    <li>Forgetting that a failed chunk rolls back only itself, so data can be partially processed.</li>
+    <li>Deploying a change to a class that is currently scheduled.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>Batch</b>start → execute per chunk → finish. Each is its own transaction with async limits.</div>
+    <div><b>Scope</b>Default 200, max 2,000. Smaller for callouts or heavy automation.</div>
+    <div><b>Start</b>QueryLocator up to 50M records; Iterable for custom sources.</div>
+    <div><b>Stateful</b>Keeps instance variables across chunks. Statics never persist.</div>
+    <div><b>Errors</b>Partial-success DML, Stateful summaries, BatchApexErrorEvent via RaisesPlatformEvents.</div>
+    <div><b>Queue</b>5 active batches, 100 more in the Flex Queue (Holding). Chain from finish().</div>
+    <div><b>Schedulable</b>execute(SchedulableContext); System.schedule(name, cron, job); 100 scheduled jobs max.</div>
+    <div><b>Cron</b>sec min hour day month weekday [year]; one day field must be ?.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 14)</span>
+    <p>Apex testing and the Week 2 review: test data factories, @testSetup, System.runAs, mocks and stubs, and meaningful assertions.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const p = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  p.appendChild(code); fig.append(cap, p); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+
+const BUGS = [
+ ["Easy", `A batch counts processed records in <code>private Integer total = 0;</code> and the finish() email always says 0.`,
+  `<p>Each execute is a new transaction and the instance is re-created, so the counter resets. Add <b><code>Database.Stateful</code></b> to the class.</p>`],
+ ["Easy", `<code>public static Integer total = 0;</code> used as the counter in a Stateful batch.`,
+  `<p><b>Static variables never persist</b> between batch transactions, even with Stateful. Use an instance variable.</p>`],
+ ["Easy", `<code>System.schedule('Daily', '0 0 2 * * *', new MyJob());</code>`,
+  `<p>Invalid cron: one of day-of-month and day-of-week must be <b><code>?</code></b>. Use <code>'0 0 2 * * ?'</code>.</p>`],
+ ["Medium", `A batch calls an external API once per record and runs with <code>Database.executeBatch(job, 2000)</code>. It fails with callout limit errors.`,
+  `<p>2,000 records means 2,000 callouts per execute, but the limit is <b>100 callouts</b> per transaction (and 120 s total callout time). Use a small scope (e.g. 50) or one bulk callout per chunk.</p>`],
+ ["Medium", `An after insert trigger on Lead calls <code>Database.executeBatch(new EnrichLeadsBatch())</code>.`,
+  `<p>A data load fires the trigger once per 200 records, starting a batch each time and flooding the <b>Flex Queue</b> (and failing past its limits). Flag the records and let a <b>scheduled</b> batch pick them up, or use a Queueable.</p>`],
+ ["Medium", `A Schedulable's execute() makes an HTTP callout and fails.`,
+  `<p><b>Scheduled Apex can't make callouts directly.</b> Start a Queueable with <code>Database.AllowsCallouts</code> or a batch that implements it.</p>`],
+ ["Medium", `A batch's execute calls a <code>@future</code> method to send notifications.`,
+  `<p><b>Future methods can't be called from batch.</b> Enqueue a Queueable (one per execute), or do the work in finish().</p>`],
+ ["Hard", `A test inserts 500 records and runs <code>Database.executeBatch(job)</code>, then asserts all 500 were processed. It fails.`,
+  `<p>Tests run <b>only one execute</b>. Insert at most the scope size (≤ 200 by default) or pass a larger scope that covers the test data.</p>`],
+ ["Hard", `Deployment fails: "This Apex class has batch or future jobs pending or in progress" for a class used by a scheduled job.`,
+  `<p>Scheduled classes are <b>locked while scheduled</b>. Abort the scheduled job, deploy, then reschedule, or enable "Allow deployments of components when corresponding Apex jobs are pending or in progress" in Deployment Settings.</p>`]
+];
+const bhost = renderQA('bugList', BUGS, 'b');
+document.getElementById('openAllB').onclick = () => bhost.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAllB').onclick = () => bhost.querySelectorAll('details').forEach(d => d.open = false);
+
+const QA = [
+ ["Basic","What are the three methods of a Batch Apex class?",
+  `<p><code>start</code> runs once and returns a QueryLocator or Iterable of the records to process. <code>execute</code> runs once per chunk of records, each in its own transaction. <code>finish</code> runs once at the end for post-processing like emails, logs or chaining the next job.</p>`],
+ ["Basic","What is the default and maximum batch size?",
+  `<p>Default scope is 200 records per execute; the maximum is 2,000 with a QueryLocator, and the minimum is 1. You set it as the second argument of <code>Database.executeBatch</code>.</p>`],
+ ["Basic","How many records can a batch process?",
+  `<p>Up to 50 million with a <code>Database.QueryLocator</code>. With an Iterable, normal governor limits apply to building the list (e.g. 50,000 SOQL rows).</p>`],
+ ["Basic","How do you schedule Apex?",
+  `<p>Implement <code>Schedulable</code> with <code>execute(SchedulableContext)</code>, then call <code>System.schedule('Job name', cronExpression, new MyScheduler())</code>, or use Setup → Apex Classes → Schedule Apex for simple daily/weekly runs.</p>`],
+ ["Intermediate","What does Database.Stateful do?",
+  `<p>It keeps instance variables' values across all execute transactions, so you can count records or collect errors and report them in finish. Without it, they reset for each chunk. The state is serialized, so keep it small. Static variables never persist.</p>`],
+ ["Intermediate","QueryLocator vs Iterable in start?",
+  `<p>QueryLocator takes one SOQL query and supports up to 50 million records with scope up to 2,000. Iterable lets you return any collection or custom iterator built from complex logic or multiple sources, but is bound by normal governor limits while building it.</p>`],
+ ["Intermediate","What happens if one execute fails?",
+  `<p>Only that chunk's transaction rolls back; previously processed chunks stay committed and later chunks still run. The job finishes with NumberOfErrors greater than zero. Use partial-success DML inside execute, Stateful error lists, and BatchApexErrorEvent to track failures.</p>`],
+ ["Intermediate","What is the Apex Flex Queue?",
+  `<p>A holding area for batch jobs when 5 are already active. Up to 100 jobs wait with status Holding and move to Queued as slots free up. Admins can reorder them in Setup, and code can use System.FlexQueue methods.</p>`],
+ ["Intermediate","Explain the cron expression '0 30 8 ? * MON-FRI'.",
+  `<p>Seconds 0, minutes 30, hour 8, no specific day of month, every month, Monday to Friday: every weekday at 8:30 AM in the scheduling user's time zone.</p>`],
+ ["Advanced","How do you chain batch jobs?",
+  `<p>Call <code>Database.executeBatch</code> for the next job in the <code>finish</code> method of the current one. That guarantees the second starts only after the first ends. Pass any needed parameters through the next job's constructor.</p>`],
+ ["Advanced","How do you make callouts from Batch Apex?",
+  `<p>Implement <code>Database.AllowsCallouts</code>. Each execute allows 100 callouts and 120 seconds total callout time, so reduce the scope size or use bulk API calls. Make callouts before DML in each execute.</p>`],
+ ["Advanced","What is BatchApexErrorEvent?",
+  `<p>A platform event Salesforce publishes when a batch implementing <code>Database.RaisesPlatformEvents</code> hits an unhandled exception in execute, including limit exceptions. It carries the job Id, exception type, message and JobScope (the failed chunk's record Ids). A trigger on it can log failures or start a retry for those records.</p>`],
+ ["Advanced","How do you test batch and scheduled Apex?",
+  `<p>Create test data no larger than the scope size, call executeBatch or System.schedule between Test.startTest and Test.stopTest, and assert after stopTest, when the async work has run. Only one execute runs in tests. Use HttpCalloutMock for callouts and query CronTrigger to verify schedules.</p>`],
+ ["Scenario","Archive 20 million old Cases every month and report results to the admin. Design it.",
+  `<p>A Schedulable using cron <code>0 0 1 1 * ?</code> starts a Batch with a selective QueryLocator (indexed date filter). Execute copies records to an archive (Big Object or external system, possibly with callouts and a smaller scope) and then deletes or flags them using partial-success DML. Database.Stateful tracks counts and errors; finish emails a summary and chains a related-records batch. RaisesPlatformEvents plus a BatchApexErrorEvent trigger logs failed chunks for retry. Bypass heavy triggers for the batch user.</p>`],
+ ["Scenario","Recalculate a field on 500,000 Accounts after a business rule change. Which async tool?",
+  `<p>Batch Apex: a QueryLocator on Accounts, execute recalculating with Maps and one DML per chunk, scope tuned to how heavy Account automation is (bypass where possible), Stateful counters and error reporting. Queueable chaining would need hundreds of links, and a synchronous approach would hit DML row limits.</p>`]
+];
+const host = renderQA('qa', QA, 'q');
+document.getElementById('openAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

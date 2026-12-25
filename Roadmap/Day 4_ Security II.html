@@ -1,0 +1,631 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 4: Security II</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+</style>
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 4 contents</span>
+  <a href="#model"><span>01</span>The sharing model</a>
+  <a href="#owd"><span>02</span>Org-wide defaults</a>
+  <a href="#roles"><span>03</span>Role hierarchy</a>
+  <a href="#rules"><span>04</span>Sharing rules &amp; groups</a>
+  <a href="#manual"><span>05</span>Manual sharing &amp; teams</a>
+  <a href="#implicit"><span>06</span>Implicit sharing &amp; territories</a>
+  <a href="#restrict"><span>07</span>Restriction &amp; scoping rules</a>
+  <a href="#code"><span>08</span>Code examples</a>
+  <a href="#lab"><span>09</span>Hands-on lab</a>
+  <a href="#interview"><span>10</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>11</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 1 · Admin foundations</span>
+  <h1>Day 4: Security II</h1>
+  <p class="lede">Yesterday decided <i>what kinds</i> of data a user can touch. Today decides <i>which records</i>. This is the sharing model: org-wide defaults, the role hierarchy, sharing rules, manual sharing, teams, implicit sharing and restriction rules. Interviewers love sharing scenarios, so practise explaining every step out loud.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can explain, in order, every way a user gains access to a record.</div>
+    <div><b>You can design</b>A Private model that opens access with roles, groups, rules and teams.</div>
+    <div><b>You can code</b>Apex managed sharing, share-table queries and UserRecordAccess checks.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="model">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>The sharing model in one picture</h2></div>
+  <p>Picture a pyramid. The base is the <b>org-wide default</b>: the most restrictive access everyone has. Each layer above it can only <b>open up</b> access to more people. Nothing in the pyramid can take access away. Only restriction rules, on the side, can narrow it.</p>
+  <div class="stack" aria-label="Sharing model layers, most open at top">
+    <div class="layer"><b>Manual sharing &amp; teams</b><span>One-off access to a specific record for specific people.</span></div>
+    <div class="layer"><b>Sharing rules</b><span>Automatic exceptions for groups of users, by owner or by field criteria.</span></div>
+    <div class="layer"><b>Role hierarchy</b><span>Managers see what their reports own.</span></div>
+    <div class="layer"><b>Org-wide defaults (OWD)</b><span>The baseline. Set it to the most restrictive level any user needs.</span></div>
+  </div>
+  <div class="callout tip"><span class="label">Design rule</span>
+    <p>Start from the user who should see the <b>least</b>, set OWD for them, then open access with the layers above. Setting OWD too open and trying to hide records later doesn't work.</p>
+  </div>
+  <h3>Who always has access</h3>
+  <ul>
+    <li>The record <b>owner</b> (full access).</li>
+    <li>Users with <b>View All Data / Modify All Data</b>, or <b>View All / Modify All</b> on that object (Day 3).</li>
+    <li>Users <b>above the owner in the role hierarchy</b>, when Grant Access Using Hierarchies is on.</li>
+    <li>Members of a <b>queue</b> that owns the record.</li>
+  </ul>
+</section>
+
+<!-- 02 -->
+<section id="owd">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>Org-wide defaults (OWD)</h2></div>
+  <p>Setup → Sharing Settings. One setting per object, for internal users and separately for external (Experience Cloud) users.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Level</th><th>Non-owners can</th><th>Typical use</th></tr></thead>
+    <tbody>
+      <tr><td><b>Private</b></td><td>Nothing, unless opened by other layers</td><td>Opportunities, salaries, HR cases</td></tr>
+      <tr><td><b>Public Read Only</b></td><td>See every record, edit none</td><td>Products, reference data</td></tr>
+      <tr><td><b>Public Read/Write</b></td><td>See and edit every record (not delete or transfer)</td><td>Small teams with shared work</td></tr>
+      <tr><td><b>Public Read/Write/Transfer</b></td><td>Also change owner. Leads and Cases only</td><td>Shared lead or case queues</td></tr>
+      <tr><td><b>Public Full Access</b></td><td>Everything incl. delete. Campaigns only</td><td>Marketing teams</td></tr>
+      <tr><td><b>Controlled by Parent</b></td><td>Inherit access from the parent record</td><td>All master-detail children; optionally Contact, Order, and activities</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>External OWD</b> can never be more open than internal OWD.</li>
+    <li><b>Grant Access Using Hierarchies</b>: always on for standard objects; can be switched off for custom objects (then managers don't automatically see reports' records).</li>
+    <li>Changing OWD triggers a <b>sharing recalculation</b>, which can take hours on large orgs. Plan it, and for big changes use deferred sharing calculation.</li>
+    <li>Activities (Tasks/Events) default to Controlled by Parent, or Private.</li>
+  </ul>
+  <div class="callout warn"><span class="label">Contact and Account</span>
+    <p>Contact OWD can be Controlled by Parent, so a user who can see an Account sees its Contacts. Separately, what access an Account owner gets to that Account's Opportunities, Cases and Contacts is configured on the owner's <b>role</b> (see next section).</p>
+  </div>
+</section>
+
+<!-- 03 -->
+<section id="roles">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>The role hierarchy</h2></div>
+  <p>Roles describe <b>reporting lines for data visibility</b>, not job permissions. A manager sees, and can edit, records owned by anyone below them in the hierarchy.</p>
+  <div class="flow"><span>CEO</span><i>▸</i><span>Delivery Head</span><i>▸</i><span>Project Manager (Priya)</span><i>▸</i><span class="end">Project Coordinator (Ravi)</span></div>
+  <p>Priya sees Ravi's projects. The Delivery Head sees both. Ravi doesn't see Priya's, unless something else opens them.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Role</th><th>Profile</th></tr></thead>
+    <tbody>
+      <tr><td>Controls <b>which records</b> (record visibility)</td><td>Controls <b>what you can do</b> (object, field, system permissions)</td></tr>
+      <tr><td>Optional (users can have no role)</td><td>Required, exactly one</td></tr>
+      <tr><td>Hierarchical</td><td>Flat</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Each role also sets, for users in it, how they can access Contacts, Opportunities and Cases on <b>Accounts they own</b> ("Opportunity access: users in this role can edit all opportunities associated with accounts they own…").</li>
+    <li>Users with no role don't get anything from the hierarchy and don't appear in "roles and subordinates" sharing. A user who owns many records should still get a role, but usually an isolated one (to avoid ownership skew, Week 4).</li>
+    <li>Peers in the same role don't see each other's records through the hierarchy. Use sharing rules for that.</li>
+  </ul>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"Profiles decide what a user can do; roles decide which records they see. The role hierarchy gives managers access to their subordinates' records automatically, but it doesn't share sideways between peers. For that I use sharing rules."</p>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="rules">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Sharing rules and public groups</h2></div>
+  <p>A sharing rule is an automatic exception to OWD. It always <b>adds</b> access, giving <b>Read Only</b> or <b>Read/Write</b>.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Type</th><th>Which records</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><b>Owner-based</b></td><td>Records owned by members of a role, group or territory</td><td>Projects owned by the "Project Manager" role → shared Read Only with the PMO group</td></tr>
+      <tr><td><b>Criteria-based</b></td><td>Records matching field values</td><td>Projects where Region = APAC → shared Read/Write with "APAC Delivery" group</td></tr>
+      <tr><td><b>Guest user</b></td><td>Records for unauthenticated site visitors</td><td>Public knowledge articles on a help site (read-only only)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Who you can share with: <b>public groups</b>, <b>roles</b>, <b>roles and subordinates</b>, <b>roles, internal and portal subordinates</b>, and <b>territories</b>.</p>
+
+  <h3>Public groups</h3>
+  <p>A public group is a reusable list of users, roles, roles and subordinates, and other groups. It's the cleanest target for sharing rules, list views, report folders and queues. Groups have their own "Grant Access Using Hierarchies" option: when on, managers of members also get the shared access.</p>
+
+  <h3>Facts to know</h3>
+  <ul>
+    <li>Sharing rules can't be more restrictive than OWD, and are pointless when OWD is Public Read/Write.</li>
+    <li>Criteria-based rules recalculate when a record's field values change.</li>
+    <li>Saving or editing a rule triggers recalculation, which runs in the background.</li>
+    <li>Sharing rules don't exist for objects with Controlled by Parent; share the parent instead.</li>
+  </ul>
+</section>
+
+<!-- 05 -->
+<section id="manual">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Manual sharing and teams</h2></div>
+  <h3>Manual sharing</h3>
+  <p>The owner (or someone above them in the hierarchy, or an admin) clicks <b>Share</b> on a record and grants Read or Read/Write to a user, group or role. Available only when OWD is Private or Public Read Only.</p>
+  <div class="callout warn"><span class="label">Manual shares disappear on owner change</span>
+    <p>When the record owner changes, manual shares (RowCause = Manual) are deleted. If access must survive an owner change, use Apex managed sharing with a custom sharing reason (example 3).</p>
+  </div>
+
+  <h3>Teams</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Team</th><th>On</th><th>What members get</th></tr></thead>
+    <tbody>
+      <tr><td><b>Account team</b></td><td>Account</td><td>Access level on the account, plus chosen access to its opportunities and cases; a team role like Executive Sponsor</td></tr>
+      <tr><td><b>Opportunity team</b></td><td>Opportunity</td><td>Read or Read/Write on the deal; used for split credit with Opportunity Splits</td></tr>
+      <tr><td><b>Case team</b></td><td>Case</td><td>Predefined case team roles with access levels</td></tr>
+    </tbody>
+  </table></div>
+  <p>Users can set a <b>default team</b> that's added to records they own automatically. Teams are only available on these standard objects; for custom objects, use Apex managed sharing or a junction object plus Apex.</p>
+</section>
+
+<!-- 06 -->
+<section id="implicit">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Implicit sharing and territories</h2></div>
+  <h3>Implicit sharing (built in, can't be turned off)</h3>
+  <ul>
+    <li><b>Parent implicit</b>: if you can see an Opportunity, Case or Contact, you get <b>Read access to its Account</b>, so the record page makes sense.</li>
+    <li><b>Child implicit</b>: the Account owner gets access to the Account's Contacts, Opportunities and Cases, as set on their role.</li>
+    <li>Applies to Account and its standard children only, not custom objects.</li>
+  </ul>
+
+  <h3>Enterprise Territory Management</h3>
+  <p>For sales orgs organised by geography, industry or account size rather than reporting lines. A <b>territory model</b> holds <b>territories</b> in a hierarchy; <b>assignment rules</b> put Accounts into territories (e.g. Billing Country = India); users in a territory get the territory's access to those Accounts and, if configured, their Opportunities and Cases. One account can sit in many territories, unlike role-based ownership.</p>
+
+  <h3>Experience Cloud (external users)</h3>
+  <ul>
+    <li><b>External OWD</b> sets the baseline for portal users.</li>
+    <li><b>Sharing sets</b> give high-volume customer users access to records linked to their Account or Contact (e.g. all Cases where Contact = me).</li>
+    <li><b>Share groups</b> let internal users see records owned by high-volume users.</li>
+  </ul>
+
+  <h3>How Salesforce decides access: the full order</h3>
+  <ol>
+    <li>View All Data / Modify All Data, or View All / Modify All on the object.</li>
+    <li>Record owner or queue member.</li>
+    <li>OWD.</li>
+    <li>Role hierarchy (Grant Access Using Hierarchies).</li>
+    <li>Sharing rules, teams, territories, manual shares, Apex managed shares.</li>
+    <li>Implicit sharing.</li>
+    <li>Then <b>restriction rules</b> filter what's left down.</li>
+  </ol>
+  <p>Use the <b>Sharing Hierarchy</b> button (Lightning) or <b>Sharing</b> → "Why?" link on a record to see who has access and the reason.</p>
+</section>
+
+<!-- 07 -->
+<section id="restrict">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>Restriction rules and scoping rules</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Restriction rule</th><th>Scoping rule</th></tr></thead>
+    <tbody>
+      <tr><td>Purpose</td><td><b>Security</b>: narrows which records a user can access, even if sharing grants more</td><td><b>Convenience</b>: sets which records users see by default in list views, search and reports</td></tr>
+      <tr><td>Can user get around it?</td><td>No</td><td>Yes, by changing the filter</td></tr>
+      <tr><td>Example</td><td>Contractors see only Tasks they own, although activities are shared</td><td>Sales reps see only their region's accounts in list views by default</td></tr>
+      <tr><td>Defined by</td><td>User criteria (profile, role, permission, user field) + record criteria</td><td>Same idea, but not enforced</td></tr>
+      <tr><td>Supported objects</td><td>Custom objects, external objects, contracts, tasks, events and a growing list of standard objects</td><td>Custom objects and several standard objects</td></tr>
+    </tbody>
+  </table></div>
+  <p>Restriction rules are the only way to <b>reduce</b> record access below what sharing gives. They're applied after all sharing is evaluated.</p>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"Everything in the sharing model adds access, except restriction rules, which filter records after sharing is calculated. Scoping rules look similar but only change default views; they're not security."</p>
+  </div>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Code examples</h2></div>
+
+  <h3>1. Sharing keywords on Apex classes</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="SharingKeywords.cls">
+// WITH SHARING: respects the running user's record access (OWD, roles, rules...).
+// Use for anything called from the UI on behalf of a user.
+public with sharing class MyProjectsController {
+    @AuraEnabled(cacheable=true)
+    public static List<Project__c> mine() {
+        return [SELECT Id, Name, Status__c FROM Project__c ORDER BY Name LIMIT 100];
+        // Returns only projects this user can see
+    }
+}
+
+// WITHOUT SHARING: ignores record access. Use deliberately, e.g. roll-ups, system jobs.
+public without sharing class ProjectRollupService {
+    public static Integer countAllProjects() {
+        return [SELECT COUNT() FROM Project__c];   // every project in the org
+    }
+}
+
+// INHERITED SHARING: runs in the caller's mode. Called from with sharing -> with sharing.
+// When it's the entry point (e.g. an @AuraEnabled method), it runs WITH sharing.
+public inherited sharing class ProjectSelector {
+    public static List<Project__c> byStatus(String status) {
+        return [SELECT Id, Name FROM Project__c WHERE Status__c = :status];
+    }
+}
+
+// NO KEYWORD: inherits from the caller; as an entry point it behaves like without sharing
+// (except Lightning @AuraEnabled controllers, which now default to with sharing).
+// Best practice: always declare a keyword.
+  </script>
+  <p class="explain">Sharing keywords control <b>record</b> access only. Object and field permissions still need USER_MODE or stripInaccessible (Day 3). Triggers always run without sharing.</p>
+
+  <h3>2. Reading share tables</h3>
+  <script type="text/plain" class="code" data-lang="sql" data-title="ShareTables.soql">
+-- Every object with OWD Private / Public Read Only has a share table.
+-- Custom objects: <Object>__Share with ParentId, UserOrGroupId, AccessLevel, RowCause
+SELECT UserOrGroupId, AccessLevel, RowCause
+FROM Project__Share
+WHERE ParentId = 'a01XXXXXXXXXXXXXXX'
+
+-- RowCause values you'll see:
+--   Owner     : the record owner
+--   Manual    : shared with the Share button (deleted on owner change)
+--   Rule      : from a sharing rule
+--   Team      : account/opportunity/case teams (standard objects)
+--   Sponsor__c: a custom Apex sharing reason (custom objects only)
+
+-- Standard objects use their own field names, e.g. AccountShare:
+SELECT UserOrGroupId, AccountAccessLevel, OpportunityAccessLevel, CaseAccessLevel, RowCause
+FROM AccountShare
+WHERE AccountId = '001XXXXXXXXXXXXXXX'
+
+-- Does a specific user have access to a record, and how much?
+SELECT RecordId, HasReadAccess, HasEditAccess, HasDeleteAccess, MaxAccessLevel
+FROM UserRecordAccess
+WHERE UserId = '005XXXXXXXXXXXXXXX' AND RecordId = 'a01XXXXXXXXXXXXXXX'
+  </script>
+
+  <h3>3. Apex managed sharing that survives owner changes</h3>
+  <p>Requirement: each Project has a <code>Sponsor__c</code> (lookup to User). The sponsor must always get Read access, even when the owner changes. Project OWD is Private. First create an <b>Apex Sharing Reason</b> on Project named <code>Sponsor</code> (Object Manager → Project → Apex Sharing Reasons).</p>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectTrigger.trigger">
+trigger ProjectTrigger on Project__c (after insert, after update) {
+    ProjectSponsorSharing.sync(Trigger.new, Trigger.oldMap);
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectSponsorSharing.cls">
+public without sharing class ProjectSponsorSharing {
+
+    // Custom sharing reason: shares with this RowCause are NOT removed on owner change
+    private static final String REASON = Schema.Project__Share.RowCause.Sponsor__c;
+
+    public static void sync(List<Project__c> projects, Map<Id, Project__c> oldMap) {
+        Set<Id> changed = new Set<Id>();
+        List<Project__Share> toInsert = new List<Project__Share>();
+
+        for (Project__c p : projects) {
+            Project__c old = (oldMap == null) ? null : oldMap.get(p.Id);
+            Boolean sponsorChanged = old == null || old.Sponsor__c != p.Sponsor__c;
+            if (!sponsorChanged) continue;
+
+            changed.add(p.Id);
+            // No share needed if the sponsor is empty or already the owner
+            if (p.Sponsor__c != null && p.Sponsor__c != p.OwnerId) {
+                toInsert.add(new Project__Share(
+                    ParentId      = p.Id,
+                    UserOrGroupId = p.Sponsor__c,
+                    AccessLevel   = 'Read',        // 'Read' or 'Edit'
+                    RowCause      = REASON
+                ));
+            }
+        }
+        if (changed.isEmpty()) return;
+
+        // Remove the previous sponsor's share, but only shares WE created
+        delete [SELECT Id FROM Project__Share
+                WHERE ParentId IN :changed AND RowCause = :REASON];
+
+        // allOrNone=false: one bad row (e.g. inactive user) won't fail the whole batch
+        Database.SaveResult[] results = Database.insert(toInsert, false);
+        for (Integer i = 0; i < results.size(); i++) {
+            if (!results[i].isSuccess()) {
+                System.debug(LoggingLevel.ERROR, 'Share failed for ' + toInsert[i].ParentId
+                    + ': ' + results[i].getErrors()[0].getMessage());
+            }
+        }
+    }
+}
+  </script>
+  <p class="explain">Why a custom reason: manual shares are removed when the owner changes, but shares with an Apex sharing reason stay, and only code (or admins) can remove them. Apex sharing reasons exist only for <b>custom objects</b>; for standard objects you insert with <code>RowCause = 'Manual'</code>, which is removed on owner change. Use a batch job to recalculate shares after a mass change (Apex Sharing Recalculation class).</p>
+
+  <h3>4. Testing sharing with System.runAs</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectSponsorSharingTest.cls">
+@isTest
+private class ProjectSponsorSharingTest {
+
+    private static User newUser(String alias) {
+        Profile p = [SELECT Id FROM Profile WHERE Name = 'Standard User' LIMIT 1];
+        User u = new User(Alias = alias, LastName = alias, Email = alias + '@test.dev',
+            Username = alias + DateTime.now().getTime() + '@test.dev', ProfileId = p.Id,
+            TimeZoneSidKey = 'Asia/Kolkata', LocaleSidKey = 'en_IN',
+            EmailEncodingKey = 'UTF-8', LanguageLocaleKey = 'en_US');
+        insert u;
+        return u;
+    }
+
+    @isTest
+    static void sponsorGetsReadAccessAndKeepsItAfterOwnerChange() {
+        User owner = newUser('own');
+        User sponsor = newUser('spn');
+        User newOwner = newUser('nwo');
+
+        Project__c p;
+        System.runAs(owner) {
+            p = new Project__c(Project_Title__c = 'Secret', Sponsor__c = sponsor.Id);
+            insert p;
+        }
+
+        Test.startTest();
+        p.OwnerId = newOwner.Id;
+        update p;                                   // owner change
+        Test.stopTest();
+
+        UserRecordAccess ura = [SELECT HasReadAccess FROM UserRecordAccess
+                                WHERE UserId = :sponsor.Id AND RecordId = :p.Id];
+        Assert.isTrue(ura.HasReadAccess, 'Sponsor should keep access after owner change');
+
+        System.runAs(sponsor) {
+            Assert.areEqual(1, [SELECT COUNT() FROM Project__c WHERE Id = :p.Id]);
+        }
+    }
+}
+  </script>
+  <p class="explain">This test assumes Project OWD is Private, the Standard User profile has Read on Project, and the sponsor is below nobody in the role hierarchy. In a real org you'd use a test data factory (Day 14).</p>
+
+  <h3>5. Adding users to a public group from Apex</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="GroupMembership.cls">
+public without sharing class GroupMembership {
+    // Group and GroupMember are setup objects: run in their own transaction
+    // to avoid MIXED_DML_OPERATION with normal records.
+    @future
+    public static void addToPmo(Set<Id> userIds) {
+        Group pmo = [SELECT Id FROM Group WHERE DeveloperName = 'PMO' AND Type = 'Regular' LIMIT 1];
+        List<GroupMember> members = new List<GroupMember>();
+        for (Id uid : userIds) {
+            members.add(new GroupMember(GroupId = pmo.Id, UserOrGroupId = uid));
+        }
+        Database.insert(members, false);   // ignore duplicates
+    }
+}
+  </script>
+  <p class="explain">Sharing to a group instead of individual users keeps share tables small: one share row per record for the group, not one per user. That's a performance point interviewers like.</p>
+</section>
+
+<!-- 09 -->
+<section id="lab">
+  <div class="sechead"><span class="label">09 · Hands-on (about 90 minutes)</span><h2>Lab: lock down Projects and open them up again</h2></div>
+  <p>Use the Priya (manager) and Ravi (coordinator) users from Day 3.</p>
+  <ol class="steps">
+    <li><b>OWD.</b> Setup → Sharing Settings: set Project to <b>Private</b> (internal and external). Keep Grant Access Using Hierarchies on. Wait for the recalculation email.</li>
+    <li><b>Roles.</b> Create CEO → Delivery Head → Project Manager → Project Coordinator. Give yourself CEO, Priya Project Manager, Ravi Project Coordinator.</li>
+    <li><b>Test the hierarchy.</b> Log in as Ravi and create a project. Log in as Priya: she can see it. Create one as Priya: Ravi can't see it.</li>
+    <li><b>Public group.</b> Create a public group "PMO" containing the Delivery Head role.</li>
+    <li><b>Owner-based rule.</b> Projects owned by Role and Subordinates: Project Manager → share Read Only with "PMO".</li>
+    <li><b>Criteria-based rule.</b> Projects where Status = Completed → share Read Only with Role and Subordinates: CEO (everyone in the hierarchy).</li>
+    <li><b>Manual share.</b> As Priya, share one of her projects with Ravi (Read Only). Check it with the Sharing Hierarchy button. Then change the owner and confirm the manual share is gone.</li>
+    <li><b>Apex managed sharing.</b> Add <code>Sponsor__c</code> (lookup to User) on Project, create the "Sponsor" Apex sharing reason, and deploy the trigger, class and test from examples 3–4. Set Ravi as sponsor of Priya's project, change the owner, and confirm Ravi still has access.</li>
+    <li><b>Restriction rule.</b> On Expense (OWD Private or Controlled by Parent), create a restriction rule for users with the Project Coordinator role: only records where Status ≠ Rejected. Verify as Ravi.</li>
+    <li><b>Investigate.</b> Run the <code>Project__Share</code> and <code>UserRecordAccess</code> queries from example 2 for one project and explain each row's RowCause out loud.</li>
+  </ol>
+</section>
+
+<!-- 10 -->
+<section id="interview">
+  <div class="sechead"><span class="label">10 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <p>Answer out loud first, then open the model answer. Aim for 30–60 seconds per answer.</p>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 11 -->
+<section id="recap">
+  <div class="sechead"><span class="label">11 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Saying a sharing rule can restrict access. Sharing rules only add; restriction rules narrow.</li>
+    <li>Confusing roles (records) with profiles (permissions).</li>
+    <li>Saying peers in the same role see each other's records. They don't, without a rule.</li>
+    <li>Forgetting manual shares are deleted when the owner changes.</li>
+    <li>Claiming Apex sharing reasons exist for standard objects. Custom objects only.</li>
+    <li>Thinking <code>with sharing</code> enforces FLS. It only enforces record access.</li>
+    <li>Saying triggers respect sharing. They run in system context without sharing.</li>
+    <li>Treating scoping rules as security.</li>
+    <li>Changing OWD in production during business hours without planning the recalculation.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>OWD</b>The baseline, set for the most restricted user. Private, Read Only, Read/Write, Controlled by Parent.</div>
+    <div><b>Role hierarchy</b>Managers see subordinates' records. Not sideways. Roles ≠ profiles.</div>
+    <div><b>Sharing rules</b>Owner- or criteria-based, to groups/roles/territories. Read Only or Read/Write.</div>
+    <div><b>Manual &amp; teams</b>Per-record access. Manual shares vanish on owner change.</div>
+    <div><b>Implicit sharing</b>Child access gives Read on the parent Account; account owners see children.</div>
+    <div><b>Restriction rules</b>The only way to narrow access below sharing. Scoping rules aren't security.</div>
+    <div><b>Share tables</b><code>__Share</code>: ParentId, UserOrGroupId, AccessLevel, RowCause.</div>
+    <div><b>Apex</b>with / without / inherited sharing. Apex sharing reasons survive owner change.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 5)</span>
+    <p>Flows in depth: before-save vs after-save, screen and scheduled flows, fault paths and bulkification. You'll automate parts of today's sharing with a flow.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const pre = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  pre.appendChild(code); fig.append(cap, pre); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+const QA = [
+ ["Basic","What are org-wide defaults and how do you choose them?",
+  `<p>OWD is the baseline record access for each object: Private, Public Read Only, Public Read/Write, plus special values like Read/Write/Transfer for Leads and Cases and Controlled by Parent for child objects. You set it to the most restrictive level any user needs, then open access with the role hierarchy, sharing rules, teams and manual sharing.</p>`],
+ ["Basic","What's the difference between a role and a profile?",
+  `<p>A profile controls what a user can do: object, field and system permissions. A role controls which records they see: users higher in the role hierarchy see records owned by users below them. Every user must have a profile; a role is optional.</p>`],
+ ["Basic","Owner-based vs criteria-based sharing rules?",
+  `<p>Owner-based rules share records owned by members of a role, group or territory. Criteria-based rules share records whose field values match, regardless of owner. Both share with groups, roles or territories at Read Only or Read/Write, and both only add access beyond OWD.</p>`],
+ ["Basic","What is manual sharing and what are its limits?",
+  `<p>The owner, someone above them in the role hierarchy, or an admin can share a single record with users, groups or roles through the Share button. It only works when OWD is Private or Public Read Only, and manual shares are removed when the record owner changes.</p>`],
+ ["Intermediate","OWD is Private, but a user still sees a record they don't own. Why?",
+  `<p>Possible reasons: they're above the owner in the role hierarchy; a sharing rule (owner or criteria) includes them or a group they're in; manual share; account, opportunity or case team; territory; Apex managed share; implicit sharing (e.g. they own a child Opportunity so they get Read on the Account); queue membership; or View All / Modify All / View All Data. Check the Sharing Hierarchy button or <code>UserRecordAccess</code> to find which.</p>`],
+ ["Intermediate","What is implicit sharing?",
+  `<p>Automatic sharing between Accounts and their standard children that you can't turn off. Parent implicit: access to a Contact, Opportunity or Case gives Read access to its Account. Child implicit: the Account owner gets access to the Account's Contacts, Opportunities and Cases based on their role settings. It doesn't apply to custom objects.</p>`],
+ ["Intermediate","Restriction rules vs sharing rules vs scoping rules?",
+  `<p>Sharing rules add record access. Restriction rules reduce it: they filter which records a user can access after sharing is calculated, and they are enforced. Scoping rules only set the default records shown in list views, search and reports; users can change the scope, so they're not security.</p>`],
+ ["Intermediate","What does Grant Access Using Hierarchies do, and can you turn it off?",
+  `<p>It lets users higher in the role hierarchy access records owned by or shared with users below them. It's always on for standard objects; for custom objects you can turn it off in Sharing Settings, so managers don't automatically see their team's records.</p>`],
+ ["Intermediate","with sharing vs without sharing vs inherited sharing?",
+  `<p><code>with sharing</code> enforces the running user's record access. <code>without sharing</code> ignores it, for system logic like roll-ups. <code>inherited sharing</code> takes the caller's mode, and runs with sharing when it's the entry point. A class with no keyword inherits from its caller and runs without sharing as an entry point, except Lightning controllers. These keywords only affect record access, not FLS or CRUD. Triggers run without sharing.</p>`],
+ ["Advanced","How does Apex managed sharing work?",
+  `<p>You insert rows into the object's share table (e.g. <code>Project__Share</code>) with ParentId, UserOrGroupId, AccessLevel and RowCause. For custom objects you define an Apex sharing reason, and shares with that reason survive owner changes and can only be removed by code or admins. For standard objects you can only use RowCause Manual, which is removed on owner change. The OWD must be Private or Public Read Only.</p>`],
+ ["Advanced","How do you check in Apex whether a user can edit a specific record?",
+  `<p>Query <code>UserRecordAccess</code>: <code>SELECT HasEditAccess, MaxAccessLevel FROM UserRecordAccess WHERE UserId = :u AND RecordId = :r</code>. It considers every sharing mechanism. You can check up to 200 records per query by using <code>RecordId IN</code>.</p>`],
+ ["Advanced","What happens when you change an OWD in a large org, and how do you manage it?",
+  `<p>Salesforce recalculates all sharing for that object, which can take hours and lock sharing changes meanwhile. Plan it for off-hours, test in a full sandbox, communicate, and for large reorganisations use deferred sharing calculations (enabled by support) to batch role, group and rule changes and recalculate once.</p>`],
+ ["Advanced","Why share with groups instead of individual users?",
+  `<p>Each share to a group creates one share row per record, instead of one per user, so share tables stay small and recalculation is faster. Group membership changes then update access without touching records. It's also easier to audit.</p>`],
+ ["Scenario","Sales reps should only see their own opportunities, managers their team's, and the finance team every closed-won deal. Design it.",
+  `<p>Opportunity OWD Private. Role hierarchy matching reporting lines gives managers their teams' deals. A public group "Finance" and a criteria-based sharing rule: Stage = Closed Won → Read Only to Finance. If finance needs every deal regardless of stage, give them View All on Opportunity via a permission set instead.</p>`],
+ ["Scenario","Two regional teams at the same role level need to see each other's accounts, but not other regions'.",
+  `<p>Peers don't share through the hierarchy, so create public groups per region (or use territories). Then a criteria-based sharing rule on Region (or an owner-based rule from the region's roles) shares accounts Read Only or Read/Write with the matching group. If accounts belong to many regions at once, Enterprise Territory Management is a better fit.</p>`],
+ ["Scenario","A project sponsor must keep access to a project even when its owner changes. How?",
+  `<p>Manual shares are lost on owner change, so use Apex managed sharing with a custom sharing reason "Sponsor". An after insert/update trigger on Project deletes old sponsor shares with that RowCause and inserts a new share for the current sponsor. Add a recalculation batch for mass fixes and a test that changes the owner and checks UserRecordAccess.</p>`],
+ ["Scenario","Contractors see all Tasks because activities are shared through their parents, but should only see Tasks they own. How?",
+  `<p>Create a restriction rule on Task: user criteria = contractor profile or permission, record criteria = OwnerId equals the current user. It filters out other Tasks even though sharing grants them. Sharing rules can't do this because they only add access.</p>`]
+];
+const host = document.getElementById('qa');
+QA.forEach(([lvl, q, a], i) => {
+  const d = document.createElement('details'); d.className = 'qa'; d.id = 'q' + (i + 1);
+  d.innerHTML = `<summary><span class="n">Q${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+  host.appendChild(d);
+});
+document.getElementById('openAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

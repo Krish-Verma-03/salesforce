@@ -1,0 +1,826 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 26: Scenario Questions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<style>
+p code,li code,td code,.a code,summary code{overflow-wrap:anywhere;word-break:break-word}
+details.qa summary{grid-template-columns:auto minmax(0,1fr) auto}
+details.qa summary>span:nth-child(2){overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{font:600 .8rem var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.scn{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.scn h4{margin:0 0 6px;font:700 1rem var(--f-body);color:var(--ink)}
+.scn .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.scn .tag{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q)}
+.scn .tag.lab{background:var(--tip-soft);color:var(--tip)}
+.scn .prompt{margin:4px 0 12px;color:var(--ink)}
+.scn .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scn .timer{font:700 .95rem var(--f-mono);min-width:56px;color:var(--muted)}
+.scn .timer.run{color:var(--accent)}
+.scn .timer.done{color:var(--warn)}
+.scn textarea{width:100%;min-height:96px;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:400 .92rem/1.5 var(--f-body);box-sizing:border-box;resize:vertical}
+.scn .model{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.scn .model[hidden]{display:none}
+.scn .model h5{margin:10px 0 4px;font:700 .8rem var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.scn .model ul{margin:4px 0 8px;padding-left:20px}
+.count{font:600 .85rem var(--f-mono);color:var(--muted)}
+</style>
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 26 contents</span>
+  <a href="#method"><span>01</span>How to answer</a>
+  <a href="#decide"><span>02</span>Trigger vs Flow vs Batch</a>
+  <a href="#patterns"><span>03</span>Reusable answers</a>
+  <a href="#code"><span>04</span>Code for key scenarios</a>
+  <a href="#practice"><span>05</span>Scenario bank &amp; timer</a>
+  <a href="#weak"><span>06</span>Weak vs strong answers</a>
+  <a href="#lab"><span>07</span>Lab: timed round</a>
+  <a href="#recap"><span>08</span>Recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 4 · Advanced, DevOps &amp; interview mode</span>
+  <h1>Day 26: Scenario-based questions</h1>
+  <p class="lede">Senior interviews are mostly scenarios: "How would you…", "What would you do if…". There's rarely one right answer; interviewers grade your <b>structure</b>, the <b>options</b> you consider, the <b>trade-offs</b> you name, and whether you think about scale, security and failure. Today gives you a method, a decision table, reusable building blocks, code for the classic scenarios, and a bank of 23 scenarios with a 3-minute timer for practice.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can answer any scenario with the same five-step structure in about 3 minutes.</div>
+    <div><b>You can decide</b>Between Flow, trigger, Queueable, Batch and scheduled jobs, and explain why.</div>
+    <div><b>You have practised</b>Ten timed scenarios, including the two from the roadmap.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="method">
+  <div class="sechead"><span class="label">01 · Method</span><h2>How to answer a scenario in 3 minutes</h2></div>
+  <div class="flow"><span>1 · Clarify (20 s)</span><i>▸</i><span>2 · Options (30 s)</span><i>▸</i><span>3 · Recommend + how (90 s)</span><i>▸</i><span>4 · Risks &amp; scale (30 s)</span><i>▸</i><span class="end">5 · Test &amp; monitor (10 s)</span></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Step</th><th>What to say</th><th>Example phrases</th></tr></thead>
+    <tbody>
+      <tr><td><b>Clarify</b></td><td>1–2 questions about volume, who uses it, real-time vs later, who maintains it</td><td>"How many records a day?" "Does the user need the result immediately?" "Will admins change the rules?"</td></tr>
+      <tr><td><b>Options</b></td><td>Name 2–3 approaches, declarative first</td><td>"This could be a duplicate rule, a flow, or a trigger with a unique key…"</td></tr>
+      <tr><td><b>Recommend</b></td><td>Pick one and describe the design concretely: objects, fields, automation, code</td><td>"I'd go with… because… Concretely: a before-insert trigger that…"</td></tr>
+      <tr><td><b>Risks &amp; scale</b></td><td>Bulk, limits, locking, security, failure and retries, data volume</td><td>"At 200 records per transaction this stays at two queries…" "If the ERP is down…"</td></tr>
+      <tr><td><b>Test &amp; monitor</b></td><td>How you'd prove it and know when it breaks</td><td>"Bulk and negative tests, plus an error log and an alert"</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout tip"><span class="label">What separates senior answers</span>
+    <p>They mention <b>trade-offs</b> ("faster to build but harder to maintain"), <b>failure</b> ("what happens when the callout times out"), <b>scale</b> ("this breaks at 10,000 children per parent") and <b>people</b> ("admins can maintain this without a deployment"). If you don't know something exactly, say how you'd find out.</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="decide">
+  <div class="sechead"><span class="label">02 · Decision table</span><h2>Trigger vs Flow vs Batch (and friends)</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Need</th><th>First choice</th><th>Switch to code when…</th></tr></thead>
+    <tbody>
+      <tr><td>Set fields on the record being saved</td><td><b>Before-save flow</b> (fast, no extra DML)</td><td>Complex logic or high volume: <b>before trigger</b></td></tr>
+      <tr><td>Create or update related records, send notifications</td><td><b>After-save flow</b></td><td>Many objects, complex rules, recursion control, unit testing: <b>after trigger + handler</b></td></tr>
+      <tr><td>Block a save or delete with an error</td><td>Validation rule; flow with a Custom Error element</td><td>Rule depends on aggregates or other records in bulk: <b>trigger</b> with <code>addError</code></td></tr>
+      <tr><td>Callout after a record changes</td><td>Flow with an asynchronous path</td><td>Retries, idempotency, bulk payloads: <b>Queueable</b> (Database.AllowsCallouts) + finalizer</td></tr>
+      <tr><td>Heavy work after save, outside the user's wait</td><td>Flow asynchronous path</td><td><b>Queueable</b> (chainable, 60 s CPU) or a platform event</td></tr>
+      <tr><td>Periodic processing</td><td><b>Scheduled flow</b> for modest volumes</td><td>Large volumes (up to 50M records), complex logic: <b>Batch Apex</b> + Schedulable</td></tr>
+      <tr><td>User-driven multi-step UI</td><td><b>Screen flow</b></td><td>Rich interaction, performance, custom design: <b>LWC</b></td></tr>
+      <tr><td>Decouple systems or many subscribers</td><td>—</td><td><b>Platform events</b> / CDC</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>One dominant automation per object</b> (or a clear rule like "Flow for field updates, Apex for integrations") so the order of execution stays predictable.</li>
+    <li>Every automation should honour a <b>bypass</b> (custom permission or hierarchy setting) for data loads.</li>
+    <li>Consider who will maintain it: admins can change flows without deployments of code; developers can test Apex more thoroughly.</li>
+  </ul>
+</section>
+
+<!-- 03 -->
+<section id="patterns">
+  <div class="sechead"><span class="label">03 · Building blocks</span><h2>Reusable answers you'll combine</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Building block</th><th>Use it for</th><th>Day</th></tr></thead>
+    <tbody>
+      <tr><td>Bulk trigger + handler, compare old/new, recursion guard, bypass</td><td>Any Apex automation</td><td>11</td></tr>
+      <tr><td>Recalculate with an aggregate query (+ <code>FOR UPDATE</code>)</td><td>Roll-ups on lookup, counters, totals</td><td>21</td></tr>
+      <tr><td>Unique External ID / dedupe key field</td><td>Duplicates, idempotent upserts from integrations</td><td>9, 18</td></tr>
+      <tr><td>Queueable + finalizer + delayed retry + idempotency key</td><td>Reliable callouts</td><td>12, 18</td></tr>
+      <tr><td>Error log object fed by a Publish Immediately platform event</td><td>Logging that survives rollbacks</td><td>19</td></tr>
+      <tr><td>Bulk API 2.0 + External ID upsert + parents first + sorted children</td><td>Large syncs and migrations</td><td>19, 22</td></tr>
+      <tr><td>Sharing rules, teams, Apex managed sharing, restriction rules</td><td>Visibility without changing OWD</td><td>4, 20</td></tr>
+      <tr><td>User mode, with sharing, stripInaccessible</td><td>Any code touching user data</td><td>20</td></tr>
+      <tr><td>Custom Metadata for thresholds and mappings</td><td>Rules that business users want to change</td><td>23</td></tr>
+      <tr><td>Selective queries, skew avoidance, archiving</td><td>Anything at scale</td><td>22</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 04 -->
+<section id="code">
+  <div class="sechead"><span class="label">04 · Developer</span><h2>Code for the classic scenarios</h2></div>
+
+  <h3>1. Prevent duplicates, even with concurrent saves</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ContactDedupe.cls">
+// Field: Contact.Dedupe_Key__c (Text 255, Unique, case-insensitive). The database enforces uniqueness,
+// so two users saving the same email at the same moment can't both succeed.
+// First choice for admins: Matching Rule + Duplicate Rule (block or alert) — mention it before code.
+// without sharing on purpose: the check must see every contact, including ones the user can't see
+public without sharing class ContactDedupe {
+
+    // Call from before insert and before update
+    public static void apply(List<Contact> contacts, Map<Id, Contact> oldMap) {
+        Map<String, Contact> firstByKey = new Map<String, Contact>();
+        for (Contact c : contacts) {
+            c.Dedupe_Key__c = keyFor(c);
+            if (c.Dedupe_Key__c == null) continue;
+
+            // Duplicates inside the same batch (e.g. a CSV with the same email twice)
+            if (firstByKey.containsKey(c.Dedupe_Key__c)) {
+                c.Email.addError('This file contains this email more than once.');
+            } else {
+                firstByKey.put(c.Dedupe_Key__c, c);
+            }
+        }
+        // Duplicates against existing records: a friendly message before the unique index fires
+        Set<String> keys = firstByKey.keySet();
+        for (Contact existing : [SELECT Id, Dedupe_Key__c FROM Contact
+                                 WHERE Dedupe_Key__c IN :keys]) {
+            Contact incoming = firstByKey.get(existing.Dedupe_Key__c);
+            if (incoming.Id != existing.Id) {
+                incoming.Email.addError('A contact with this email already exists.');
+            }
+        }
+    }
+
+    private static String keyFor(Contact c) {
+        return String.isBlank(c.Email) ? null : c.Email.trim().toLowerCase();
+    }
+}
+  </script>
+
+  <h3>2. Dynamic approver from a Custom Metadata matrix</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ExpenseApprovalSubmitter.cls">
+// Approval process "Expense_Approval": step approver = "Let the submitter choose manually"
+// (or "Related user field" = Approver__c, filled by this code — often simpler).
+// Custom Metadata Approval_Matrix__mdt: Region__c, Min_Amount__c, Approver_Username__c
+public with sharing class ExpenseApprovalSubmitter {
+
+    public static void submit(List<Expense__c> expenses) {
+        List<Approval_Matrix__mdt> matrix = Approval_Matrix__mdt.getAll().values();
+
+        Set<String> usernames = new Set<String>();
+        for (Approval_Matrix__mdt m : matrix) usernames.add(m.Approver_Username__c);
+        Map<String, Id> userIdByUsername = new Map<String, Id>();
+        for (User u : [SELECT Id, Username FROM User WHERE Username IN :usernames AND IsActive = true]) {
+            userIdByUsername.put(u.Username, u.Id);
+        }
+
+        List<Approval.ProcessSubmitRequest> requests = new List<Approval.ProcessSubmitRequest>();
+        for (Expense__c e : expenses) {
+            Id approverId = pickApprover(e, matrix, userIdByUsername);
+            if (approverId == null) continue;                     // log: no approver configured
+            Approval.ProcessSubmitRequest req = new Approval.ProcessSubmitRequest();
+            req.setObjectId(e.Id);
+            req.setProcessDefinitionNameOrId('Expense_Approval');
+            req.setNextApproverIds(new List<Id>{ approverId });
+            req.setComments('Auto-submitted: ' + e.Region__c + ', ₹' + e.Amount__c);
+            requests.add(req);
+        }
+        // allOrNone = false: one bad record doesn't block the others
+        for (Approval.ProcessResult r : Approval.process(requests, false)) {
+            if (!r.isSuccess()) System.debug(LoggingLevel.ERROR, r.getErrors());
+        }
+    }
+
+    private static Id pickApprover(Expense__c e, List<Approval_Matrix__mdt> matrix, Map<String, Id> ids) {
+        Approval_Matrix__mdt best;
+        for (Approval_Matrix__mdt m : matrix) {
+            if (m.Region__c == e.Region__c && e.Amount__c >= m.Min_Amount__c
+                    && (best == null || m.Min_Amount__c > best.Min_Amount__c)) {
+                best = m;                                         // highest threshold that applies
+            }
+        }
+        return best == null ? null : ids.get(best.Approver_Username__c);
+    }
+}
+  </script>
+
+  <h3>3. Reliable callout: retry, back-off, idempotency</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ErpOrderSyncJob.cls">
+// Enqueued once per transaction from the Opportunity trigger handler when StageName becomes Closed Won
+public with sharing class ErpOrderSyncJob implements Queueable, Database.AllowsCallouts {
+    private final Set<Id> oppIds;
+    private final Integer attempt;
+
+    public ErpOrderSyncJob(Set<Id> oppIds, Integer attempt) {
+        this.oppIds = oppIds;
+        this.attempt = attempt;
+    }
+
+    public void execute(QueueableContext ctx) {
+        System.attachFinalizer(new RetryFinalizer(oppIds, attempt));
+        List<Opportunity> opps = [SELECT Id, Amount, AccountId, ERP_Order_Id__c FROM Opportunity
+                                  WHERE Id IN :oppIds AND ERP_Order_Id__c = null];   // skip ones already synced
+        if (opps.isEmpty()) return;
+
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint('callout:ERP_API/v1/orders/bulk');
+        req.setMethod('POST');
+        req.setHeader('Content-Type', 'application/json');
+        req.setHeader('Idempotency-Key', String.join(new List<Id>(oppIds), ','));   // ERP ignores repeats
+        req.setBody(JSON.serialize(opps));
+        req.setTimeout(60000);
+        HttpResponse res = new Http().send(req);
+
+        if (res.getStatusCode() >= 500 || res.getStatusCode() == 429) {
+            throw new CalloutException('Retryable ERP error ' + res.getStatusCode());   // finalizer retries
+        }
+        if (res.getStatusCode() >= 400) {
+            ErrorEventLogger.log('ErpOrderSyncJob',
+                new IllegalArgumentException('ERP rejected: ' + res.getBody().left(1000)));   // no retry
+            return;
+        }
+        // Save ERP ids so a re-run never sends them again
+        Map<String, String> erpIdByOpp = (Map<String, String>) JSON.deserialize(res.getBody(), Map<String, String>.class);
+        List<Opportunity> updates = new List<Opportunity>();
+        for (String oppId : erpIdByOpp.keySet()) {
+            updates.add(new Opportunity(Id = oppId, ERP_Order_Id__c = erpIdByOpp.get(oppId)));
+        }
+        update updates;                                       // DML after the callout: allowed
+    }
+
+    public class RetryFinalizer implements Finalizer {
+        private final Set<Id> oppIds; private final Integer attempt;
+        public RetryFinalizer(Set<Id> oppIds, Integer attempt) { this.oppIds = oppIds; this.attempt = attempt; }
+
+        public void execute(FinalizerContext ctx) {
+            if (ctx.getResult() == ParentJobResult.SUCCESS) return;
+            if (attempt < 3) {
+                Integer delayMinutes = Math.min(10, Math.pow(2, attempt).intValue());   // 1, 2, 4 minutes
+                System.enqueueJob(new ErpOrderSyncJob(oppIds, attempt + 1), delayMinutes);
+            } else {
+                ErrorEventLogger.log('ErpOrderSyncJob', ctx.getException());   // alert support; manual replay
+            }
+        }
+    }
+}
+// From the handler: System.enqueueJob(new ErpOrderSyncJob(closedWonIds, 0));
+  </script>
+
+  <h3>4. Handling UNABLE_TO_LOCK_ROW in a batch</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ExpenseRecalcBatch.cls">
+public with sharing class ExpenseRecalcBatch implements Database.Batchable<SObject>, Database.Stateful {
+
+    private Set<Id> lockedParents = new Set<Id>();
+
+    public Database.QueryLocator start(Database.BatchableContext bc) {
+        // 1. Order by parent so one parent's children are in the same chunk, not spread across chunks
+        return Database.getQueryLocator([SELECT Id, Project__c, Amount__c FROM Expense__c
+                                         WHERE Needs_Recalc__c = true ORDER BY Project__c]);
+    }
+
+    public void execute(Database.BatchableContext bc, List<Expense__c> scope) {
+        for (Expense__c e : scope) e.Needs_Recalc__c = false;
+        // 2. Partial success: locked rows fail, the rest succeed
+        List<Database.SaveResult> results = Database.update(scope, false);
+        for (Integer i = 0; i < results.size(); i++) {
+            if (!results[i].isSuccess()
+                    && results[i].getErrors()[0].getStatusCode() == StatusCode.UNABLE_TO_LOCK_ROW) {
+                lockedParents.add(scope[i].Project__c);        // still flagged: picked up next run
+            }
+        }
+    }
+
+    public void finish(Database.BatchableContext bc) {
+        if (!lockedParents.isEmpty()) {
+            // 3. Re-run later with a smaller scope; also check for skew and concurrent jobs on these parents
+            System.scheduleBatch(new ExpenseRecalcBatch(), 'Expense recalc retry ' + System.now().getTime(), 15, 50);
+        }
+    }
+}
+// Database.executeBatch(new ExpenseRecalcBatch(), 200);
+  </script>
+</section>
+
+<!-- 05 -->
+<section id="practice">
+  <div class="sechead"><span class="label">05 · Practice</span><h2>Scenario bank with a 3-minute timer</h2></div>
+  <p>Read the scenario, press <b>Start</b>, answer out loud (or type notes), then reveal the model answer and compare. Green "Lab" tags mark the ten scenarios for today's timed round. Your notes are saved in this browser only.</p>
+  <div class="chips" id="filters" role="group" aria-label="Filter scenarios"></div>
+  <div class="qa-tools">
+    <button class="btn" id="revealAll" type="button">Reveal all answers</button>
+    <button class="btn" id="hideAll" type="button">Hide all answers</button>
+    <span class="count" id="countLabel"></span>
+  </div>
+  <div id="scenarios"></div>
+</section>
+
+<!-- 06 -->
+<section id="weak">
+  <div class="sechead"><span class="label">06 · Interview drill</span><h2>Weak vs strong answers</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAllB" type="button">Show all answers</button>
+    <button class="btn" id="closeAllB" type="button">Hide all answers</button>
+  </div>
+  <div id="bugList"></div>
+</section>
+
+<!-- 07 -->
+<section id="lab">
+  <div class="sechead"><span class="label">07 · Hands-on (about 1.5 hours)</span><h2>Lab: ten scenarios, three minutes each</h2></div>
+  <ol class="steps">
+    <li><b>Filter</b> the bank to "Lab" scenarios (10).</li>
+    <li><b>For each:</b> press Start, write one paragraph (or say it out loud while recording) using Clarify → Options → Recommend → Risks → Test.</li>
+    <li><b>Stop at 3:00</b> even if unfinished; being concise is part of the skill.</li>
+    <li><b>Reveal and score</b> yourself out of 5: one point each for a clarifying question, at least two options, a concrete design, a risk or scale point, and testing or monitoring.</li>
+    <li><b>Rewrite</b> any answer that scored under 4 and repeat it tomorrow.</li>
+    <li><b>Record</b> your two best answers on video; watch for filler words and missing structure.</li>
+    <li><b>Ask Claude</b> (or a colleague) for three follow-up questions on your weakest scenario, and answer them.</li>
+  </ol>
+</section>
+
+<!-- 08 -->
+<section id="recap">
+  <div class="sechead"><span class="label">08 · Before you close the day</span><h2>Recap</h2></div>
+  <div class="recap">
+    <div><b>Structure</b>Clarify → Options → Recommend → Risks &amp; scale → Test &amp; monitor.</div>
+    <div><b>Declarative first</b>Then code when volume, complexity, testing or integrations need it.</div>
+    <div><b>Duplicates</b>Duplicate rules for users; a unique key field + trigger for imports and integrations.</div>
+    <div><b>Roll-ups on lookup</b>Recalculate with aggregates; handle delete, undelete, re-parent; lock or async at scale.</div>
+    <div><b>Dynamic approvers</b>A matrix in Custom Metadata → user field or setNextApproverIds; or Flow approval orchestration.</div>
+    <div><b>Sharing</b>Never loosen OWD first: sharing rules, groups, teams, managed sharing, restriction rules.</div>
+    <div><b>Integration</b>Async, idempotency keys, External ID upserts, retries with back-off, logs and alerts.</div>
+    <div><b>Locks &amp; limits</b>Sort by parent, smaller batches, avoid skew, partial success and retry.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 27)</span>
+    <p>Live coding drills: write a bulk trigger and handler, a batch class with a test, and an LWC with wire and imperative calls from a blank page.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '').replace(/<\\\/script>/g, '</' + 'script>');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const p = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  p.appendChild(code); fig.append(cap, p); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+function wire(openId, closeId, host) {
+  document.getElementById(openId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+  document.getElementById(closeId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+}
+
+/* ---------- Scenario bank ---------- */
+// [category, level, lab?, title, scenario, clarify[], answer[], risks[]]
+const S = [
+ ["Design","Intermediate",true,"Prevent duplicate contacts",
+  "Sales complains about duplicate Contacts created from the UI, web forms and a nightly marketing import. Stop duplicates.",
+  ["Is a duplicate the same email, or a fuzzy name + company match?","Should users be blocked or warned?"],
+  ["Options: Matching + Duplicate Rules; a unique key field set by a trigger; cleanup tools for existing data.",
+   "For UI and web forms: standard <b>Matching Rule</b> (exact/fuzzy email, name) + <b>Duplicate Rule</b> that blocks or alerts and reports duplicates.",
+   "For the import and integrations: a <code>Dedupe_Key__c</code> text field marked <b>Unique</b>, set by a before trigger from the normalised email; the database blocks concurrent duplicates and the import <b>upserts</b> on it.",
+   "Catch duplicates within the same batch in the trigger; give clear error messages.",
+   "Clean existing duplicates first (duplicate jobs, merge), or backfilling the unique key on existing contacts will fail."],
+  ["Duplicate rules can be bypassed by the API when the integration chooses to; enforce via the unique key.","Fuzzy matching can block legitimate records; start with alerts and report on them.","Test bulk imports with duplicates inside the file."]],
+ ["Design","Intermediate",true,"Roll-up on a lookup relationship",
+  "Expense__c has a lookup to Project__c. Finance wants Total Spent and Number of Expenses on the Project, always accurate.",
+  ["How many expenses per project, and how often do they change?","Must it be real-time or is nightly OK?"],
+  ["Options: convert to master-detail and use roll-up summary fields; record-triggered flow; Apex trigger; the open-source DLRS tool; scheduled batch.",
+   "If the relationship can be master-detail (child can't exist without a parent, sharing can follow the parent), <b>roll-up summary</b>: no code.",
+   "Otherwise an <b>after insert/update/delete/undelete trigger</b>: collect parent Ids (old and new parent when re-parented), run one <b>aggregate query</b> (<code>SUM</code>, <code>COUNT</code> grouped by parent), update only changed parents.",
+   "Recalculate rather than increment, so deletes, edits and concurrent saves stay correct; lock parents with <code>FOR UPDATE</code> if concurrent saves are common.",
+   "Very large or skewed parents: move the recalculation to a Queueable or nightly batch."],
+  ["Lock contention on popular parents (lookup skew).","Flows with Get Records + Loop are fine for small volumes but use more CPU.","Bulk test with 200 children, delete, undelete and re-parent cases."]],
+ ["Design","Advanced",true,"Approval with dynamic approvers",
+  "Expenses must be approved by the finance head of the expense's region; above ₹5 lakh, also by the CFO. Region heads change every quarter.",
+  ["Who maintains the region-to-approver mapping?","Is it sequential (head then CFO) or parallel?"],
+  ["Options: approval process with a user lookup field; Apex submission with <code>setNextApproverIds</code>; Flow Approval Orchestration.",
+   "Store the mapping in <b>Custom Metadata</b> (region, threshold, approver) or a custom object if business users change it often without deployments.",
+   "A before-save flow or trigger fills <code>Regional_Approver__c</code> from the mapping; the approval process step 1 uses <b>Related User: Regional_Approver__c</b>; step 2 has entry criteria Amount &gt; 500,000 and assigns the CFO (or a queue).",
+   "Submit automatically from a flow/Apex (<code>Approval.ProcessSubmitRequest</code>) if needed.",
+   "For multi-stage, parallel or cross-team approvals, Flow Approval Orchestration is the modern option."],
+  ["Approver leaves: handle inactive users (fallback queue, delegated approver).","Mapping changes mid-approval: decide whether in-flight approvals are reassigned.","Test each region and threshold boundary."]],
+ ["Design","Intermediate",false,"Prevent deleting an Account with open Cases",
+  "Support managers sometimes delete Accounts that still have open Cases. Prevent this.",
+  ["Should admins be able to override?","What about merges (which delete the losing account)?"],
+  ["Options: before-delete trigger; record-triggered flow on delete with a Custom Error; remove delete permission from profiles.",
+   "Simplest: remove Delete on Account from users who shouldn't delete at all.",
+   "Otherwise a <b>before delete trigger</b>: query open Cases grouped by AccountId for <code>Trigger.oldMap.keySet()</code> (one aggregate query), and <code>addError</code> on each account that has any.",
+   "Allow a bypass through a custom permission for admins doing clean-up."],
+  ["Merges also fire delete triggers on the losing record.","Bulk deletes through Data Loader: make sure the query is bulk-safe.","Test with an account with only closed cases."]],
+ ["Design","Advanced",false,"Gap-free invoice numbers per Account",
+  "Each Account needs sequential invoice numbers (ACME-0001, ACME-0002…) with no duplicates, even when two users create invoices at the same time.",
+  ["Must numbers be strictly gap-free (legal requirement) or just unique?","Volume per account per day?"],
+  ["Options: Auto Number (global, not per account); a counter field on Account updated with locking; a numbering service.",
+   "Keep <code>Last_Invoice_Number__c</code> on Account. In a before-insert trigger, query the accounts with <code>FOR UPDATE</code> (locks them until the transaction ends), assign the next numbers to all new invoices in the batch, and update the counters.",
+   "Make the invoice number field <b>Unique</b> as a safety net.",
+   "If strictly gap-free is required, assign the number only when the invoice is posted (rolled-back drafts would leave gaps)."],
+  ["Locking serialises invoice creation per account; fine for moderate volume, a bottleneck for very high volume.","Lock wait timeouts on hot accounts.","Test with two parallel transactions in a sandbox."]],
+ ["Sharing","Basic",true,"Give a team read access without changing OWD",
+  "Project OWD is Private. The PMO team (12 people, different roles) needs read access to all Projects in the APAC region.",
+  ["Is it all APAC projects, or only ones owned by certain people?","Read only, or edit too?"],
+  ["Options: criteria-based sharing rule; owner-based sharing rule; teams; permission set with View All; Apex managed sharing.",
+   "Create a <b>public group</b> \"PMO Team\" with the 12 users.",
+   "Add a <b>criteria-based sharing rule</b>: Region__c = 'APAC' → share with PMO Team, Read Only.",
+   "OWD stays Private, everyone else is unaffected, and adding a person is just adding them to the group.",
+   "Avoid View All on the object: it gives access to every region."],
+  ["Criteria-based rules recalculate sharing for many records when changed; schedule large changes off-hours.","If the logic is too complex for criteria (e.g. based on related records), use Apex managed sharing.","Verify with the Sharing Hierarchy button and by logging in as a team member."]],
+ ["Sharing","Intermediate",false,"Share a record with the user named in a lookup field",
+  "Each Project has a Reviewer__c (user lookup). The reviewer needs edit access to that project only, and it must survive owner changes.",
+  ["Can there be several reviewers?","Should access be removed when the reviewer changes?"],
+  ["Sharing rules can't share with a user from a field, so options are: Apex managed sharing; making the reviewer the owner (not acceptable); a team-like junction object.",
+   "<b>Apex managed sharing</b>: a custom <b>Apex sharing reason</b> (survives owner changes) and a trigger that, when Reviewer__c changes, deletes the old <code>Project__Share</code> rows with that reason and inserts new ones with Edit access.",
+   "Use partial-success DML (inactive users, owner as reviewer).",
+   "Add an Apex sharing recalculation class for bulk rebuilds."],
+  ["Share rows add to the sharing table size at scale.","Requires OWD Private or Read Only.","Test with owner change and reviewer change."]],
+ ["Sharing","Intermediate",false,"Support agents must not see VIP cases",
+  "Case OWD is Public Read Only. Cases for VIP accounts must be hidden from all agents except the VIP team.",
+  ["How many VIP cases, and is the VIP flag on the account or the case?","Do reports and search also need to hide them?"],
+  ["Options: make Case OWD Private and open access back with sharing rules; <b>restriction rules</b>; record types with separate queues.",
+   "Sharing can only <b>add</b> access, so with Public Read Only you can't hide records with a sharing rule.",
+   "Option A: <b>restriction rules</b> on Case: agents see only cases where VIP__c = false; the VIP team's rule allows all. Minimal change.",
+   "Option B: change OWD to Private, then share non-VIP cases with all agents through a criteria-based rule, and VIP cases with the VIP team group.",
+   "Make sure the VIP flag is set reliably (copied from Account by automation)."],
+  ["Restriction rules have limits per object and don't apply to every feature; check current support.","An OWD change triggers a large sharing recalculation.","Test list views, reports, search and related lists as an agent."]],
+ ["Integration","Advanced",true,"Design a nightly sync from an ERP",
+  "Every night the ERP must send about 2 million product, price and customer records to Salesforce, and Salesforce must send back the day's closed orders.",
+  ["Is there middleware (MuleSoft, Boomi)?","Full load or only changes? How quickly must data appear?"],
+  ["Options: middleware with Bulk API 2.0; Batch Apex pulling from the ERP; Salesforce Connect if data only needs viewing.",
+   "<b>Inbound</b>: middleware sends only <b>deltas</b> (changed since the last successful run) via <b>Bulk API 2.0 upsert on External IDs</b>; parents first (accounts, products), then children <b>sorted by parent</b>; an integration user with a <b>bypass</b> for automations that aren't needed, then a post-load batch for derived fields.",
+   "<b>Outbound</b>: query closed orders by <code>SystemModstamp</code> since the last run (selective, indexed), or use CDC/platform events during the day; ERP upserts on the Salesforce Id.",
+   "Track runs in an <code>Integration_Run__c</code> record: counts sent, succeeded, failed; reprocess failed rows from the results files.",
+   "Authentication with JWT/client credentials through a Connected App; dedicated integration user without a role (avoid ownership skew)."],
+  ["Lock errors with parallel loads: sort, reduce chunk size, serial mode for skewed parents.","Partial failures: keep the watermark at the last fully successful run.","Monitor: alert on failure counts, reconcile record totals weekly."]],
+ ["Integration","Advanced",true,"Callout on Closed Won with retries and no duplicates",
+  "When an Opportunity is Closed Won, create an order in the ERP. The ERP is sometimes slow or down, and orders must never be duplicated.",
+  ["Does the user need the ERP order number immediately?","Can the ERP accept an idempotency key or upsert on our Id?"],
+  ["Options: Queueable from the trigger; platform event + middleware subscriber; flow asynchronous path with an HTTP callout.",
+   "Trigger handler detects the stage change (old vs new) and enqueues <b>one Queueable</b> per transaction with the Opportunity Ids (callouts aren't allowed synchronously in triggers).",
+   "The job sends a bulk request through a <b>Named Credential</b> with an <b>idempotency key</b> (the Opportunity Id), and stores the returned ERP order Id; it skips Opportunities that already have one.",
+   "A <b>Transaction Finalizer</b> retries 5xx/timeouts with back-off (1, 2, 4 minutes) up to 3 times, then logs an error and alerts support; 4xx errors are logged without retry.",
+   "Alternative with middleware: publish a Platform Event (after commit) and let middleware handle retries."],
+  ["Queueable limits per transaction (enqueue one job, not one per record).","Users editing the opportunity during the callout.","Test with HttpCalloutMock for success, 500 and 400 responses."]],
+ ["Integration","Intermediate",true,"Design an error logging framework",
+  "Errors from triggers, batches, integrations and LWCs disappear. Design logging that support can use.",
+  ["Who reads the logs, and how quickly must they react?","How long must logs be kept?"],
+  ["Options: custom Error_Log__c object; platform events; Event Monitoring; third-party tools like Nebula Logger.",
+   "A <code>Logger</code> Apex class that publishes an <code>Error_Event__e</code> with <b>Publish Immediately</b>, so logs survive rollbacks; a trigger on the event inserts <code>Error_Log__c</code> (source, message, stack trace, record Id, user, transaction id).",
+   "Use it in catch blocks, batch finish methods, queueable finalizers and LWC error handlers (through an <code>@AuraEnabled</code> method).",
+   "A list view/dashboard for support, an alert (flow or email) for critical severity, and a scheduled batch that deletes logs older than 90 days.",
+   "Log levels in Custom Metadata so debug logging can be switched on without deployment."],
+  ["Platform event publishing limits.","Don't log personal data or secrets.","Test that a rolled-back transaction still leaves a log."]],
+ ["Integration","Intermediate",false,"External system hits the daily API limit",
+  "A partner system updates order status in Salesforce 50,000 times a day, one REST call per order, and the org hits its daily API limit.",
+  ["Does the partner need real-time updates, or is every 15 minutes OK?","Can we change the partner's code?"],
+  ["Options: Composite / sObject Collections (200 per call); a custom bulk Apex REST endpoint; Bulk API 2.0 for big batches; buy more API capacity.",
+   "Change the partner to send <b>batches of up to 200</b> records per <code>/composite/sobjects</code> call (upsert by External ID): 50,000 calls become about 250.",
+   "If logic is needed per update, a custom <b>Apex REST</b> endpoint accepting a list.",
+   "Monitor usage with the <code>/limits</code> resource and API usage notifications."],
+  ["Batching adds latency.","Partial failures per record must be handled by the partner.","Agree a retry policy so failures don't multiply calls."]],
+ ["Integration","Advanced",false,"Show live data from an external system on a record page",
+  "Agents want to see a customer's latest 20 invoices from SAP on the Account page. SAP sometimes takes 8 seconds to respond.",
+  ["Do agents need to edit or report on invoices?","How current must the data be?"],
+  ["Options: LWC + Apex callout; Continuation; Salesforce Connect external object; nightly copy into Salesforce.",
+   "If view-only and current: <b>Salesforce Connect</b> (OData) external object shown as a related list, no code.",
+   "Or an LWC calling Apex with a <b>Continuation</b> (slow callouts don't count against the long-running request limit), caching results in Platform Cache for a few minutes.",
+   "If reporting is needed, copy invoices nightly (Bulk API) and accept some delay."],
+  ["SAP downtime: show a friendly message and cached data.","Security: only show invoices for accounts the agent can see.","Load-test with several agents at once."]],
+ ["Performance","Advanced",true,"A batch hits UNABLE_TO_LOCK_ROW",
+  "A nightly batch updating Opportunities fails with UNABLE_TO_LOCK_ROW on many records.",
+  ["What else runs at the same time (other jobs, integrations, users)?","Do many Opportunities share a parent Account?"],
+  ["Cause: two transactions trying to lock the same record (or its parent, e.g. through roll-ups or sharing) at once.",
+   "Find the competitor: check Apex Jobs and scheduled integrations at that time; reschedule so they don't overlap.",
+   "<b>Order the batch query by parent</b> (AccountId) so the same parent's children are processed in the same chunk, and <b>reduce the batch size</b>.",
+   "Use <code>Database.update(records, false)</code>, collect lock failures and retry them later (scheduleBatch), instead of failing the whole chunk.",
+   "Look for <b>data skew</b> (an account with 10,000+ opportunities) and automations that update the parent (roll-ups, flows) on every child change; reduce or make them async."],
+  ["Smaller batches take longer overall.","Retrying blindly can repeat the conflict; add a delay.","Monitor failure counts after the change."]],
+ ["Performance","Advanced",false,"CPU limit when saving an Opportunity",
+  "After several teams added flows and triggers, saving an Opportunity sometimes fails with 'Apex CPU time limit exceeded'.",
+  ["Does it happen for all records or large ones (many line items)?","Can you reproduce it in a sandbox?"],
+  ["Reproduce with a debug log and look at the Execution Overview / timeline to find which automation uses the CPU.",
+   "Common causes: several flows and a trigger doing similar work, recursion (updates firing automation again), loops inside loops, describe calls in loops.",
+   "Consolidate: one trigger with a handler, fewer record-triggered flows with good entry conditions, before-save flows for same-record updates.",
+   "Add recursion guards and check that fields actually changed before acting.",
+   "Move non-urgent work (emails, callouts, recalculations) to asynchronous paths or Queueables."],
+  ["Changing automation order can change behaviour; regression-test.","Agree governance: who can add automation to core objects.","Add a performance test with a large opportunity."]],
+ ["Performance","Intermediate",false,"Report times out on 20 million records",
+  "A Case report over 20 million records times out for managers.",
+  ["Which filters and groupings do they really need?","Is historical data needed in the same report?"],
+  ["Add <b>selective filters</b>: date range on CreatedDate, owner or region; avoid 'contains' filters and formula fields in filters.",
+   "Report on summary data: a reporting snapshot or a custom summary object updated nightly.",
+   "Ask Support about a <b>skinny table</b> or custom indexes for the fields used.",
+   "Archive old closed cases (Big Objects or external) so the live object stays small.",
+   "For deep analysis, CRM Analytics or a data warehouse."],
+  ["Snapshots are point-in-time, not live.","Skinny tables need maintenance when fields change.","Measure before and after with the Query Plan tool."]],
+ ["Operations","Intermediate",false,"A bug only one user can reproduce",
+  "One sales rep gets an error when saving Opportunities; nobody else does.",
+  ["What is the exact error, on which records?","What's different about this user: profile, permission sets, role, locale, browser?"],
+  ["Compare the user's access: profile, permission sets, role, and the record's sharing.",
+   "Set a <b>trace flag</b> on that user, ask them to reproduce, and read the debug log for the exception and the automation that fails.",
+   "Typical causes: a field the user can't see used in a flow running in user context; a validation rule depending on a user field; a null value only their records have; locale/date formats; a user-mode query failing for their permissions.",
+   "Fix with a test reproducing the condition (runAs a similar user)."],
+  ["Logging in as the user requires permission and should be audited.","Fixes to permissions can affect others; check impact.","Add the case to regression tests."]],
+ ["Decision","Basic",true,"Trigger or flow: create tasks when a stage changes",
+  "When an Opportunity moves to 'Negotiation', create three follow-up tasks for the owner and the sales engineer.",
+  ["How often do the task rules change?","Volume: do integrations update stages in bulk?"],
+  ["A <b>record-triggered after-save flow</b> with an entry condition 'StageName changed to Negotiation' (use <code>ISCHANGED</code>/prior value) creating three tasks: admins can maintain it.",
+   "Choose an Apex trigger if the rules are complex (dynamic counts, many related objects), the volume is high, or the object already uses a trigger framework as the single automation entry point.",
+   "Either way, only act on the change (not every save), and make it bulk-safe."],
+  ["Mixing many flows and triggers on the same object makes order unpredictable.","Test a bulk update of 200 opportunities."]],
+ ["Decision","Intermediate",true,"Recalculate 2 million scores every night",
+  "Every night, a health score must be recalculated for 2 million Accounts based on their cases, opportunities and usage data.",
+  ["Do all accounts change daily, or only some?","Must the job finish before a certain time?"],
+  ["Options: scheduled flow (too large for this volume); <b>Batch Apex</b> + Schedulable; external computation loaded back with Bulk API.",
+   "<b>Batch Apex</b> with a QueryLocator, ideally only for accounts whose inputs changed (a <code>Needs_Score__c</code> flag set by triggers, or SystemModstamp of related data).",
+   "In execute: aggregate queries for related data for the whole scope (no queries per account), compute, update with partial success.",
+   "Schedule outside business hours; log failures in finish; email a summary.",
+   "Weights and thresholds in Custom Metadata so the business can tune them."],
+  ["Lock conflicts with integrations running at the same time.","Batch size tuning (smaller if complex).","Test with 200 records and a mix of data."]],
+ ["Decision","Basic",false,"Set a field on the same record when it's created",
+  "When a Lead is created, set Region__c from the Country field.",
+  ["Is the mapping fixed or changed by the business?"],
+  ["A <b>before-save flow</b> (fast field updates, no extra DML), or a formula field if it never needs to be edited.",
+   "Store the country-to-region mapping in Custom Metadata and read it in the flow (Get Records on the metadata type) so changes need no deployment.",
+   "Apex before trigger only if the logic is complex or the object already uses a trigger framework."],
+  ["Formula fields can't be indexed if they reference other objects; consider a stored field for reporting and filtering."]],
+ ["Decision","Intermediate",false,"Mixed DML: create a User and an Account together",
+  "When a partner is approved, create an Account, a Contact and a portal User in one step. It fails with MIXED_DML_OPERATION.",
+  ["Does the user need to exist immediately?"],
+  ["Setup objects (User, Group, PermissionSetAssignment) and non-setup objects (Account) can't be changed in the same transaction.",
+   "Insert Account and Contact first, then create the User in a separate transaction: a Queueable or <code>@future</code> method, or a flow with an asynchronous path.",
+   "Pass the Contact Id to the async job; handle failures (log and alert).",
+   "In tests, use <code>System.runAs</code> blocks to separate setup and non-setup DML."],
+  ["The user isn't available instantly; tell the UI that the portal user is being created.","Duplicate usernames: generate unique usernames."]],
+ ["Admin","Basic",false,"Managers need a dashboard of their team's pipeline",
+  "Each sales manager wants a dashboard showing only their team's open pipeline, without building one per manager.",
+  ["Does the role hierarchy match the management structure?"],
+  ["A <b>dynamic dashboard</b> (\"run as the logged-in user\") on a report of open Opportunities, filtered by 'My team's opportunities' or relying on the role hierarchy.",
+   "Ensure OWD and the role hierarchy give managers visibility to their reports' records.",
+   "Use a dashboard filter for region if needed."],
+  ["Dynamic dashboards have per-edition limits.","If the hierarchy doesn't reflect teams, use a team field and report filters."]],
+ ["Admin","Intermediate",false,"Track changes to 30 fields for audit",
+  "Compliance wants a full history of changes to 30 fields on Account, kept for 7 years.",
+  ["Is it a regulatory requirement with a budget for Shield?"],
+  ["Standard field history tracking: up to 20 fields per object, kept 18 months in the UI (24 months via API).",
+   "<b>Field Audit Trail</b> (Shield): up to 60 fields per object, retention up to 10 years, stored in FieldHistoryArchive.",
+   "Without Shield: a custom history object written by a trigger for the extra fields, archived to a Big Object or external store."],
+  ["Custom history adds storage and DML.","Decide what counts as a 'change' (system updates?)."]]
+];
+
+const host = document.getElementById('scenarios');
+const filtersHost = document.getElementById('filters');
+const countLabel = document.getElementById('countLabel');
+const cats = ['All', 'Lab', ...new Set(S.map(s => s[0]))];
+let activeFilter = 'All';
+const timers = {};
+
+function store(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+function load(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
+function li(items) { return '<ul>' + items.map(x => `<li>${x}</li>`).join('') + '</ul>'; }
+
+S.forEach(([cat, lvl, lab, title, prompt, clarify, answer, risks], i) => {
+  const id = 'sc' + (i + 1);
+  const card = document.createElement('article');
+  card.className = 'scn'; card.id = id; card.dataset.cat = cat; card.dataset.lab = lab ? '1' : '0';
+  card.innerHTML = `
+    <div class="meta"><span class="tag">${String(i + 1).padStart(2, '0')} · ${cat}</span><span class="tag">${lvl}</span>${lab ? '<span class="tag lab">Lab</span>' : ''}</div>
+    <h4>${title}</h4>
+    <p class="prompt">${prompt}</p>
+    <div class="tools">
+      <button class="btn start" type="button">Start 3:00</button>
+      <span class="timer" aria-live="polite">3:00</span>
+      <button class="btn reveal" type="button" aria-expanded="false">Reveal model answer</button>
+    </div>
+    <label class="sr" style="position:absolute;left:-9999px" for="${id}-notes">Your answer</label>
+    <textarea id="${id}-notes" placeholder="Your answer: clarify → options → recommend → risks → test"></textarea>
+    <div class="model" hidden>
+      <h5>Clarifying questions</h5>${li(clarify)}
+      <h5>Model answer</h5>${li(answer)}
+      <h5>Risks, scale &amp; testing</h5>${li(risks)}
+    </div>`;
+  host.appendChild(card);
+
+  const ta = card.querySelector('textarea');
+  ta.value = load('day26-' + id);
+  ta.addEventListener('input', () => store('day26-' + id, ta.value));
+
+  const model = card.querySelector('.model');
+  const revealBtn = card.querySelector('.reveal');
+  revealBtn.addEventListener('click', () => setReveal(card, model.hidden));
+
+  const startBtn = card.querySelector('.start');
+  const tEl = card.querySelector('.timer');
+  startBtn.addEventListener('click', () => {
+    if (timers[id]) { clearInterval(timers[id]); delete timers[id]; startBtn.textContent = 'Start 3:00'; tEl.className = 'timer'; tEl.textContent = '3:00'; return; }
+    let left = 180;
+    startBtn.textContent = 'Reset';
+    tEl.className = 'timer run';
+    tEl.textContent = '3:00';
+    ta.focus();
+    timers[id] = setInterval(() => {
+      left--;
+      tEl.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+      if (left <= 0) { clearInterval(timers[id]); delete timers[id]; tEl.className = 'timer done'; tEl.textContent = 'Time!'; startBtn.textContent = 'Start 3:00'; }
+    }, 1000);
+  });
+});
+
+function setReveal(card, show) {
+  const model = card.querySelector('.model');
+  const btn = card.querySelector('.reveal');
+  model.hidden = !show;
+  btn.textContent = show ? 'Hide model answer' : 'Reveal model answer';
+  btn.setAttribute('aria-expanded', String(show));
+}
+
+function applyFilter() {
+  let n = 0;
+  host.querySelectorAll('.scn').forEach(c => {
+    const show = activeFilter === 'All' || (activeFilter === 'Lab' ? c.dataset.lab === '1' : c.dataset.cat === activeFilter);
+    c.style.display = show ? '' : 'none';
+    if (show) n++;
+  });
+  countLabel.textContent = n + ' scenario' + (n === 1 ? '' : 's');
+  filtersHost.querySelectorAll('.chip').forEach(ch => ch.setAttribute('aria-pressed', String(ch.dataset.f === activeFilter)));
+}
+cats.forEach(c => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip'; b.dataset.f = c; b.textContent = c;
+  b.addEventListener('click', () => { activeFilter = c; applyFilter(); });
+  filtersHost.appendChild(b);
+});
+applyFilter();
+document.getElementById('revealAll').onclick = () => host.querySelectorAll('.scn').forEach(c => { if (c.style.display !== 'none') setReveal(c, true); });
+document.getElementById('hideAll').onclick = () => host.querySelectorAll('.scn').forEach(c => setReveal(c, false));
+
+/* ---------- Weak vs strong ---------- */
+const BUGS = [
+ ["Weak", `"How do you give the PMO team access to APAC projects?" → <i>"I'd change the OWD to Public Read Only."</i>`,
+  `<p>Opens every project to everyone. <b>Strong:</b> keep OWD Private, create a public group, add a criteria-based sharing rule for Region = APAC with Read access, and verify as a team member.</p>`],
+ ["Weak", `"Roll-up on a lookup?" → <i>"A trigger that adds the amount to the parent's total."</i>`,
+  `<p>Incrementing breaks on delete, edit, undelete, re-parent and concurrent saves. <b>Strong:</b> mention master-detail roll-up first; otherwise recalculate with an aggregate query for all affected parents (old and new), bulk-safe, with locking or async at scale.</p>`],
+ ["Weak", `"Callout when an Opportunity closes?" → <i>"Call the API from the trigger."</i>`,
+  `<p>Synchronous callouts aren't allowed in triggers, and there's no retry or duplicate protection. <b>Strong:</b> enqueue one Queueable, Named Credential, idempotency key, store the external Id, finalizer retries with back-off, error log and alert.</p>`],
+ ["Weak", `"A batch hits UNABLE_TO_LOCK_ROW." → <i>"Just retry the batch."</i>`,
+  `<p>Retrying without finding the cause repeats the failure. <b>Strong:</b> find the competing process, sort by parent, reduce batch size, partial-success DML with targeted retries, look for skew and parent-updating automation.</p>`],
+ ["Weak", `"Prevent duplicates?" → <i>"Query for existing records with the same email in a trigger and add an error."</i>`,
+  `<p>Misses duplicates inside the same batch and two users saving at the same time, and ignores no-code options. <b>Strong:</b> duplicate rules for UI, a unique key field for imports/concurrency, in-batch checks, clean existing data.</p>`],
+ ["Weak", `"Nightly ERP sync?" → <i>"Use Data Loader every night."</i>`,
+  `<p>Manual, no error handling, no deltas. <b>Strong:</b> middleware with Bulk API 2.0 upserts on External IDs, deltas via timestamps, load order, bypassed automation, run records with counts, reprocessing and alerts.</p>`],
+ ["Weak", `"Trigger or flow?" → <i>"Always triggers; flows are for admins."</i>`,
+  `<p>Dismisses the platform's direction and maintainability. <b>Strong:</b> before-save flows for same-record updates, after-save flows for simple related changes, Apex for complex, high-volume or integration logic, one dominant tool per object.</p>`],
+ ["Weak", `"Dynamic approvers?" → <i>"Hardcode the approver Ids in Apex."</i>`,
+  `<p>Breaks across sandboxes and every quarter when approvers change. <b>Strong:</b> mapping in Custom Metadata or a custom object, user field populated by automation, approval process using Related User, fallback for inactive users.</p>`],
+ ["Weak", `"How do you debug a production issue?" → <i>"I'd add System.debug statements and deploy."</i>`,
+  `<p>Slow and risky. <b>Strong:</b> gather facts, check recent changes, trace flag on the user, read the log (Execution Overview, Replay Debugger), reproduce in a sandbox with a failing test, then fix and deploy through the pipeline.</p>`],
+ ["Weak", `Any answer that jumps straight to code without a single question.`,
+  `<p>Interviewers want to see you <b>clarify</b>: volume, real-time vs batch, who maintains it, security. One or two questions first makes the rest of the answer fit.</p>`]
+];
+wire('openAllB', 'closeAllB', renderQA('bugList', BUGS, 'w'));
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

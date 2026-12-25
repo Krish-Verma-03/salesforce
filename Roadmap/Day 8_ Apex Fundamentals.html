@@ -1,0 +1,835 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 8: Apex Fundamentals</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+</style>
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 8 contents</span>
+  <a href="#intro"><span>01</span>What Apex is</a>
+  <a href="#types"><span>02</span>Data types &amp; nulls</a>
+  <a href="#collections"><span>03</span>Collections</a>
+  <a href="#control"><span>04</span>Control flow &amp; operators</a>
+  <a href="#oop"><span>05</span>Classes &amp; OOP</a>
+  <a href="#inherit"><span>06</span>Inheritance &amp; interfaces</a>
+  <a href="#exceptions"><span>07</span>Exceptions</a>
+  <a href="#code"><span>08</span>Worked examples</a>
+  <a href="#predict"><span>09</span>Predict the output</a>
+  <a href="#lab"><span>10</span>Hands-on lab</a>
+  <a href="#interview"><span>11</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>12</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 2 · Apex core</span>
+  <h1>Day 8: Apex Language Fundamentals</h1>
+  <p class="lede">Week 2 is code. Today is the language itself: data types, collections, classes, inheritance, interfaces and exceptions. Interviewers test these with short "what does this print?" snippets and "write a method that…" tasks, so every concept below comes with code you should be able to write from memory.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can choose List, Set or Map for any problem and explain why.</div>
+    <div><b>You can design</b>Classes with interfaces, abstract and virtual methods, and custom exceptions.</div>
+    <div><b>You can avoid</b>The classic traps: integer division, null Booleans, case-sensitive Set and Map keys.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="intro">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>What Apex is</h2></div>
+  <ul>
+    <li>A <b>strongly typed, object-oriented</b> language with Java-like syntax that runs on Salesforce servers.</li>
+    <li><b>Case-insensitive</b>: <code>Account</code>, <code>account</code> and <code>ACCOUNT</code> are the same, for keywords, variables, and field names.</li>
+    <li>Has <b>SOQL, SOSL and DML built in</b>: you can write a query straight into code.</li>
+    <li>Compiled and stored as metadata; runs inside <b>governor limits</b> (Day 1).</li>
+    <li>Runs as: <b>triggers</b>, <b>classes</b> (called from triggers, LWC, flows, APIs, other classes), <b>anonymous Apex</b> (Developer Console, CLI), and <b>async jobs</b> (Days 12–13).</li>
+    <li>Can't be written directly in production: develop in a sandbox or scratch org, cover with tests (75% org-wide), and deploy.</li>
+  </ul>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"Apex is Salesforce's strongly typed, object-oriented language. It's case-insensitive, has SOQL and DML built in, runs multi-tenant on Salesforce servers under governor limits, and needs 75% test coverage to deploy to production."</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="types">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>Data types and nulls</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Type</th><th>Holds</th><th>Example</th><th>Watch out</th></tr></thead>
+    <tbody>
+      <tr><td><code>Integer</code></td><td>32-bit whole number</td><td><code>Integer n = 42;</code></td><td>Overflows silently past 2,147,483,647. <code>5/2 = 2</code></td></tr>
+      <tr><td><code>Long</code></td><td>64-bit whole number</td><td><code>Long big = 9000000000L;</code></td><td>Needs the <code>L</code> suffix for large literals</td></tr>
+      <tr><td><code>Decimal</code></td><td>Exact decimal number</td><td><code>Decimal price = 19.99;</code></td><td>Use for money. Currency fields are Decimal</td></tr>
+      <tr><td><code>Double</code></td><td>Floating point</td><td><code>Double d = 3.14;</code></td><td>Rounding errors; avoid for money</td></tr>
+      <tr><td><code>String</code></td><td>Text, single quotes</td><td><code>String s = 'Acme';</code></td><td><code>==</code> is case-insensitive; <code>equals()</code> is case-sensitive</td></tr>
+      <tr><td><code>Boolean</code></td><td>true, false or <b>null</b></td><td><code>Boolean ok = true;</code></td><td>An unset Boolean is null, and <code>if (b)</code> on null throws</td></tr>
+      <tr><td><code>Date</code>, <code>Datetime</code>, <code>Time</code></td><td>Dates and times</td><td><code>Date.today().addDays(7)</code></td><td>Datetime is stored in UTC, shown in the user's time zone</td></tr>
+      <tr><td><code>Id</code></td><td>Salesforce record Id</td><td><code>Id accId = acc.Id;</code></td><td>Accepts 15 or 18 chars, always returns 18; invalid strings throw</td></tr>
+      <tr><td><code>Blob</code></td><td>Binary data</td><td><code>Blob.valueOf('text')</code></td><td>Files, encryption, callout bodies</td></tr>
+      <tr><td><code>Object</code></td><td>Anything</td><td><code>Object o = 5;</code></td><td>Cast back before use: <code>(Integer) o</code></td></tr>
+      <tr><td><code>sObject</code></td><td>Any record</td><td><code>SObject r = new Account();</code></td><td>Day 1: generic records with <code>get/put</code></td></tr>
+      <tr><td><code>Enum</code></td><td>Fixed set of names</td><td><code>enum Season {WINTER, SUMMER}</code></td><td><code>values()</code>, <code>name()</code>, <code>ordinal()</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="label">Every variable starts as null</span>
+    <p>In Apex, uninitialised variables of <b>every</b> type are <code>null</code>, including Integer and Boolean. <code>Integer total; total++;</code> throws a <code>NullPointerException</code>. Initialise counters: <code>Integer total = 0;</code></p>
+  </div>
+  <h3>Constants and conversions</h3>
+  <ul>
+    <li>Constant: <code>public static final Integer MAX_RETRIES = 3;</code> (<code>final</code> = assign once).</li>
+    <li>String → number: <code>Integer.valueOf('42')</code>, <code>Decimal.valueOf('19.99')</code>. Invalid input throws <code>TypeException</code>.</li>
+    <li>Anything → String: <code>String.valueOf(x)</code>, or concatenate <code>'' + x</code>.</li>
+    <li>Rounding: <code>price.setScale(2)</code>, <code>Math.round(d)</code>, <code>Math.ceil()</code>, <code>Math.floor()</code>.</li>
+    <li>Implicit widening works (<code>Integer → Long → Decimal</code>); narrowing needs a cast or method (<code>dec.intValue()</code>).</li>
+  </ul>
+</section>
+
+<!-- 03 -->
+<section id="collections">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>Collections: List, Set and Map</h2></div>
+  <p>Collections are the heart of bulk-safe Apex. Pick the right one and most governor limit problems disappear.</p>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>List</th><th>Set</th><th>Map</th></tr></thead>
+    <tbody>
+      <tr><td>Is</td><td>Ordered, indexed, allows duplicates</td><td>Unordered, unique values</td><td>Unique keys → values</td></tr>
+      <tr><td>Declare</td><td><code>List&lt;Account&gt; accs = new List&lt;Account&gt;();</code></td><td><code>Set&lt;Id&gt; ids = new Set&lt;Id&gt;();</code></td><td><code>Map&lt;Id, Account&gt; byId = new Map&lt;Id, Account&gt;();</code></td></tr>
+      <tr><td>Use for</td><td>Query results, DML batches, ordered output</td><td>Collecting IDs for a query filter, de-duplication, "have I seen this?"</td><td>Fast lookup by key, grouping children by parent</td></tr>
+      <tr><td>Key methods</td><td><code>add, addAll, get, set, remove(i), size, isEmpty, contains, indexOf, sort, clone</code></td><td><code>add, addAll, contains, containsAll, remove, retainAll, removeAll, size</code></td><td><code>put, get, containsKey, keySet, values, remove, putAll, size</code></td></tr>
+      <tr><td>Lookup cost</td><td>Searches every item</td><td>Instant</td><td>Instant by key</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Map from a query</b>: <code>new Map&lt;Id, Account&gt;([SELECT Id, Name FROM Account])</code> builds an Id → record map in one line.</li>
+    <li><b>Arrays</b>: <code>String[] names</code> is the same as <code>List&lt;String&gt; names</code>.</li>
+    <li>Nested collections are allowed: <code>Map&lt;Id, List&lt;Contact&gt;&gt;</code>, <code>Map&lt;String, Set&lt;Id&gt;&gt;</code>.</li>
+    <li>Set and Map <b>String keys are case-sensitive</b>, even though <code>==</code> on Strings isn't.</li>
+    <li>Don't add to or remove from a collection while iterating it with a for-each loop; build a new collection instead.</li>
+    <li><code>Map.get()</code> on a missing key returns null; <code>List.get()</code> on a missing index throws <code>ListException</code>.</li>
+  </ul>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"I collect IDs in a Set to query once, put the results in a Map keyed by Id for instant lookup, and collect records to change in a List for a single DML. That pattern keeps code bulk-safe."</p>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="control">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Control flow and operators</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Construct</th><th>Syntax</th></tr></thead>
+    <tbody>
+      <tr><td>if / else</td><td><code>if (a &gt; 0) { } else if (a == 0) { } else { }</code></td></tr>
+      <tr><td>Ternary</td><td><code>String size = amount &gt; 100000 ? 'Large' : 'Small';</code></td></tr>
+      <tr><td>switch</td><td><code>switch on value { when 'A', 'B' { } when null { } when else { } }</code> works on Integer, Long, String, enum and sObject type</td></tr>
+      <tr><td>Traditional for</td><td><code>for (Integer i = 0; i &lt; 10; i++) { }</code></td></tr>
+      <tr><td>For-each</td><td><code>for (Account a : accounts) { }</code></td></tr>
+      <tr><td>SOQL for loop</td><td><code>for (Account a : [SELECT Id FROM Account]) { }</code> fetches in chunks of 200, saving heap</td></tr>
+      <tr><td>while / do-while</td><td><code>while (cond) { }</code>, <code>do { } while (cond);</code></td></tr>
+      <tr><td>break / continue</td><td>Leave or skip a loop iteration</td></tr>
+      <tr><td>Safe navigation</td><td><code>acc?.Owner?.Name</code> returns null instead of throwing</td></tr>
+      <tr><td>Null coalescing</td><td><code>Decimal budget = p.Budget__c ?? 0;</code> uses the right side when the left is null</td></tr>
+      <tr><td>Equality</td><td><code>==</code> compares values (case-insensitive for Strings); <code>===</code> compares references (same object in memory)</td></tr>
+      <tr><td>Type check</td><td><code>if (rec instanceof Account) { Account a = (Account) rec; }</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 05 -->
+<section id="oop">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Classes, objects and OOP basics</h2></div>
+  <p>A <b>class</b> is a blueprint; an <b>object</b> is one instance built from it. Apex supports the four OOP pillars:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Pillar</th><th>Meaning</th><th>Apex example</th></tr></thead>
+    <tbody>
+      <tr><td><b>Encapsulation</b></td><td>Hide internal data behind methods and properties</td><td><code>private</code> fields, <code>public</code> getters</td></tr>
+      <tr><td><b>Inheritance</b></td><td>A class reuses and extends another</td><td><code>public class Internal extends ProjectFee</code></td></tr>
+      <tr><td><b>Polymorphism</b></td><td>One interface, many implementations</td><td>A <code>List&lt;FeeCalculator&gt;</code> holding different calculators</td></tr>
+      <tr><td><b>Abstraction</b></td><td>Expose what, hide how</td><td>Abstract classes and interfaces</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Access modifiers</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Modifier</th><th>Visible to</th></tr></thead>
+    <tbody>
+      <tr><td><code>private</code> (default)</td><td>Only this class (and its inner classes)</td></tr>
+      <tr><td><code>protected</code></td><td>This class, inner classes, and classes that extend it</td></tr>
+      <tr><td><code>public</code></td><td>Any Apex in the same namespace (your org)</td></tr>
+      <tr><td><code>global</code></td><td>Any Apex anywhere, including other namespaces. Needed for managed packages, web services, some interfaces. Hard to change once released</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Static vs instance</h3>
+  <ul>
+    <li><b>Instance</b> members belong to each object: <code>new Project().name</code>.</li>
+    <li><b>Static</b> members belong to the class: <code>ProjectUtils.calculate()</code>. A static method can't use instance members directly.</li>
+    <li>Static variables live for <b>one transaction</b> only. They're reset for the next request. That makes them perfect for caching and recursion guards (Day 11), and useless for storing data between users.</li>
+  </ul>
+
+  <h3>Constructors and properties</h3>
+  <ul>
+    <li>A constructor has the class name and no return type. Overload it with different parameters; call another with <code>this(...)</code>.</li>
+    <li>If you define no constructor, a public no-argument one exists. Define any constructor and that default disappears.</li>
+    <li>Properties: <code>public String status { get; set; }</code>, or with logic: <code>public Decimal total { get { return qty * price; } }</code>. Use <code>private set</code> for read-only from outside.</li>
+  </ul>
+
+  <h3>Inner classes</h3>
+  <p>A class can contain inner classes, but <b>only one level deep</b>. Inner classes behave like Java static nested classes: they can't access the outer class's instance members. Common use: wrapper classes for LWC responses and invocable variables (Day 5).</p>
+
+  <h3>How arguments are passed</h3>
+  <p>Everything is <b>passed by value</b>. For primitives that means a copy. For objects (sObjects, Lists, custom classes) the <b>reference</b> is copied: the method can change the object's contents (add to the list, set a field), but reassigning the parameter doesn't affect the caller.</p>
+</section>
+
+<!-- 06 -->
+<section id="inherit">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Inheritance, abstract classes and interfaces</h2></div>
+  <ul>
+    <li>Classes are <b>final by default</b>: you can't extend them unless they're marked <code>virtual</code> or <code>abstract</code>.</li>
+    <li>Methods can only be overridden if marked <code>virtual</code> or <code>abstract</code>; the child uses <code>override</code>. Call the parent version with <code>super.method()</code>; call the parent constructor with <code>super(...)</code>.</li>
+    <li>A class extends <b>one</b> class but can implement <b>many</b> interfaces.</li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Virtual class</th><th>Abstract class</th><th>Interface</th></tr></thead>
+    <tbody>
+      <tr><td>Can be instantiated?</td><td>Yes</td><td>No</td><td>No</td></tr>
+      <tr><td>Method bodies</td><td>All methods have bodies</td><td>Mix of abstract (no body) and concrete methods</td><td>Only signatures (no bodies)</td></tr>
+      <tr><td>Variables / state</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+      <tr><td>Child must</td><td>Nothing; may override virtual methods</td><td>Implement every abstract method</td><td>Implement every method as public/global</td></tr>
+      <tr><td>Use when</td><td>A working default that can be customised</td><td>Shared code plus required steps (template method)</td><td>A contract many unrelated classes can fulfil</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Platform interfaces you'll implement this week</h3>
+  <ul>
+    <li><code>Comparable</code> (<code>compareTo</code>) to sort custom objects with <code>List.sort()</code>.</li>
+    <li><code>Queueable</code>, <code>Database.Batchable</code>, <code>Schedulable</code> for async Apex (Days 12–13).</li>
+    <li><code>HttpCalloutMock</code> and <code>System.StubProvider</code> for tests (Day 14).</li>
+  </ul>
+</section>
+
+<!-- 07 -->
+<section id="exceptions">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>Exceptions</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Exception</th><th>Typical cause</th></tr></thead>
+    <tbody>
+      <tr><td><code>NullPointerException</code></td><td>Using a null variable: <code>acc.Name</code> when <code>acc</code> is null</td></tr>
+      <tr><td><code>QueryException</code></td><td>Assigning a query with no rows (or 2+ rows) to a single sObject</td></tr>
+      <tr><td><code>DmlException</code></td><td>Insert/update fails: validation rule, required field, duplicate</td></tr>
+      <tr><td><code>ListException</code></td><td>Index out of bounds; duplicate Ids in an update list</td></tr>
+      <tr><td><code>TypeException</code></td><td>Bad conversion: <code>Integer.valueOf('abc')</code></td></tr>
+      <tr><td><code>MathException</code></td><td>Divide by zero</td></tr>
+      <tr><td><code>SObjectException</code></td><td>Reading a field that wasn't queried, or an invalid field name</td></tr>
+      <tr><td><code>JSONException</code>, <code>CalloutException</code></td><td>Bad JSON; failed HTTP callout (Day 18)</td></tr>
+      <tr><td><code>AuraHandledException</code></td><td>Throw from <code>@AuraEnabled</code> methods to show a clean message in LWC</td></tr>
+      <tr><td><code>LimitException</code></td><td>Governor limit exceeded. <b>Can't be caught</b>; the transaction ends</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><code>try { } catch (DmlException e) { } catch (Exception e) { } finally { }</code>: put specific catches before the generic <code>Exception</code>; <code>finally</code> always runs.</li>
+    <li>Useful methods: <code>getMessage()</code>, <code>getTypeName()</code>, <code>getLineNumber()</code>, <code>getStackTraceString()</code>, <code>getCause()</code>. For DML: <code>getNumDml()</code>, <code>getDmlMessage(i)</code>, <code>getDmlFieldNames(i)</code>.</li>
+    <li><b>Custom exceptions</b>: <code>public class BudgetException extends Exception {}</code>. The name <b>must end in "Exception"</b>. You get four constructors for free: none, message, cause, message + cause.</li>
+    <li>A caught exception doesn't roll back DML already done. Use <b>savepoints</b> (Day 10) or let it fail.</li>
+    <li>Don't swallow exceptions with an empty catch. Log, rethrow or show a message.</li>
+  </ul>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Worked examples</h2></div>
+  <p>Paste each into <b>Developer Console → Execute Anonymous</b> (or create the classes) and read the debug log.</p>
+
+  <h3>1. Primitives, Strings and Dates</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="Primitives.apex">
+// Numbers
+Integer a = 7, b = 2;
+System.debug(a / b);                       // 3  (integer division)
+System.debug(Decimal.valueOf(a) / b);      // 3.5
+Decimal price = 1234.5678;
+System.debug(price.setScale(2));           // 1234.57
+System.debug(Math.mod(7, 2));              // 1
+
+// Null safety
+Integer counter;                           // null, not 0
+counter = (counter ?? 0) + 1;              // null coalescing
+System.debug(counter);                     // 1
+
+// Strings
+String name = '  Acme Corp  ';
+System.debug(name.trim().toUpperCase());               // ACME CORP
+System.debug(String.isBlank('   '));                   // true
+System.debug('Acme' == 'ACME');                        // true  (== ignores case)
+System.debug('Acme'.equals('ACME'));                   // false (equals is case-sensitive)
+List<String> parts = 'APAC;EMEA;LATAM'.split(';');
+System.debug(String.join(parts, ', '));                // APAC, EMEA, LATAM
+System.debug(String.format('{0} has {1} projects', new List<Object>{ 'Priya', 4 }));
+System.debug('PRJ-' + String.valueOf(7).leftPad(4, '0')); // PRJ-0007
+
+// Dates
+Date start = Date.newInstance(2026, 11, 1);
+Date due = start.addDays(30);
+System.debug(start.daysBetween(due));                  // 30
+System.debug(due.month() + '/' + due.year());          // 12/2026
+Datetime now = Datetime.now();
+System.debug(now.format('dd-MM-yyyy HH:mm', 'Asia/Kolkata'));
+  </script>
+
+  <h3>2. Collections in practice</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="Collections.apex">
+// LIST: ordered, duplicates allowed
+List<String> regions = new List<String>{ 'EMEA', 'APAC', 'APAC' };
+regions.add('LATAM');
+regions.sort();
+System.debug(regions);                  // (APAC, APAC, EMEA, LATAM)
+System.debug(regions.get(0));           // APAC
+System.debug(regions.contains('EMEA')); // true
+
+// SET: unique, great for de-duplication
+Set<String> unique = new Set<String>(regions);
+System.debug(unique.size());            // 3
+Set<String> mine = new Set<String>{ 'APAC', 'NA' };
+mine.retainAll(unique);                 // intersection
+System.debug(mine);                     // {APAC}
+Set<String> cs = new Set<String>{ 'apac' };
+System.debug(cs.contains('APAC'));      // false: Set<String> is case-sensitive
+
+// MAP: key -> value
+Map<String, Integer> headcount = new Map<String, Integer>{ 'APAC' => 12, 'EMEA' => 8 };
+headcount.put('LATAM', 3);
+System.debug(headcount.get('APAC'));    // 12
+System.debug(headcount.get('NA'));      // null (missing key, no exception)
+for (String key : headcount.keySet()) {
+    System.debug(key + ' = ' + headcount.get(key));
+}
+
+// MAP from a query: Id -> record, in one line
+Map<Id, Account> accById = new Map<Id, Account>([SELECT Id, Name FROM Account LIMIT 50]);
+System.debug(accById.keySet().size() + ' accounts');
+
+// The bulk pattern: GROUP children by parent with Map<Id, List<...>>
+Map<Id, List<Contact>> contactsByAccount = new Map<Id, List<Contact>>();
+for (Contact c : [SELECT Id, LastName, AccountId FROM Contact
+                  WHERE AccountId IN :accById.keySet()]) {
+    if (!contactsByAccount.containsKey(c.AccountId)) {
+        contactsByAccount.put(c.AccountId, new List<Contact>());
+    }
+    contactsByAccount.get(c.AccountId).add(c);
+}
+for (Id accId : contactsByAccount.keySet()) {
+    System.debug(accById.get(accId).Name + ': ' + contactsByAccount.get(accId).size() + ' contacts');
+}
+  </script>
+  <p class="explain">The grouping pattern at the end appears in almost every trigger you'll write. Practise writing it without looking.</p>
+
+  <h3>3. switch, enums and safe navigation</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ControlFlow.apex">
+public enum Priority { HIGH, MEDIUM, LOW }   // in a class file; in anonymous Apex declare inside a class
+
+Priority p = Priority.HIGH;
+switch on p {
+    when HIGH   { System.debug('Respond within 1 hour'); }
+    when MEDIUM { System.debug('Respond today'); }
+    when else   { System.debug('Respond this week'); }
+}
+System.debug(Priority.values());        // (HIGH, MEDIUM, LOW)
+System.debug(p.name() + ' ' + p.ordinal()); // HIGH 0
+
+// switch on sObject type: handy in generic code
+SObject rec = new Contact(LastName = 'Rao');
+switch on rec {
+    when Account acc { System.debug('Account ' + acc.Name); }
+    when Contact con { System.debug('Contact ' + con.LastName); }
+    when null        { System.debug('Nothing'); }
+}
+
+// Safe navigation: no NullPointerException if anything is null
+Account acc = [SELECT Id, Owner.Name FROM Account LIMIT 1];
+System.debug(acc?.Owner?.Name);
+List<Account> none = [SELECT Id FROM Account WHERE Name = 'Does not exist'];
+// none[0].Name would throw; safe check first:
+String firstId = none.isEmpty() ? 'n/a' : (String) none[0].Id;
+  </script>
+
+  <h3>4. A class with constructors, properties and statics</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectBudget.cls">
+public with sharing class ProjectBudget {
+
+    public static final Decimal TAX_RATE = 0.18;        // constant (GST)
+    private static Integer instances = 0;               // shared across the transaction
+
+    public String projectName { get; private set; }     // read-only from outside
+    public Decimal budget     { get; set; }
+    public Decimal spent      { get; set; }
+
+    // Calculated property
+    public Decimal remaining {
+        get { return (budget ?? 0) - (spent ?? 0); }
+    }
+
+    // Constructor overloading; this(...) calls the other constructor
+    public ProjectBudget(String projectName) {
+        this(projectName, 0);
+    }
+    public ProjectBudget(String projectName, Decimal budget) {
+        this.projectName = projectName;
+        this.budget = budget;
+        this.spent = 0;
+        instances++;
+    }
+
+    public void addExpense(Decimal amount) {
+        if (amount == null || amount <= 0) {
+            throw new BudgetException('Expense must be greater than zero.');
+        }
+        spent += amount * (1 + TAX_RATE);
+    }
+
+    public Boolean isOverBudget() {
+        return remaining < 0;
+    }
+
+    public static Integer getInstanceCount() {
+        return instances;           // static method uses static data only
+    }
+
+    // Custom exception as an inner class (name must end in Exception)
+    public class BudgetException extends Exception {}
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="UseProjectBudget.apex">
+ProjectBudget pb = new ProjectBudget('CRM Revamp', 100000);
+pb.addExpense(50000);
+System.debug(pb.remaining);              // 41000.00 (50000 + 18% tax spent)
+System.debug(pb.isOverBudget());         // false
+try {
+    pb.addExpense(-5);
+} catch (ProjectBudget.BudgetException e) {
+    System.debug('Caught: ' + e.getMessage());
+}
+new ProjectBudget('Data Migration');
+System.debug(ProjectBudget.getInstanceCount()); // 2 (reset in the next transaction)
+// pb.projectName = 'X';  // compile error: private set
+  </script>
+
+  <h3>5. Interface, abstract class and polymorphism</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="FeeCalculator.cls">
+// The contract
+public interface FeeCalculator {
+    Decimal calculate(Decimal hours);
+    String describe();
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="BaseFeeCalculator.cls">
+// Abstract: shared logic + a required step for children (template method pattern)
+public abstract class BaseFeeCalculator implements FeeCalculator {
+    protected Decimal hourlyRate;
+
+    public BaseFeeCalculator(Decimal hourlyRate) {
+        this.hourlyRate = hourlyRate;
+    }
+
+    // Shared algorithm: children only supply the discount
+    public Decimal calculate(Decimal hours) {
+        Decimal gross = hours * hourlyRate;
+        return (gross - discount(gross)).setScale(2);
+    }
+
+    // Children MUST implement this
+    protected abstract Decimal discount(Decimal gross);
+
+    // Children MAY override this
+    public virtual String describe() {
+        return 'Standard rate ' + hourlyRate + '/hr';
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="ClientFeeCalculator.cls / InternalFeeCalculator.cls">
+public class ClientFeeCalculator extends BaseFeeCalculator {
+    public ClientFeeCalculator() { super(2500); }          // call parent constructor
+    protected override Decimal discount(Decimal gross) {
+        return gross > 500000 ? gross * 0.10 : 0;          // 10% volume discount
+    }
+    public override String describe() {
+        return 'Client: ' + super.describe() + ', 10% off above 5 lakh';
+    }
+}
+
+public class InternalFeeCalculator extends BaseFeeCalculator {
+    public InternalFeeCalculator() { super(1200); }
+    protected override Decimal discount(Decimal gross) {
+        return gross * 0.25;                               // internal projects 25% off
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="Polymorphism.apex">
+// One type (the interface), many behaviours
+List<FeeCalculator> calculators = new List<FeeCalculator>{
+    new ClientFeeCalculator(),
+    new InternalFeeCalculator()
+};
+for (FeeCalculator calc : calculators) {
+    System.debug(calc.describe() + ' -> ' + calc.calculate(300));
+}
+// Client: Standard rate 2500/hr, 10% off above 5 lakh -> 675000.00
+// Standard rate 1200/hr -> 270000.00
+
+// Choosing an implementation at runtime by name (useful with custom metadata)
+Type t = Type.forName('InternalFeeCalculator');
+FeeCalculator dynamicCalc = (FeeCalculator) t.newInstance();
+System.debug(dynamicCalc.calculate(10));   // 9000.00
+  </script>
+  <p class="explain"><code>Type.forName(...).newInstance()</code> is how frameworks pick a class from configuration (strategy pattern, Day 23). The class needs a public no-argument constructor.</p>
+
+  <h3>6. Sorting custom objects with Comparable</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectRow.cls">
+public class ProjectRow implements Comparable {
+    public String name;
+    public Decimal budget;
+
+    public ProjectRow(String name, Decimal budget) {
+        this.name = name;
+        this.budget = budget;
+    }
+
+    // Return negative if this comes first, positive if after, 0 if equal
+    public Integer compareTo(Object other) {
+        ProjectRow o = (ProjectRow) other;
+        if (budget == o.budget) return 0;
+        return budget > o.budget ? -1 : 1;     // highest budget first
+    }
+}
+// List<ProjectRow> rows = new List<ProjectRow>{ new ProjectRow('A', 10), new ProjectRow('B', 50) };
+// rows.sort();   // B (50), A (10)
+  </script>
+
+  <h3>7. Exceptions done properly</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ExceptionHandling.apex">
+// QueryException: query returns no rows into a single record
+try {
+    Account a = [SELECT Id FROM Account WHERE Name = 'Nobody Ltd' LIMIT 1];
+} catch (QueryException e) {
+    System.debug(e.getTypeName() + ': ' + e.getMessage());
+    // System.QueryException: List has no rows for assignment to SObject
+}
+
+// DmlException: read details per failed row
+List<Contact> contacts = new List<Contact>{ new Contact(), new Contact(LastName = 'Ok') };
+try {
+    insert contacts;                              // first record has no LastName
+} catch (DmlException e) {
+    for (Integer i = 0; i < e.getNumDml(); i++) {
+        System.debug('Row ' + e.getDmlIndex(i) + ': ' + e.getDmlMessage(i)
+            + ' fields=' + e.getDmlFieldNames(i));
+    }
+    // Nothing was inserted: insert is all-or-none
+} finally {
+    System.debug('finally always runs');
+}
+
+// Partial success instead of exceptions
+Database.SaveResult[] results = Database.insert(contacts, false);
+for (Integer i = 0; i < results.size(); i++) {
+    if (!results[i].isSuccess()) {
+        System.debug('Failed row ' + i + ': ' + results[i].getErrors()[0].getMessage());
+    }
+}
+
+// LimitException can't be caught: this loop would kill the transaction
+// for (Integer i = 0; i < 101; i++) { Integer n = [SELECT COUNT() FROM Account]; }
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectController.cls (for LWC)">
+public with sharing class ProjectController {
+    @AuraEnabled
+    public static Id createProject(String title, Decimal budget) {
+        try {
+            Project__c p = new Project__c(Project_Title__c = title, Budget__c = budget);
+            insert as user p;
+            return p.Id;
+        } catch (DmlException e) {
+            // Send a clean message to the component; log the detail server-side
+            System.debug(LoggingLevel.ERROR, e.getStackTraceString());
+            throw new AuraHandledException(e.getDmlMessage(0));
+        }
+    }
+}
+  </script>
+</section>
+
+<!-- 09 -->
+<section id="predict">
+  <div class="sechead"><span class="label">09 · Interview drill</span><h2>Predict the output</h2></div>
+  <p>Interviewers love these. Decide your answer before opening each one.</p>
+  <div class="qa-tools">
+    <button class="btn" id="openAllP" type="button">Show all answers</button>
+    <button class="btn" id="closeAllP" type="button">Hide all answers</button>
+  </div>
+  <div id="predictList"></div>
+</section>
+
+<!-- 10 -->
+<section id="lab">
+  <div class="sechead"><span class="label">10 · Hands-on (about 90 minutes)</span><h2>Lab: write Apex from a blank file</h2></div>
+  <p>Use VS Code with the Salesforce Extension Pack, or Developer Console. Don't copy from above: type it.</p>
+  <ol class="steps">
+    <li><b>Primitives drill.</b> In Execute Anonymous, print: the number of days until 31 December 2026, a currency value rounded to 2 places, and a project code <code>PRJ-0042</code> built with <code>leftPad</code>.</li>
+    <li><b>Collections drill.</b> Write a script that builds <code>Map&lt;Id, List&lt;Contact&gt;&gt;</code> for 20 Accounts and prints each Account name with its contact count, using exactly two SOQL queries.</li>
+    <li><b>De-duplicate.</b> Given <code>List&lt;String&gt;</code> emails with mixed case and duplicates, return a sorted list of unique lowercase emails.</li>
+    <li><b>Utility class.</b> Create <code>StringUtils</code> with static methods <code>toTitleCase(String)</code>, <code>isValidPan(String)</code> (regex <code>[A-Z]{5}[0-9]{4}[A-Z]</code>, use <code>Pattern.matches</code>) and <code>initials(String)</code>.</li>
+    <li><b>Class design.</b> Build <code>ProjectBudget</code> (example 4) from memory, including the custom exception. Add a method <code>percentUsed()</code>.</li>
+    <li><b>Polymorphism.</b> Implement the <code>FeeCalculator</code> interface, abstract base and two children. Add a third, <code>NonProfitFeeCalculator</code>, without changing the base class.</li>
+    <li><b>Comparable.</b> Sort a list of <code>ProjectRow</code> by budget descending, then by name for ties.</li>
+    <li><b>Exceptions.</b> Write code that triggers QueryException, DmlException, NullPointerException and ListException on purpose, catch each, and print <code>getTypeName()</code>.</li>
+    <li><b>Partial success.</b> Insert 5 Contacts where 2 are invalid using <code>Database.insert(list, false)</code> and print which rows failed and why.</li>
+    <li><b>Test it.</b> Write a test class for <code>StringUtils</code> and <code>ProjectBudget</code> with <code>Assert.areEqual</code> checks (Day 14 goes deeper) and reach 100% coverage.</li>
+  </ol>
+</section>
+
+<!-- 11 -->
+<section id="interview">
+  <div class="sechead"><span class="label">11 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <p>Answer out loud first, then open the model answer.</p>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 12 -->
+<section id="recap">
+  <div class="sechead"><span class="label">12 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Integer division: <code>5 / 2</code> is 2, not 2.5.</li>
+    <li>Uninitialised Integer or Boolean is null, not 0 or false.</li>
+    <li><code>==</code> on Strings ignores case, but Set and Map String keys don't.</li>
+    <li>Assigning an empty query result to a single sObject throws QueryException.</li>
+    <li>Reading a field you didn't query throws SObjectException.</li>
+    <li>Trying to catch LimitException. It can't be caught.</li>
+    <li>Thinking classes can be extended by default. They must be virtual or abstract.</li>
+    <li>Custom exception class names that don't end in "Exception".</li>
+    <li>Believing static variables persist between transactions or users.</li>
+    <li>Modifying a list while looping over it with for-each.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>Apex</b>Strongly typed, OOP, case-insensitive, built-in SOQL/DML, governor limits.</div>
+    <div><b>Types</b>Integer, Long, Decimal for money, String, Boolean, Date/Datetime, Id. All start null.</div>
+    <div><b>Collections</b>List = ordered; Set = unique, fast contains; Map = fast lookup. Set → query → Map → List → DML.</div>
+    <div><b>Operators</b><code>?.</code> safe navigation, <code>??</code> null coalescing, <code>switch on</code>, <code>instanceof</code>.</div>
+    <div><b>OOP</b>private by default; static = per class, per transaction; constructors, properties, inner classes one level.</div>
+    <div><b>Inheritance</b>Final by default; virtual/abstract + override; one parent, many interfaces.</div>
+    <div><b>Exceptions</b>Specific catch first, finally always runs, custom names end in Exception, LimitException uncatchable.</div>
+    <div><b>Partial success</b><code>Database.insert(list, false)</code> + SaveResult instead of all-or-none.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 9)</span>
+    <p>SOQL and SOSL: relationship queries, aggregates, dynamic SOQL with bind variables, injection prevention and record locking.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const pre = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  pre.appendChild(code); fig.append(cap, pre); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+
+const PREDICT = [
+ ["Easy", `<code>Integer x = 10 / 4; System.debug(x);</code>`, `<p><b>2</b>. Integer division drops the fraction. Use <code>Decimal.valueOf(10) / 4</code> for 2.5.</p>`],
+ ["Easy", `<code>Integer count; count++;</code>`, `<p><b>NullPointerException</b>. Unset variables are null; initialise with <code>= 0</code>.</p>`],
+ ["Easy", `<code>System.debug('salesforce' == 'SalesForce');</code>`, `<p><b>true</b>. <code>==</code> on Strings is case-insensitive. <code>'salesforce'.equals('SalesForce')</code> is false.</p>`],
+ ["Medium", `<code>Set&lt;String&gt; s = new Set&lt;String&gt;{'A','a','A'}; System.debug(s.size());</code>`, `<p><b>2</b>. Sets remove duplicates, but String values are case-sensitive, so 'A' and 'a' are different.</p>`],
+ ["Medium", `<code>Map&lt;String,Integer&gt; m = new Map&lt;String,Integer&gt;{'x'=&gt;1}; System.debug(m.get('y'));</code>`, `<p><b>null</b>. A missing Map key returns null; it doesn't throw.</p>`],
+ ["Medium", `<code>List&lt;Integer&gt; l = new List&lt;Integer&gt;{1,2}; System.debug(l[2]);</code>`, `<p><b>ListException</b>: List index out of bounds: 2. Indexes start at 0.</p>`],
+ ["Medium", `<code>Account a = [SELECT Id FROM Account WHERE Name = 'Nope'];</code>`, `<p><b>QueryException</b>: List has no rows for assignment to SObject. Query into a List and check <code>isEmpty()</code>.</p>`],
+ ["Medium", `<code>Account a = [SELECT Id FROM Account LIMIT 1]; System.debug(a.Name);</code>`, `<p><b>SObjectException</b>: SObject row was retrieved via SOQL without querying the requested field: Account.Name.</p>`],
+ ["Medium", `<code>Boolean flag; if (flag) { System.debug('yes'); }</code>`, `<p><b>NullPointerException</b>. A null Boolean can't be used as a condition. Use <code>if (flag == true)</code> or <code>if (flag ?? false)</code>.</p>`],
+ ["Hard", `<code>void addOne(List&lt;Integer&gt; nums) { nums.add(1); nums = new List&lt;Integer&gt;(); }</code> called with an empty list, then print its size.`, `<p><b>1</b>. The method receives a copy of the reference: <code>add</code> changes the caller's list, but reassigning <code>nums</code> only changes the local copy.</p>`],
+ ["Hard", `<code>Integer big = 2147483647; big++; System.debug(big);</code>`, `<p><b>-2147483648</b>. Integer overflow wraps silently. Use Long for large values.</p>`],
+ ["Hard", `<code>String s; System.debug(s + 'x');</code>`, `<p><b>nullx</b>. Concatenating a null String doesn't throw; it inserts the text "null". Check with <code>String.isBlank(s)</code> before building messages.</p>`]
+];
+const phost = renderQA('predictList', PREDICT, 'p');
+document.getElementById('openAllP').onclick = () => phost.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAllP').onclick = () => phost.querySelectorAll('details').forEach(d => d.open = false);
+
+const QA = [
+ ["Basic","What is Apex and where does it run?",
+  `<p>A strongly typed, object-oriented, case-insensitive language with built-in SOQL and DML, compiled and run on Salesforce servers under governor limits. It runs as triggers, classes called from triggers, LWC, flows and APIs, anonymous scripts, and async jobs. It needs 75% test coverage to deploy to production.</p>`],
+ ["Basic","List vs Set vs Map: when do you use each?",
+  `<p>List for ordered data and duplicates, like query results and DML batches. Set for unique values and fast contains checks, like collecting IDs for a query filter. Map for fast key lookup and grouping, like Id → Account or AccountId → List of Contacts.</p>`],
+ ["Basic","What are the access modifiers in Apex?",
+  `<p>private (default, this class only), protected (this class, inner classes and subclasses), public (anything in the same namespace), and global (anything, including other namespaces; needed for managed packages and some interfaces).</p>`],
+ ["Basic","What's the difference between static and instance members?",
+  `<p>Instance members belong to each object; static members belong to the class and are shared within one transaction. Static methods can't directly use instance members. Static variables reset between transactions, so they're used for caching and recursion control, not long-term storage.</p>`],
+ ["Intermediate","Abstract class vs interface vs virtual class?",
+  `<p>A virtual class can be instantiated and extended, with overridable virtual methods. An abstract class can't be instantiated and mixes abstract methods (children must implement) with concrete ones and state. An interface has only method signatures; a class can implement many interfaces but extend only one class.</p>`],
+ ["Intermediate","Are Apex classes extendable by default?",
+  `<p>No. Classes are final by default. Mark a class virtual or abstract to allow extension, and methods virtual or abstract to allow overriding with the override keyword.</p>`],
+ ["Intermediate","Is Apex pass-by-value or pass-by-reference?",
+  `<p>Pass-by-value. Primitives are copied. For objects, the reference is copied, so the method can change the object's contents but reassigning the parameter doesn't affect the caller's variable.</p>`],
+ ["Intermediate","How do you create a custom exception?",
+  `<p><code>public class BudgetException extends Exception {}</code>. The name must end with "Exception". It automatically gets constructors with no arguments, a message, a cause, or both. Throw it with <code>throw new BudgetException('message');</code>.</p>`],
+ ["Intermediate","Which exception can't be caught?",
+  `<p>System.LimitException, thrown when a governor limit is exceeded. The transaction ends and rolls back. You prevent it by writing bulk-safe code and checking the Limits class, not by catching it.</p>`],
+ ["Intermediate","insert vs Database.insert?",
+  `<p><code>insert</code> is all-or-none and throws DmlException if any record fails. <code>Database.insert(list, false)</code> allows partial success: valid records are saved, and you read errors from the returned SaveResult array. Database methods also accept DMLOptions and AccessLevel.</p>`],
+ ["Intermediate","What are the safe navigation and null coalescing operators?",
+  `<p><code>?.</code> returns null instead of throwing when the left side is null: <code>acc?.Owner?.Name</code>. <code>??</code> returns the right side when the left is null: <code>budget ?? 0</code>. Both reduce null checks.</p>`],
+ ["Advanced","Why are inner classes in Apex like static nested classes?",
+  `<p>Apex inner classes don't hold a reference to an instance of the outer class, so they can't access its instance members. They're used as wrappers, DTOs and custom exceptions. Only one level of nesting is allowed.</p>`],
+ ["Advanced","How do you sort a list of custom objects?",
+  `<p>Implement the Comparable interface with a <code>compareTo(Object)</code> method returning negative, zero or positive, then call <code>list.sort()</code>. Newer API versions also support <code>List.sort(Comparator)</code> with a class implementing <code>System.Comparator</code> for multiple sort orders.</p>`],
+ ["Advanced","How do you instantiate a class whose name is stored in configuration?",
+  `<p><code>Type.forName('ClassName').newInstance()</code>, then cast to an interface. This enables strategy and factory patterns where custom metadata decides which implementation runs, without changing code.</p>`],
+ ["Scenario","Write a method that returns the number of Contacts per Account for a set of Account Ids.",
+  `<p>Use one aggregate query: <code>for (AggregateResult ar : [SELECT AccountId, COUNT(Id) c FROM Contact WHERE AccountId IN :ids GROUP BY AccountId]) result.put((Id) ar.get('AccountId'), (Integer) ar.get('c'));</code>. Initialise the map with 0 for every Id first so Accounts with no contacts appear too.</p>`],
+ ["Scenario","A method sometimes fails with 'Attempt to de-reference a null object'. How do you find and fix it?",
+  `<p>Read the debug log for the line number, or log <code>getLineNumber()</code> and <code>getStackTraceString()</code>. Common causes: unset variables, Map.get on a missing key, a parent field on a record without the parent, or a Boolean used as a condition. Fix with initialisation, <code>containsKey</code> checks, <code>?.</code>, <code>??</code>, and tests covering null inputs.</p>`]
+];
+const host = renderQA('qa', QA, 'q');
+document.getElementById('openAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

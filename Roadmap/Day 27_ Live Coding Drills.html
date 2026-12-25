@@ -1,0 +1,1188 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 27: Live Coding Drills</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<style>
+p code,li code,td code,.a code,summary code{overflow-wrap:anywhere;word-break:break-word}
+details.qa summary{grid-template-columns:auto minmax(0,1fr) auto}
+details.qa summary>span:nth-child(2){overflow-wrap:anywhere}
+.drill{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.drill h4{margin:0 0 6px;font:700 1.02rem var(--f-body);color:var(--ink)}
+.drill .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.drill .tag{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q)}
+.drill .tag.t{background:var(--tip-soft);color:var(--tip)}
+.drill .req{list-style:none;padding:0;margin:8px 0 12px}
+.drill .req li{margin:4px 0;display:flex;gap:8px;align-items:flex-start}
+.drill .req input{margin-top:5px;accent-color:var(--accent)}
+.drill .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.drill .timer{font:700 .95rem var(--f-mono);min-width:56px;color:var(--muted)}
+.drill .timer.run{color:var(--accent)}
+.drill .timer.done{color:var(--warn)}
+.drill textarea{width:100%;min-height:150px;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--code-bg);color:var(--code-ink);font:400 .85rem/1.5 var(--f-mono);box-sizing:border-box;resize:vertical;tab-size:4}
+.drill .hints{margin-top:10px}
+.drill .hints summary{display:block;cursor:pointer;font:600 .88rem var(--f-body);color:var(--accent);padding:4px 0}
+.drill .solution{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.drill .solution[hidden]{display:none}
+.drill .solution h5{margin:10px 0 4px;font:700 .8rem var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+</style>
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 27 contents</span>
+  <a href="#judged"><span>01</span>How you're judged</a>
+  <a href="#traps"><span>02</span>Traps checklist</a>
+  <a href="#main"><span>03</span>Main drills (65 min)</a>
+  <a href="#quick"><span>04</span>Quick drills</a>
+  <a href="#lab"><span>05</span>Lab plan</a>
+  <a href="#interview"><span>06</span>Follow-up questions</a>
+  <a href="#recap"><span>07</span>Recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 4 · Advanced, DevOps &amp; interview mode</span>
+  <h1>Day 27: Live coding drills</h1>
+  <p class="lede">Many Salesforce interviews include 20–45 minutes of writing code in a shared editor or a plain document: no autocomplete, no org to compile against, someone watching. Today you practise exactly that: three main drills from a blank page (trigger + handler, batch + test, LWC with wire and imperative Apex) and ten quick drills, each with a timer, a requirements checklist, hints and a reference solution.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can write a bulk-safe trigger, a batch with a test, and an LWC from memory.</div>
+    <div><b>You can talk</b>While you code: explaining choices, limits and tests as you go.</div>
+    <div><b>You avoid</b>The classic traps: nulls, limits, sharing, recursion and missing asserts.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="judged">
+  <div class="sechead"><span class="label">01 · Method</span><h2>How live coding is judged</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>What they look for</th><th>How to show it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Understanding the problem</b></td><td>Repeat the requirement back, ask 1–2 questions ("Insert only or update too?", "Can Amount be null?")</td></tr>
+      <tr><td><b>Bulk-safe structure</b></td><td>Collect Ids in a loop, query once, use maps, DML once. Say "this works for 200 records"</td></tr>
+      <tr><td><b>Correct context use</b></td><td>Before vs after, <code>Trigger.oldMap</code> to detect changes, <code>addError</code> for validation</td></tr>
+      <tr><td><b>Safety</b></td><td>Null checks, sharing keyword, user mode where appropriate, no hardcoded Ids</td></tr>
+      <tr><td><b>Readable code</b></td><td>Small methods with clear names; a thin trigger delegating to a handler</td></tr>
+      <tr><td><b>Testing mindset</b></td><td>Mention or write positive, negative and bulk tests with real assertions</td></tr>
+      <tr><td><b>Communication</b></td><td>Think out loud; if stuck, say what you're considering. Don't go silent for minutes</td></tr>
+    </tbody>
+  </table></div>
+  <div class="flow"><span>1 · Restate &amp; ask (1 min)</span><i>▸</i><span>2 · Outline as comments (2 min)</span><i>▸</i><span>3 · Write the code, talking (most of the time)</span><i>▸</i><span>4 · Walk through with 200 records &amp; a null</span><i>▸</i><span class="end">5 · Say how you'd test it</span></div>
+  <div class="callout tip"><span class="label">If you forget exact syntax</span>
+    <p>Say so and write your best guess: "I'd check whether it's <code>getDmlMessage</code> or <code>getDmlMessages</code>; the idea is to show the first DML error". Interviewers care much more about structure and reasoning than a perfect method name.</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="traps">
+  <div class="sechead"><span class="label">02 · Checklist</span><h2>Common traps to check before you say "done"</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Trap</th><th>Check</th></tr></thead>
+    <tbody>
+      <tr><td>SOQL or DML inside a loop</td><td>Every query and DML statement is outside <code>for</code> loops</td></tr>
+      <tr><td>Acting on every save, not just changes</td><td>Compare with <code>Trigger.oldMap</code>; handle <code>oldMap == null</code> on insert</td></tr>
+      <tr><td>Null values</td><td>Lookups (<code>AccountId</code>), numbers (<code>Amount</code>), strings, <code>map.get()</code> results, empty query results (<code>[0]</code> on an empty list throws)</td></tr>
+      <tr><td>Before vs after</td><td>Same-record field changes in <b>before</b> (no DML); related records and Ids in <b>after</b></td></tr>
+      <tr><td>Recursion</td><td>Updates that re-fire the trigger: guard with a static <code>Set&lt;Id&gt;</code>, not a static Boolean (chunks of 200 share statics)</td></tr>
+      <tr><td>Sharing and security</td><td>Declare <code>with sharing</code>; user mode for user-facing queries; <code>AuraHandledException</code> for LWC errors</td></tr>
+      <tr><td>Limits</td><td>Mention the limit you're protecting: 100 SOQL, 150 DML, 10,000 DML rows, 50,000 query rows</td></tr>
+      <tr><td>Apex string comparison</td><td><code>==</code> is <b>case-insensitive</b> for strings; use <code>.equals()</code> when case matters</td></tr>
+      <tr><td>Tests without asserts</td><td>Every test asserts outcomes; use <code>Test.startTest()/stopTest()</code> around the action; bulk test with 200 records</td></tr>
+      <tr><td>Hardcoded Ids and values</td><td>Record types by developer name, thresholds in Custom Metadata</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 03 -->
+<section id="main">
+  <div class="sechead"><span class="label">03 · Practice</span><h2>Main drills from a blank page</h2></div>
+  <p>Press <b>Start</b>, write in the box (or in a plain text editor with autocomplete off), tick requirements as you cover them, use hints only if stuck, then reveal the reference solution and compare. Your code is saved in this browser only.</p>
+
+  <!-- Drill 1 -->
+  <article class="drill" id="d1" data-min="20">
+    <div class="meta"><span class="tag">Drill 1</span><span class="tag t">20 minutes</span><span class="tag">Trigger + handler</span></div>
+    <h4>Closed Won automation on Opportunity</h4>
+    <p>When an Opportunity becomes <b>Closed Won</b>: create a high-priority Task "Kick-off call with customer" for the owner due in 3 days, and set <code>Account.Last_Won_Date__c</code> to the opportunity's Close Date. An Opportunity can't be Closed Won without a positive Amount.</p>
+    <ul class="req">
+      <li><input type="checkbox" id="d1r1"><label for="d1r1">One thin trigger, logic in a handler class with a sharing keyword</label></li>
+      <li><input type="checkbox" id="d1r2"><label for="d1r2">Validation in before insert/update using <code>addError</code></label></li>
+      <li><input type="checkbox" id="d1r3"><label for="d1r3">Acts only when the stage <i>changes</i> to Closed Won (and on insert as Closed Won)</label></li>
+      <li><input type="checkbox" id="d1r4"><label for="d1r4">No SOQL/DML in loops; one insert, one update</label></li>
+      <li><input type="checkbox" id="d1r5"><label for="d1r5">Handles null AccountId and several opportunities for one account</label></li>
+      <li><input type="checkbox" id="d1r6"><label for="d1r6">Test: 200-record bulk, the validation error, and no duplicate tasks on later edits</label></li>
+    </ul>
+    <div class="tools"><button class="btn start" type="button">Start</button><span class="timer">20:00</span><button class="btn reveal" type="button" aria-expanded="false">Reveal solution</button></div>
+    <textarea aria-label="Your code for drill 1" spellcheck="false" placeholder="// Write the trigger, handler and test here"></textarea>
+    <details class="hints"><summary>Hints</summary><ul>
+      <li>Trigger events: <code>before insert, before update, after insert, after update</code>; switch on <code>Trigger.operationType</code>.</li>
+      <li>"Became won" = <code>new.StageName == 'Closed Won' &amp;&amp; (oldMap == null || old.StageName != 'Closed Won')</code>.</li>
+      <li>Use a <code>Map&lt;Id, Account&gt;</code> keyed by AccountId so one account is updated once; keep the latest Close Date.</li>
+    </ul></details>
+    <div class="solution" hidden>
+      <h5>Reference solution</h5>
+      <script type="text/plain" class="code" data-lang="java" data-title="OpportunityTrigger.trigger">
+trigger OpportunityTrigger on Opportunity (before insert, before update, after insert, after update) {
+    OpportunityTriggerHandler.run();
+}
+      </script>
+      <script type="text/plain" class="code" data-lang="java" data-title="OpportunityTriggerHandler.cls">
+public with sharing class OpportunityTriggerHandler {
+
+    public static void run() {
+        switch on Trigger.operationType {
+            when BEFORE_INSERT, BEFORE_UPDATE {
+                validateClosedWon((List<Opportunity>) Trigger.new);
+            }
+            when AFTER_INSERT, AFTER_UPDATE {
+                handleClosedWon((List<Opportunity>) Trigger.new, (Map<Id, Opportunity>) Trigger.oldMap);
+            }
+        }
+    }
+
+    private static void validateClosedWon(List<Opportunity> opps) {
+        for (Opportunity o : opps) {
+            if (o.StageName == 'Closed Won' && (o.Amount == null || o.Amount <= 0)) {
+                o.Amount.addError('Enter a positive amount before closing this opportunity as won.');
+            }
+        }
+    }
+
+    private static void handleClosedWon(List<Opportunity> opps, Map<Id, Opportunity> oldMap) {
+        List<Task> tasks = new List<Task>();
+        Map<Id, Account> accountsToUpdate = new Map<Id, Account>();
+
+        for (Opportunity o : opps) {
+            Boolean becameWon = o.StageName == 'Closed Won'
+                && (oldMap == null || oldMap.get(o.Id).StageName != 'Closed Won');
+            if (!becameWon) continue;
+
+            tasks.add(new Task(
+                WhatId = o.Id,
+                OwnerId = o.OwnerId,
+                Subject = 'Kick-off call with customer',
+                Priority = 'High',
+                ActivityDate = Date.today().addDays(3)
+            ));
+
+            if (o.AccountId != null) {
+                Account existing = accountsToUpdate.get(o.AccountId);
+                if (existing == null || o.CloseDate > existing.Last_Won_Date__c) {   // keep the latest date
+                    accountsToUpdate.put(o.AccountId, new Account(Id = o.AccountId, Last_Won_Date__c = o.CloseDate));
+                }
+            }
+        }
+
+        if (!tasks.isEmpty()) insert tasks;
+        if (!accountsToUpdate.isEmpty()) update accountsToUpdate.values();
+    }
+}
+      </script>
+      <script type="text/plain" class="code" data-lang="java" data-title="OpportunityTriggerHandlerTest.cls">
+@isTest
+private class OpportunityTriggerHandlerTest {
+
+    @testSetup
+    static void setup() {
+        Account acc = new Account(Name = 'Acme');
+        insert acc;
+        List<Opportunity> opps = new List<Opportunity>();
+        for (Integer i = 0; i < 200; i++) {
+            opps.add(new Opportunity(Name = 'Deal ' + i, AccountId = acc.Id, StageName = 'Prospecting',
+                                     CloseDate = Date.today().addDays(i), Amount = 1000));
+        }
+        insert opps;
+    }
+
+    @isTest
+    static void bulkCloseWonCreatesTasksAndUpdatesAccount() {
+        List<Opportunity> opps = [SELECT Id, CloseDate FROM Opportunity];
+        for (Opportunity o : opps) o.StageName = 'Closed Won';
+
+        Test.startTest();
+        update opps;
+        Test.stopTest();
+
+        Assert.areEqual(200, [SELECT COUNT() FROM Task WHERE Subject = 'Kick-off call with customer']);
+        Account acc = [SELECT Last_Won_Date__c FROM Account LIMIT 1];
+        Assert.areEqual(Date.today().addDays(199), acc.Last_Won_Date__c, 'Latest close date wins');
+    }
+
+    @isTest
+    static void editingAWonOpportunityDoesNotCreateMoreTasks() {
+        Opportunity o = [SELECT Id FROM Opportunity LIMIT 1];
+        o.StageName = 'Closed Won';
+        update o;
+
+        Test.startTest();
+        o.Description = 'Updated after win';
+        update o;
+        Test.stopTest();
+
+        Assert.areEqual(1, [SELECT COUNT() FROM Task WHERE WhatId = :o.Id]);
+    }
+
+    @isTest
+    static void closedWonWithoutAmountIsBlocked() {
+        Opportunity o = [SELECT Id FROM Opportunity LIMIT 1];
+        o.StageName = 'Closed Won';
+        o.Amount = null;
+
+        Test.startTest();
+        Database.SaveResult sr = Database.update(o, false);
+        Test.stopTest();
+
+        Assert.isFalse(sr.isSuccess());
+        Assert.isTrue(sr.getErrors()[0].getMessage().contains('positive amount'));
+    }
+}
+      </script>
+      <p class="explain">Talking points: validation in <b>before</b> (no DML needed), side effects in <b>after</b> (needs the Opportunity Id), change detection prevents duplicate tasks, two DML statements total regardless of batch size. Create <code>Last_Won_Date__c</code> (Date) on Account first.</p>
+    </div>
+  </article>
+
+  <!-- Drill 2 -->
+  <article class="drill" id="d2" data-min="20">
+    <div class="meta"><span class="tag">Drill 2</span><span class="tag t">20 minutes</span><span class="tag">Batch + Schedulable + test</span></div>
+    <h4>Flag stale opportunities every night</h4>
+    <p>Every night at 2 AM, mark open Opportunities whose Close Date has passed as <code>Stale__c = true</code>, keep going if some records fail, and email a summary (marked / failed) when finished.</p>
+    <ul class="req">
+      <li><input type="checkbox" id="d2r1"><label for="d2r1">Implements <code>Database.Batchable&lt;SObject&gt;</code> with a selective QueryLocator</label></li>
+      <li><input type="checkbox" id="d2r2"><label for="d2r2">Partial success DML and counting with <code>Database.Stateful</code></label></li>
+      <li><input type="checkbox" id="d2r3"><label for="d2r3">Summary email in <code>finish</code></label></li>
+      <li><input type="checkbox" id="d2r4"><label for="d2r4">Schedulable with a cron expression for 2 AM</label></li>
+      <li><input type="checkbox" id="d2r5"><label for="d2r5">Test with setup data covering stale, future and closed records; <code>Test.startTest/stopTest</code> around <code>executeBatch</code></label></li>
+    </ul>
+    <div class="tools"><button class="btn start" type="button">Start</button><span class="timer">20:00</span><button class="btn reveal" type="button" aria-expanded="false">Reveal solution</button></div>
+    <textarea aria-label="Your code for drill 2" spellcheck="false" placeholder="// Write the batch class and its test here"></textarea>
+    <details class="hints"><summary>Hints</summary><ul>
+      <li>Methods: <code>start(Database.BatchableContext)</code>, <code>execute(Database.BatchableContext, List&lt;SObject&gt;)</code>, <code>finish(Database.BatchableContext)</code>.</li>
+      <li>Filter: <code>IsClosed = false AND CloseDate &lt; TODAY AND Stale__c = false</code> (so re-runs skip done records).</li>
+      <li>Cron for 2 AM daily: <code>'0 0 2 * * ?'</code> (seconds, minutes, hours, day of month, month, day of week).</li>
+      <li>In tests only one <code>execute</code> runs, so keep test data at 200 or fewer matching records.</li>
+    </ul></details>
+    <div class="solution" hidden>
+      <h5>Reference solution</h5>
+      <script type="text/plain" class="code" data-lang="java" data-title="StaleOpportunityBatch.cls">
+public with sharing class StaleOpportunityBatch
+        implements Database.Batchable<SObject>, Database.Stateful, Schedulable {
+
+    @TestVisible private Integer marked = 0;
+    @TestVisible private Integer failed = 0;
+    private List<String> errors = new List<String>();
+
+    public Database.QueryLocator start(Database.BatchableContext bc) {
+        return Database.getQueryLocator([
+            SELECT Id, Name FROM Opportunity
+            WHERE IsClosed = false AND CloseDate < TODAY AND Stale__c = false
+        ]);
+    }
+
+    public void execute(Database.BatchableContext bc, List<Opportunity> scope) {
+        for (Opportunity o : scope) o.Stale__c = true;
+
+        List<Database.SaveResult> results = Database.update(scope, false);   // keep going on failures
+        for (Integer i = 0; i < results.size(); i++) {
+            if (results[i].isSuccess()) {
+                marked++;
+            } else {
+                failed++;
+                if (errors.size() < 50) {
+                    errors.add(scope[i].Name + ': ' + results[i].getErrors()[0].getMessage());
+                }
+            }
+        }
+    }
+
+    public void finish(Database.BatchableContext bc) {
+        Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
+        mail.setToAddresses(new List<String>{ UserInfo.getUserEmail() });   // or a list from Custom Metadata
+        mail.setSubject('Stale opportunities: ' + marked + ' marked, ' + failed + ' failed');
+        mail.setPlainTextBody(errors.isEmpty() ? 'No errors.' : String.join(errors, '\n'));
+        try {
+            Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail });
+        } catch (EmailException e) {
+            System.debug(LoggingLevel.ERROR, 'Summary email failed: ' + e.getMessage());   // e.g. deliverability off
+        }
+    }
+
+    // Schedulable: System.schedule('Stale opportunities nightly', '0 0 2 * * ?', new StaleOpportunityBatch());
+    public void execute(SchedulableContext sc) {
+        Database.executeBatch(new StaleOpportunityBatch(), 200);
+    }
+}
+      </script>
+      <script type="text/plain" class="code" data-lang="java" data-title="StaleOpportunityBatchTest.cls">
+@isTest
+private class StaleOpportunityBatchTest {
+
+    @testSetup
+    static void setup() {
+        Account acc = new Account(Name = 'Acme');
+        insert acc;
+        List<Opportunity> opps = new List<Opportunity>();
+        for (Integer i = 0; i < 150; i++) {
+            opps.add(new Opportunity(Name = 'Past ' + i, AccountId = acc.Id,
+                StageName = 'Prospecting', CloseDate = Date.today().addDays(-5)));
+        }
+        for (Integer i = 0; i < 10; i++) {
+            opps.add(new Opportunity(Name = 'Future ' + i, AccountId = acc.Id,
+                StageName = 'Prospecting', CloseDate = Date.today().addDays(30)));
+        }
+        opps.add(new Opportunity(Name = 'Lost', AccountId = acc.Id,
+            StageName = 'Closed Lost', CloseDate = Date.today().addDays(-5)));
+        insert opps;
+    }
+
+    @isTest
+    static void marksOnlyOpenPastDueOpportunities() {
+        Test.startTest();
+        Database.executeBatch(new StaleOpportunityBatch(), 200);
+        Test.stopTest();                                       // the batch runs here
+
+        Assert.areEqual(150, [SELECT COUNT() FROM Opportunity WHERE Stale__c = true]);
+        Assert.areEqual(0, [SELECT COUNT() FROM Opportunity WHERE Name LIKE 'Future%' AND Stale__c = true]);
+        Assert.areEqual(false, [SELECT Stale__c FROM Opportunity WHERE Name = 'Lost'].Stale__c);
+    }
+
+    @isTest
+    static void schedulesAt2am() {
+        Test.startTest();
+        String jobId = System.schedule('Stale test', '0 0 2 * * ?', new StaleOpportunityBatch());
+        Test.stopTest();
+
+        CronTrigger ct = [SELECT CronExpression FROM CronTrigger WHERE Id = :jobId];
+        Assert.areEqual('0 0 2 * * ?', ct.CronExpression);
+    }
+}
+      </script>
+      <p class="explain">Talking points: the filter makes reruns idempotent; Stateful keeps counters between chunks; partial success means one bad record doesn't fail 199 others; the email is wrapped because sandboxes often have deliverability off. Create <code>Stale__c</code> (Checkbox) on Opportunity first.</p>
+    </div>
+  </article>
+
+  <!-- Drill 3 -->
+  <article class="drill" id="d3" data-min="25">
+    <div class="meta"><span class="tag">Drill 3</span><span class="tag t">25 minutes</span><span class="tag">LWC + Apex</span></div>
+    <h4>Contacts on the Account page</h4>
+    <p>Build an LWC for the Account record page that lists the account's contacts (name, email, title) using <b>@wire</b>, and has a small form to add a contact using an <b>imperative</b> Apex call. After saving, the list refreshes and a toast appears.</p>
+    <ul class="req">
+      <li><input type="checkbox" id="d3r1"><label for="d3r1">Apex controller: <code>with sharing</code>, a cacheable read method, a non-cacheable create method, user mode, <code>AuraHandledException</code></label></li>
+      <li><input type="checkbox" id="d3r2"><label for="d3r2"><code>@api recordId</code> and <code>@wire</code> with a reactive <code>'$recordId'</code> parameter</label></li>
+      <li><input type="checkbox" id="d3r3"><label for="d3r3">Loading, error and empty states in the template</label></li>
+      <li><input type="checkbox" id="d3r4"><label for="d3r4">Imperative call with async/await, try/catch/finally and a toast</label></li>
+      <li><input type="checkbox" id="d3r5"><label for="d3r5"><code>refreshApex</code> on the stored wire result after saving</label></li>
+      <li><input type="checkbox" id="d3r6"><label for="d3r6">Meta file exposing it on Account record pages</label></li>
+    </ul>
+    <div class="tools"><button class="btn start" type="button">Start</button><span class="timer">25:00</span><button class="btn reveal" type="button" aria-expanded="false">Reveal solution</button></div>
+    <textarea aria-label="Your code for drill 3" spellcheck="false" placeholder="// Apex controller, HTML template, JS and meta XML"></textarea>
+    <details class="hints"><summary>Hints</summary><ul>
+      <li>Wire to a function <code>wiredContacts(result)</code> and store <code>result</code> itself for <code>refreshApex</code>.</li>
+      <li>Imports: <code>refreshApex</code> from <code>'@salesforce/apex'</code>, <code>ShowToastEvent</code> from <code>'lightning/platformShowToastEvent'</code>.</li>
+      <li>Datatable needs <code>key-field="Id"</code>, <code>data</code> and <code>columns</code>.</li>
+    </ul></details>
+    <div class="solution" hidden>
+      <h5>Reference solution</h5>
+      <script type="text/plain" class="code" data-lang="java" data-title="AccountContactsController.cls">
+public with sharing class AccountContactsController {
+
+    @AuraEnabled(cacheable=true)
+    public static List<Contact> getContacts(Id accountId) {
+        return [SELECT Id, FirstName, LastName, Email, Title FROM Contact
+                WHERE AccountId = :accountId WITH USER_MODE
+                ORDER BY LastName LIMIT 200];
+    }
+
+    @AuraEnabled
+    public static Id createContact(Id accountId, String firstName, String lastName, String email) {
+        if (accountId == null || String.isBlank(lastName)) fail('Last name is required.');
+        Contact c = new Contact(AccountId = accountId, FirstName = firstName, LastName = lastName, Email = email);
+        try {
+            insert as user c;
+        } catch (DmlException e) {
+            fail(e.getDmlMessage(0));
+        }
+        return c.Id;
+    }
+
+    private static void fail(String message) {
+        AuraHandledException ex = new AuraHandledException(message);
+        ex.setMessage(message);          // readable in tests
+        throw ex;
+    }
+}
+      </script>
+      <script type="text/plain" class="code" data-lang="xml" data-title="accountContacts.html">
+<template>
+    <lightning-card title="Contacts" icon-name="standard:contact">
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+            <template lwc:elseif={error}>
+                <p class="slds-text-color_error">{error}</p>
+            </template>
+            <template lwc:elseif={hasContacts}>
+                <lightning-datatable key-field="Id" data={contacts} columns={columns}
+                    hide-checkbox-column></lightning-datatable>
+            </template>
+            <template lwc:else>
+                <p class="slds-text-color_weak">No contacts yet.</p>
+            </template>
+
+            <div class="slds-grid slds-wrap slds-gutters slds-m-top_medium">
+                <lightning-input class="slds-col" label="First name" name="firstName"
+                    value={firstName} onchange={handleInput}></lightning-input>
+                <lightning-input class="slds-col" label="Last name" name="lastName" required
+                    value={lastName} onchange={handleInput}></lightning-input>
+                <lightning-input class="slds-col" label="Email" name="email" type="email"
+                    value={email} onchange={handleInput}></lightning-input>
+            </div>
+            <lightning-button class="slds-m-vertical_small" variant="brand" label="Add contact"
+                onclick={handleAdd} disabled={isSaving}></lightning-button>
+        </div>
+    </lightning-card>
+</template>
+      </script>
+      <script type="text/plain" class="code" data-lang="javascript" data-title="accountContacts.js">
+import { LightningElement, api, wire } from 'lwc';
+import { refreshApex } from '@salesforce/apex';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import getContacts from '@salesforce/apex/AccountContactsController.getContacts';
+import createContact from '@salesforce/apex/AccountContactsController.createContact';
+
+const COLUMNS = [
+    { label: 'Name', fieldName: 'fullName' },
+    { label: 'Email', fieldName: 'Email', type: 'email' },
+    { label: 'Title', fieldName: 'Title' }
+];
+
+export default class AccountContacts extends LightningElement {
+    @api recordId;
+    columns = COLUMNS;
+    contacts = [];
+    error;
+    isLoading = true;
+    isSaving = false;
+    firstName = '';
+    lastName = '';
+    email = '';
+    wiredResult;                                   // kept for refreshApex
+
+    @wire(getContacts, { accountId: '$recordId' })
+    wiredContacts(result) {
+        this.wiredResult = result;
+        const { data, error } = result;
+        if (data) {
+            this.contacts = data.map(c => ({
+                ...c,
+                fullName: [c.FirstName, c.LastName].filter(Boolean).join(' ')
+            }));
+            this.error = undefined;
+            this.isLoading = false;
+        } else if (error) {
+            this.error = this.reduceError(error);
+            this.contacts = [];
+            this.isLoading = false;
+        }
+    }
+
+    get hasContacts() {
+        return this.contacts.length > 0;
+    }
+
+    handleInput(event) {
+        this[event.target.name] = event.detail.value;
+    }
+
+    async handleAdd() {
+        const lastNameInput = this.template.querySelector('lightning-input[name="lastName"]');
+        if (lastNameInput && !lastNameInput.reportValidity()) return;
+
+        this.isSaving = true;
+        try {
+            await createContact({
+                accountId: this.recordId,
+                firstName: this.firstName,
+                lastName: this.lastName,
+                email: this.email
+            });
+            this.firstName = '';
+            this.lastName = '';
+            this.email = '';
+            await refreshApex(this.wiredResult);        // re-run the wired method
+            this.toast('Contact added', '', 'success');
+        } catch (error) {
+            this.toast('Could not add contact', this.reduceError(error), 'error');
+        } finally {
+            this.isSaving = false;
+        }
+    }
+
+    reduceError(error) {
+        return error?.body?.message || error?.message || 'Unknown error';
+    }
+
+    toast(title, message, variant) {
+        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+    }
+}
+      </script>
+      <script type="text/plain" class="code" data-lang="xml" data-title="accountContacts.js-meta.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <isExposed>true</isExposed>
+    <targets>
+        <target>lightning__RecordPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <objects><object>Account</object></objects>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>
+      </script>
+      <script type="text/plain" class="code" data-lang="java" data-title="AccountContactsControllerTest.cls">
+@isTest
+private class AccountContactsControllerTest {
+    @isTest
+    static void createsAndReadsContacts() {
+        Account acc = new Account(Name = 'Acme');
+        insert acc;
+
+        Test.startTest();
+        Id contactId = AccountContactsController.createContact(acc.Id, 'Asha', 'Rao', 'asha@example.com');
+        Test.stopTest();
+
+        List<Contact> result = AccountContactsController.getContacts(acc.Id);
+        Assert.areEqual(1, result.size());
+        Assert.areEqual(contactId, result[0].Id);
+    }
+
+    @isTest
+    static void requiresLastName() {
+        Account acc = new Account(Name = 'Acme');
+        insert acc;
+        try {
+            AccountContactsController.createContact(acc.Id, 'Asha', ' ', null);
+            Assert.fail('Expected an error');
+        } catch (AuraHandledException e) {
+            Assert.areEqual('Last name is required.', e.getMessage());
+        }
+    }
+}
+      </script>
+      <p class="explain">Talking points: read with a cacheable wire, write imperatively (cacheable methods can't do DML); store the whole wire result for <code>refreshApex</code>; errors arrive in <code>error.body.message</code>; user mode keeps CRUD/FLS/sharing; <code>lightning-record-form</code> or LDS <code>createRecord</code> would avoid Apex for the create, which is worth mentioning.</p>
+    </div>
+  </article>
+</section>
+
+<!-- 04 -->
+<section id="quick">
+  <div class="sechead"><span class="label">04 · Practice</span><h2>Quick drills (5–10 minutes each)</h2></div>
+
+  <article class="drill" id="q1" data-min="10">
+    <div class="meta"><span class="tag">Quick 1</span><span class="tag t">10 minutes</span><span class="tag">Roadmap question</span></div>
+    <h4>Prevent deleting an Account with open Cases</h4>
+    <p>Write a trigger that stops an Account from being deleted if it has any open Cases. It must work when 200 accounts are deleted at once.</p>
+    <div class="tools"><button class="btn start" type="button">Start</button><span class="timer">10:00</span><button class="btn reveal" type="button" aria-expanded="false">Reveal solution</button></div>
+    <textarea aria-label="Your code for quick drill 1" spellcheck="false"></textarea>
+    <div class="solution" hidden>
+      <script type="text/plain" class="code" data-lang="java" data-title="AccountTrigger.trigger (logic inline for brevity; use a handler in real code)">
+trigger AccountTrigger on Account (before delete) {
+    Set<Id> withOpenCases = new Set<Id>();
+    for (AggregateResult ar : [SELECT AccountId FROM Case
+                               WHERE AccountId IN :Trigger.oldMap.keySet() AND IsClosed = false
+                               GROUP BY AccountId]) {
+        withOpenCases.add((Id) ar.get('AccountId'));
+    }
+    for (Account a : Trigger.old) {                 // Trigger.new is null in delete triggers
+        if (withOpenCases.contains(a.Id)) {
+            a.addError('This account has open cases and cannot be deleted.');
+        }
+    }
+}
+      </script>
+      <p class="explain">Key points: <b>before delete</b>, use <code>Trigger.old</code>/<code>oldMap</code>, one aggregate query (GROUP BY avoids loading every case), <code>addError</code> on the record. Mention merges also delete the losing account, and a custom-permission bypass for admins.</p>
+    </div>
+  </article>
+
+  <article class="drill" id="q2" data-min="10">
+    <div class="meta"><span class="tag">Quick 2</span><span class="tag t">10 minutes</span><span class="tag">Roadmap question</span></div>
+    <h4>Second-highest Opportunity Amount</h4>
+    <p>Find the second-highest Amount across Opportunities without using <code>ORDER BY … LIMIT 1 OFFSET 1</code>. Handle ties (two deals with the same top amount) and nulls.</p>
+    <div class="tools"><button class="btn start" type="button">Start</button><span class="timer">10:00</span><button class="btn reveal" type="button" aria-expanded="false">Reveal solution</button></div>
+    <textarea aria-label="Your code for quick drill 2" spellcheck="false"></textarea>
+    <div class="solution" hidden>
+      <script type="text/plain" class="code" data-lang="java" data-title="Two approaches">
+// Approach 1: two aggregate queries (database does the work; ties handled: "second-highest distinct")
+List<AggregateResult> top = [SELECT MAX(Amount) m FROM Opportunity];
+Decimal highest = (Decimal) top[0].get('m');                 // aggregate without GROUP BY always returns one row
+Decimal second = null;
+if (highest != null) {
+    second = (Decimal) [SELECT MAX(Amount) m FROM Opportunity WHERE Amount < :highest][0].get('m');
+}
+
+// Approach 2: one pass over values already in memory, O(n), no sorting
+public static Decimal secondHighest(List<Decimal> values) {
+    Decimal first;
+    Decimal second;
+    for (Decimal v : values) {
+        if (v == null) continue;
+        if (first == null || v > first) {
+            second = first;                                  // old top moves down
+            first = v;
+        } else if (v < first && (second == null || v > second)) {
+            second = v;                                      // skip duplicates of the top value
+        }
+    }
+    return second;                                           // null if fewer than two distinct values
+}
+// secondHighest(new List<Decimal>{ 500, 900, 900, null, 700 }) → 700
+      </script>
+      <p class="explain">Say which you'd use: approach 1 for data in the database (no row limits, two queries); approach 2 for a list you already have. Ask whether "second highest" means distinct values or second row.</p>
+    </div>
+  </article>
+
+  <article class="drill" id="q3" data-min="8">
+    <div class="meta"><span class="tag">Quick 3</span><span class="tag t">8 minutes</span><span class="tag">Refactor</span></div>
+    <h4>Fix this code</h4>
+    <p>This trigger fails when Data Loader updates 200 contacts. Rewrite it.</p>
+    <script type="text/plain" class="code" data-lang="java" data-title="Broken code">
+trigger ContactTrigger on Contact (after update) {
+    for (Contact c : Trigger.new) {
+        Account a = [SELECT Id, Contact_Count__c FROM Account WHERE Id = :c.AccountId];
+        a.Contact_Count__c = [SELECT COUNT() FROM Contact WHERE AccountId = :a.Id];
+        update a;
+    }
+}
+    </script>
+    <div class="tools"><button class="btn start" type="button">Start</button><span class="timer">8:00</span><button class="btn reveal" type="button" aria-expanded="false">Reveal solution</button></div>
+    <textarea aria-label="Your code for quick drill 3" spellcheck="false"></textarea>
+    <div class="solution" hidden>
+      <script type="text/plain" class="code" data-lang="java" data-title="Bulk-safe version">
+trigger ContactTrigger on Contact (after insert, after update, after delete, after undelete) {
+    Set<Id> accountIds = new Set<Id>();
+    List<Contact> rows = Trigger.isDelete ? Trigger.old : Trigger.new;
+    for (Contact c : rows) {
+        if (c.AccountId != null) accountIds.add(c.AccountId);
+        if (Trigger.isUpdate) {
+            Id oldAccountId = Trigger.oldMap.get(c.Id).AccountId;   // re-parented contact
+            if (oldAccountId != null) accountIds.add(oldAccountId);
+        }
+    }
+    if (accountIds.isEmpty()) return;
+
+    Map<Id, Integer> counts = new Map<Id, Integer>();
+    for (Id accId : accountIds) counts.put(accId, 0);
+    for (AggregateResult ar : [SELECT AccountId, COUNT(Id) n FROM Contact
+                               WHERE AccountId IN :accountIds GROUP BY AccountId]) {
+        counts.put((Id) ar.get('AccountId'), (Integer) ar.get('n'));
+    }
+
+    List<Account> updates = new List<Account>();
+    for (Id accId : counts.keySet()) {
+        updates.add(new Account(Id = accId, Contact_Count__c = counts.get(accId)));
+    }
+    update updates;
+}
+      </script>
+      <p class="explain">Problems in the original: 2 queries and 1 DML per record (fails at 51 records: 101 SOQL), a crash on contacts without an account, wrong counts on delete/re-parent, and it only runs on update.</p>
+    </div>
+  </article>
+
+  <article class="drill" id="q4" data-min="5">
+    <div class="meta"><span class="tag">Quick 4</span><span class="tag t">5 minutes</span><span class="tag">Collections</span></div>
+    <h4>Group contacts by account</h4>
+    <p>Given <code>List&lt;Contact&gt; contacts</code>, build <code>Map&lt;Id, List&lt;Contact&gt;&gt;</code> keyed by AccountId, skipping contacts without an account.</p>
+    <div class="tools"><button class="btn start" type="button">Start</button><span class="timer">5:00</span><button class="btn reveal" type="button" aria-expanded="false">Reveal solution</button></div>
+    <textarea aria-label="Your code for quick drill 4" spellcheck="false"></textarea>
+    <div class="solution" hidden>
+      <script type="text/plain" class="code" data-lang="java" data-title="Grouping">
+Map<Id, List<Contact>> byAccount = new Map<Id, List<Contact>>();
+for (Contact c : contacts) {
+    if (c.AccountId == null) continue;
+    if (!byAccount.containsKey(c.AccountId)) {
+        byAccount.put(c.AccountId, new List<Contact>());
+    }
+    byAccount.get(c.AccountId).add(c);
+}
+
+// Alternative straight from the database: a parent-child subquery
+// for (Account a : [SELECT Id, (SELECT Id, Name FROM Contacts) FROM Account WHERE Id IN :ids]) {
+//     List<Contact> children = a.Contacts;
+// }
+      </script>
+    </div>
+  </article>
+
+  <article class="drill" id="q5" data-min="5">
+    <div class="meta"><span class="tag">Quick 5</span><span class="tag t">5 minutes</span><span class="tag">Collections</span></div>
+    <h4>Find duplicate emails in a list of Leads</h4>
+    <p>Return the set of email addresses that appear more than once (ignoring case and spaces).</p>
+    <div class="tools"><button class="btn start" type="button">Start</button><span class="timer">5:00</span><button class="btn reveal" type="button" aria-expanded="false">Reveal solution</button></div>
+    <textarea aria-label="Your code for quick drill 5" spellcheck="false"></textarea>
+    <div class="solution" hidden>
+      <script type="text/plain" class="code" data-lang="java" data-title="Duplicates with two sets">
+public static Set<String> duplicateEmails(List<Lead> leads) {
+    Set<String> seen = new Set<String>();
+    Set<String> duplicates = new Set<String>();
+    for (Lead l : leads) {
+        if (String.isBlank(l.Email)) continue;
+        String key = l.Email.trim().toLowerCase();
+        if (!seen.add(key)) {            // add() returns false if it was already there
+            duplicates.add(key);
+        }
+    }
+    return duplicates;
+}
+      </script>
+    </div>
+  </article>
+
+  <article class="drill" id="q6" data-min="10">
+    <div class="meta"><span class="tag">Quick 6</span><span class="tag t">10 minutes</span><span class="tag">Trigger</span></div>
+    <h4>Copy the billing address to contacts</h4>
+    <p>When an Account's billing address changes, copy it to all its contacts' mailing address.</p>
+    <div class="tools"><button class="btn start" type="button">Start</button><span class="timer">10:00</span><button class="btn reveal" type="button" aria-expanded="false">Reveal solution</button></div>
+    <textarea aria-label="Your code for quick drill 6" spellcheck="false"></textarea>
+    <div class="solution" hidden>
+      <script type="text/plain" class="code" data-lang="java" data-title="AccountAddressSync.cls (call from after update)">
+public with sharing class AccountAddressSync {
+    public static void sync(List<Account> newList, Map<Id, Account> oldMap) {
+        Map<Id, Account> changed = new Map<Id, Account>();
+        for (Account a : newList) {
+            Account old = oldMap.get(a.Id);
+            if (a.BillingStreet != old.BillingStreet || a.BillingCity != old.BillingCity
+                    || a.BillingState != old.BillingState || a.BillingPostalCode != old.BillingPostalCode
+                    || a.BillingCountry != old.BillingCountry) {
+                changed.put(a.Id, a);
+            }
+        }
+        if (changed.isEmpty()) return;
+
+        List<Contact> updates = new List<Contact>();
+        for (Contact c : [SELECT Id, AccountId FROM Contact WHERE AccountId IN :changed.keySet()]) {
+            Account a = changed.get(c.AccountId);
+            updates.add(new Contact(Id = c.Id,
+                MailingStreet = a.BillingStreet, MailingCity = a.BillingCity,
+                MailingState = a.BillingState, MailingPostalCode = a.BillingPostalCode,
+                MailingCountry = a.BillingCountry));
+        }
+        update updates;
+    }
+}
+      </script>
+      <p class="explain">Mention: only changed accounts, one query, one DML; an account with more than 10,000 contacts would exceed the DML row limit, so move that case to a Queueable or batch.</p>
+    </div>
+  </article>
+
+  <article class="drill" id="q7" data-min="5">
+    <div class="meta"><span class="tag">Quick 7</span><span class="tag t">5 minutes</span><span class="tag">SOQL</span></div>
+    <h4>Top 5 accounts by won revenue this year</h4>
+    <p>Write one SOQL query returning the five accounts with the highest total won Opportunity amount this year.</p>
+    <div class="tools"><button class="btn start" type="button">Start</button><span class="timer">5:00</span><button class="btn reveal" type="button" aria-expanded="false">Reveal solution</button></div>
+    <textarea aria-label="Your code for quick drill 7" spellcheck="false"></textarea>
+    <div class="solution" hidden>
+      <script type="text/plain" class="code" data-lang="sql" data-title="Aggregate with ORDER BY">
+SELECT AccountId, Account.Name, SUM(Amount) total
+FROM Opportunity
+WHERE IsWon = true AND CloseDate = THIS_YEAR AND AccountId != null
+GROUP BY AccountId, Account.Name
+ORDER BY SUM(Amount) DESC
+LIMIT 5
+      </script>
+      <p class="explain">In Apex: <code>(Decimal) ar.get('total')</code>, <code>(String) ar.get('Name')</code> for the grouped relationship field.</p>
+    </div>
+  </article>
+
+  <article class="drill" id="q8" data-min="5">
+    <div class="meta"><span class="tag">Quick 8</span><span class="tag t">5 minutes</span><span class="tag">Strings</span></div>
+    <h4>Palindrome check</h4>
+    <p>Write <code>isPalindrome(String s)</code> ignoring case, spaces and punctuation ("A man, a plan, a canal: Panama" → true).</p>
+    <div class="tools"><button class="btn start" type="button">Start</button><span class="timer">5:00</span><button class="btn reveal" type="button" aria-expanded="false">Reveal solution</button></div>
+    <textarea aria-label="Your code for quick drill 8" spellcheck="false"></textarea>
+    <div class="solution" hidden>
+      <script type="text/plain" class="code" data-lang="java" data-title="String handling">
+public static Boolean isPalindrome(String s) {
+    if (s == null) return false;
+    String clean = s.toLowerCase().replaceAll('[^a-z0-9]', '');
+    return clean.equals(clean.reverse());
+}
+// Trap: in Apex, 'ABC' == 'abc' is TRUE (== is case-insensitive for strings).
+// Here both sides are lowercase so == would also work, but use equals() when case matters.
+      </script>
+    </div>
+  </article>
+
+  <article class="drill" id="q9" data-min="8">
+    <div class="meta"><span class="tag">Quick 9</span><span class="tag t">8 minutes</span><span class="tag">Trigger pattern</span></div>
+    <h4>Recursion guard</h4>
+    <p>An after-update trigger on Opportunity updates the same opportunities, which fires the trigger again. Write a guard that processes each record once per transaction, even when Data Loader sends 1,000 records (5 chunks of 200).</p>
+    <div class="tools"><button class="btn start" type="button">Start</button><span class="timer">8:00</span><button class="btn reveal" type="button" aria-expanded="false">Reveal solution</button></div>
+    <textarea aria-label="Your code for quick drill 9" spellcheck="false"></textarea>
+    <div class="solution" hidden>
+      <script type="text/plain" class="code" data-lang="java" data-title="TriggerGuard.cls">
+public class TriggerGuard {
+    private static Set<Id> processed = new Set<Id>();
+
+    // Returns only records not yet handled in this transaction, and remembers them
+    public static List<SObject> firstTimeOnly(List<SObject> records) {
+        List<SObject> fresh = new List<SObject>();
+        for (SObject r : records) {
+            if (r.Id != null && processed.add(r.Id)) {   // add() is false if already present
+                fresh.add(r);
+            }
+        }
+        return fresh;
+    }
+}
+// In the handler: List<Opportunity> toProcess = (List<Opportunity>) TriggerGuard.firstTimeOnly(Trigger.new);
+// Why not a static Boolean? The second chunk of 200 in the same transaction would be skipped.
+// Better still: avoid self-updates by setting fields in BEFORE triggers.
+      </script>
+    </div>
+  </article>
+
+  <article class="drill" id="q10" data-min="10">
+    <div class="meta"><span class="tag">Quick 10</span><span class="tag t">10 minutes</span><span class="tag">LWC</span></div>
+    <h4>Account search with debounce</h4>
+    <p>Build an LWC search box that calls Apex as the user types, but only after they pause for 300 ms and when at least 2 characters are entered.</p>
+    <div class="tools"><button class="btn start" type="button">Start</button><span class="timer">10:00</span><button class="btn reveal" type="button" aria-expanded="false">Reveal solution</button></div>
+    <textarea aria-label="Your code for quick drill 10" spellcheck="false"></textarea>
+    <div class="solution" hidden>
+      <script type="text/plain" class="code" data-lang="javascript" data-title="accountSearch.js">
+import { LightningElement } from 'lwc';
+import search from '@salesforce/apex/AccountSearchController.search';
+
+const DELAY_MS = 300;
+
+export default class AccountSearch extends LightningElement {
+    results = [];
+    error;
+    timer;
+
+    handleKeyChange(event) {
+        const term = event.target.value;
+        clearTimeout(this.timer);                       // cancel the previous pending search
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        this.timer = setTimeout(() => this.runSearch(term), DELAY_MS);
+    }
+
+    async runSearch(term) {
+        if (!term || term.length < 2) {
+            this.results = [];
+            return;
+        }
+        try {
+            this.results = await search({ term });
+            this.error = undefined;
+        } catch (e) {
+            this.error = e?.body?.message || 'Search failed';
+            this.results = [];
+        }
+    }
+
+    disconnectedCallback() {
+        clearTimeout(this.timer);
+    }
+}
+      </script>
+      <script type="text/plain" class="code" data-lang="java" data-title="AccountSearchController.cls">
+public with sharing class AccountSearchController {
+    @AuraEnabled(cacheable=true)
+    public static List<Account> search(String term) {
+        if (String.isBlank(term) || term.trim().length() < 2) return new List<Account>();
+        String pattern = '%' + term.trim() + '%';          // bound variable: no injection
+        return [SELECT Id, Name, Industry FROM Account
+                WHERE Name LIKE :pattern WITH USER_MODE
+                ORDER BY Name LIMIT 20];
+    }
+}
+// On large orgs a leading-wildcard LIKE isn't selective: use SOSL (FIND :term IN NAME FIELDS) instead.
+      </script>
+    </div>
+  </article>
+</section>
+
+<!-- 05 -->
+<section id="lab">
+  <div class="sechead"><span class="label">05 · Hands-on (about 3 hours)</span><h2>Lab: each drill twice</h2></div>
+  <ol class="steps">
+    <li><b>Round 1, no help.</b> Do the three main drills in this page's box or a plain text editor (no autocomplete, no org). Stop at the time limit.</li>
+    <li><b>Compare.</b> Reveal the solution, tick the requirements you met, and list what you missed.</li>
+    <li><b>Compile.</b> Paste your version into VS Code, deploy to your dev org, and fix compile errors. Note every syntax slip; those are your flashcards.</li>
+    <li><b>Round 2.</b> Later in the day, do the same drills again from blank. Aim to finish 5 minutes early and use that time to explain your test plan out loud.</li>
+    <li><b>Quick drills.</b> Do all ten; repeat the two roadmap questions (Quick 1 and 2) until you can write them in under 5 minutes.</li>
+    <li><b>Talk-aloud practice.</b> Record yourself doing one drill while explaining. Listen for silent stretches.</li>
+    <li><b>Ask Claude</b> for a new drill in the same style ("give me a 20-minute Apex trigger drill about Cases") and review your answer together.</li>
+  </ol>
+</section>
+
+<!-- 06 -->
+<section id="interview">
+  <div class="sechead"><span class="label">06 · Interview prep</span><h2>Follow-up questions after you finish coding</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 07 -->
+<section id="recap">
+  <div class="sechead"><span class="label">07 · Before you close the day</span><h2>Recap</h2></div>
+  <div class="recap">
+    <div><b>Trigger skeleton</b>Thin trigger → handler; switch on operationType; before = validate/set, after = related records.</div>
+    <div><b>Change detection</b>Compare with oldMap; handle insert (oldMap null) and re-parenting.</div>
+    <div><b>Bulk pattern</b>Collect Ids → one query → maps → one DML; aggregates for counts and sums.</div>
+    <div><b>Batch skeleton</b>start / execute / finish; Stateful for counters; partial success; Schedulable with cron.</div>
+    <div><b>Test skeleton</b>@testSetup, 200 records, startTest/stopTest, assert positive, negative and bulk.</div>
+    <div><b>LWC skeleton</b>@api recordId, @wire for reads, imperative for writes, refreshApex, toast, error states.</div>
+    <div><b>Traps</b>Nulls, empty lists, == on strings, static Boolean recursion guards, missing sharing keyword.</div>
+    <div><b>Talk</b>Restate, outline, code while explaining, walk through 200 records, describe tests.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 28)</span>
+    <p>Mock interview 1: Admin + Apex. A timed 60-minute mock, recorded, with a gap list to revisit.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '').replace(/<\\\/script>/g, '</' + 'script>');
+  const lines = src.split('\n');
+  const indent = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^ */)[0].length));
+  const clean = lines.map(l => l.slice(indent)).join('\n');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const p = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = clean;
+  p.appendChild(code); fig.append(cap, p); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(clean).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+/* Drill cards: timer, saved scratch code, reveal */
+function store(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+function load(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
+const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+
+document.querySelectorAll('.drill').forEach(card => {
+  const mins = Number(card.dataset.min) || 10;
+  const startBtn = card.querySelector('.start');
+  const tEl = card.querySelector('.timer');
+  const ta = card.querySelector('textarea');
+  const sol = card.querySelector('.solution');
+  const rev = card.querySelector('.reveal');
+  let handle = null;
+
+  tEl.textContent = fmt(mins * 60);
+  startBtn.textContent = 'Start ' + fmt(mins * 60);
+
+  ta.value = load('day27-' + card.id);
+  ta.addEventListener('input', () => store('day27-' + card.id, ta.value));
+  ta.addEventListener('keydown', e => {                       // Tab inserts 4 spaces
+    if (e.key === 'Tab' && !e.shiftKey) {
+      e.preventDefault();
+      const s = ta.selectionStart, en = ta.selectionEnd;
+      ta.value = ta.value.slice(0, s) + '    ' + ta.value.slice(en);
+      ta.selectionStart = ta.selectionEnd = s + 4;
+      store('day27-' + card.id, ta.value);
+    }
+  });
+
+  startBtn.addEventListener('click', () => {
+    if (handle) {
+      clearInterval(handle); handle = null;
+      startBtn.textContent = 'Start ' + fmt(mins * 60); tEl.className = 'timer'; tEl.textContent = fmt(mins * 60);
+      return;
+    }
+    let left = mins * 60;
+    startBtn.textContent = 'Reset'; tEl.className = 'timer run'; ta.focus();
+    handle = setInterval(() => {
+      left--;
+      tEl.textContent = fmt(left);
+      if (left <= 0) {
+        clearInterval(handle); handle = null;
+        tEl.className = 'timer done'; tEl.textContent = 'Time!'; startBtn.textContent = 'Start ' + fmt(mins * 60);
+      }
+    }, 1000);
+  });
+
+  rev.addEventListener('click', () => {
+    const show = sol.hidden;
+    sol.hidden = !show;
+    rev.textContent = show ? 'Hide solution' : 'Reveal solution';
+    rev.setAttribute('aria-expanded', String(show));
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+function wire(openId, closeId, host) {
+  document.getElementById(openId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+  document.getElementById(closeId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+}
+
+const QA = [
+ ["Follow-up","Your trigger works. What happens with 10,000 records from Data Loader?",
+  `<p>Data Loader (Bulk API) sends the records in batches, each its own transaction, and the trigger runs in chunks of 200 records. My handler does one query and one DML per chunk, so a 200-record chunk uses only a few of the 100 SOQL / 150 DML allowed. When one Apex DML statement updates more than 200 records, the chunks share one transaction's limits, so per-chunk cost must stay small; I'd also watch the 10,000 DML row limit for side effects, and avoid static Boolean recursion guards that would skip later chunks.</p>`],
+ ["Follow-up","How would you test this trigger?",
+  `<p>@testSetup data; a bulk test with 200 records; a negative test for the validation using Database.update(record, false) and checking the error; a test that editing again doesn't duplicate side effects; null cases (no Account); a runAs test if sharing matters. Real assertions on outcomes, not just coverage.</p>`],
+ ["Follow-up","Why before vs after for each part?",
+  `<p>Validation and same-record field updates go in before triggers: no DML needed and errors stop the save. Creating related records or updating other objects goes in after triggers, because the record has an Id and committed field values in this transaction.</p>`],
+ ["Follow-up","What if the business wants to change the 3-day due date or the task subject?",
+  `<p>Move them to Custom Metadata (or Custom Labels for text) so admins can change them without a deployment; read them once per transaction.</p>`],
+ ["Follow-up","Could this be a flow instead?",
+  `<p>Yes: a record-triggered flow with an entry condition "Stage changed to Closed Won" could create the task and update the account, and a validation rule could enforce the amount. I'd choose a flow if admins maintain it and the object doesn't already use a trigger framework; Apex for complex logic, high volume, or when all automation on the object is in code.</p>`],
+ ["Follow-up","Your batch fails halfway. What happens?",
+  `<p>Each execute is its own transaction: completed chunks stay committed, the failing chunk rolls back (unless partial success DML handled individual errors), and later chunks continue. Because the query skips already-flagged records, rerunning the batch is safe. Errors are counted and emailed in finish; I'd also log them to an error object.</p>`],
+ ["Follow-up","Why store the wire result for refreshApex?",
+  `<p>refreshApex needs the exact object provisioned by the wire adapter (the one containing data and error) to re-run the cached call. Storing only result.data won't work.</p>`],
+ ["Follow-up","Why is the create method not cacheable?",
+  `<p>Cacheable methods are read-only (no DML) and their results are cached on the client. Methods that change data must be non-cacheable and called imperatively.</p>`],
+ ["Follow-up","How would you handle 50,000 contacts on one account in the LWC?",
+  `<p>Don't load them all: server-side paging with LIMIT and keyset pagination (WHERE Id &gt; :lastId), infinite loading in the datatable, a search box, and selective filters. Also check for account data skew.</p>`],
+ ["Follow-up","What would you change if this were going to production?",
+  `<p>Trigger framework with bypass, constants in Custom Metadata, error logging, user-mode or stripInaccessible where needed, Jest tests for the LWC, code review and static analysis, and checking for conflicts with existing flows on the object.</p>`]
+];
+wire('openAll', 'closeAll', renderQA('qa', QA, 'q'));
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

@@ -1,0 +1,796 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 15: LWC Fundamentals</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 15 contents</span>
+  <a href="#what"><span>01</span>What LWC is</a>
+  <a href="#bundle"><span>02</span>The component bundle</a>
+  <a href="#meta"><span>03</span>Configuration file</a>
+  <a href="#reactivity"><span>04</span>Decorators &amp; reactivity</a>
+  <a href="#lifecycle"><span>05</span>Lifecycle hooks</a>
+  <a href="#templates"><span>06</span>Template directives</a>
+  <a href="#styling"><span>07</span>Styling &amp; base components</a>
+  <a href="#code"><span>08</span>Code examples</a>
+  <a href="#bugs"><span>09</span>Spot the bug</a>
+  <a href="#lab"><span>10</span>Hands-on lab</a>
+  <a href="#interview"><span>11</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>12</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 3 · LWC, integration &amp; secure code</span>
+  <h1>Day 15: LWC Fundamentals</h1>
+  <p class="lede">Lightning Web Components are how you build custom UI on Salesforce today. Interviewers start with the basics (the bundle, decorators, lifecycle hooks, template directives) and then ask you to build or debug a small component. Today covers all of it; Day 16 adds data, Day 17 adds communication between components.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can explain @api, @track and @wire, and when a component re-renders.</div>
+    <div><b>You can recite</b>The lifecycle hooks in order, for parent and child.</div>
+    <div><b>You can build</b>A configurable record-page component with conditional rendering and lists.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="what">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>What Lightning Web Components are</h2></div>
+  <p>LWC is a UI framework built on <b>web standards</b> that browsers already understand: custom elements, shadow DOM, ES modules and templates. Salesforce adds a thin layer on top: decorators, data services, base components and security.</p>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>LWC</th><th>Aura (older framework)</th></tr></thead>
+    <tbody>
+      <tr><td>Built on</td><td>Modern web standards, standard JavaScript classes</td><td>Proprietary framework from before those standards existed</td></tr>
+      <tr><td>Performance</td><td>Faster: more work done natively by the browser</td><td>Slower, more framework code</td></tr>
+      <tr><td>Learning curve</td><td>Standard JavaScript skills transfer</td><td>Salesforce-specific syntax (controllers, helpers, events)</td></tr>
+      <tr><td>Interoperability</td><td>LWC can sit inside Aura</td><td>Aura can contain LWC, but LWC can't contain Aura</td></tr>
+      <tr><td>Use today</td><td>All new development</td><td>Maintain existing code; a few gaps (some legacy events/interfaces)</td></tr>
+    </tbody>
+  </table></div>
+  <p>LWCs run on Lightning record, app and home pages, utility bars, tabs, quick actions, flow screens, Experience Cloud sites and the Salesforce mobile app. Security comes from <b>Lightning Web Security</b> (the successor to Lightning Locker), which isolates components from different namespaces.</p>
+</section>
+
+<!-- 02 -->
+<section id="bundle">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>The component bundle</h2></div>
+  <p>A component is a folder with files of the same name:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>File</th><th>Required?</th><th>Contains</th></tr></thead>
+    <tbody>
+      <tr><td><code>projectCard.html</code></td><td>Yes, for UI components</td><td>The template, wrapped in <code>&lt;template&gt;</code></td></tr>
+      <tr><td><code>projectCard.js</code></td><td>Yes</td><td>A class extending <code>LightningElement</code></td></tr>
+      <tr><td><code>projectCard.js-meta.xml</code></td><td>Yes</td><td>Configuration: API version, where it can be used, properties</td></tr>
+      <tr><td><code>projectCard.css</code></td><td>No</td><td>Styles scoped to this component</td></tr>
+      <tr><td><code>projectCard.svg</code></td><td>No</td><td>Custom icon in App Builder</td></tr>
+      <tr><td><code>__tests__/projectCard.test.js</code></td><td>No</td><td>Jest unit tests (Day 17)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Naming rules</h3>
+  <ul>
+    <li>Folder and files use <b>camelCase</b>: <code>projectCard</code>. Must start with a lowercase letter; letters, numbers and single underscores only; no hyphens; can't end with an underscore.</li>
+    <li>In HTML, use the <b>kebab-case</b> tag with the namespace: <code>projectCard</code> becomes <code>&lt;c-project-card&gt;</code>. Each capital letter becomes a hyphen plus the lowercase letter.</li>
+    <li>Create one with the CLI: <code>sf lightning generate component --type lwc --name projectCard --output-dir force-app/main/default/lwc</code>, or in VS Code with "SFDX: Create Lightning Web Component". There's no Developer Console editor for LWC.</li>
+  </ul>
+</section>
+
+<!-- 03 -->
+<section id="meta">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>The configuration file (js-meta.xml)</h2></div>
+  <ul>
+    <li><code>isExposed</code>: <code>true</code> to make the component available in Lightning App Builder, flows, Experience Builder.</li>
+    <li><code>targets</code>: where it can be placed.</li>
+    <li><code>targetConfigs</code>: properties admins can set in App Builder, and restrictions per target (e.g. only on Project record pages).</li>
+  </ul>
+  <div class="tbl"><table>
+    <thead><tr><th>Target</th><th>Where</th></tr></thead>
+    <tbody>
+      <tr><td><code>lightning__RecordPage</code></td><td>Record pages (gets <code>recordId</code> and <code>objectApiName</code> automatically)</td></tr>
+      <tr><td><code>lightning__AppPage</code>, <code>lightning__HomePage</code></td><td>App and Home pages</td></tr>
+      <tr><td><code>lightning__RecordAction</code></td><td>Quick action (screen or headless)</td></tr>
+      <tr><td><code>lightning__UtilityBar</code>, <code>lightning__Tab</code></td><td>Utility bar item; a custom tab</td></tr>
+      <tr><td><code>lightning__FlowScreen</code></td><td>Flow screen component (Day 5)</td></tr>
+      <tr><td><code>lightningCommunity__Page</code>, <code>lightningCommunity__Default</code></td><td>Experience Cloud pages and properties</td></tr>
+    </tbody>
+  </table></div>
+  <p>App Builder property types: <code>String</code>, <code>Integer</code>, <code>Boolean</code>, <code>Color</code>, with defaults, labels, picklist values (<code>datasource</code>) and min/max.</p>
+</section>
+
+<!-- 04 -->
+<section id="reactivity">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Decorators and reactivity</h2></div>
+  <p>A component <b>re-renders</b> when a value used in its template changes. All class fields are reactive, with one catch about objects and arrays.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Decorator</th><th>Purpose</th><th>Key rules</th></tr></thead>
+    <tbody>
+      <tr><td><code>@api</code></td><td><b>Public</b> property or method: set by a parent component or an admin in App Builder, or called by a parent</td><td>Reactive. The <b>owner</b> sets it; the child should treat it as read-only (copy it to a private field to change it). Boolean <code>@api</code> properties must default to <code>false</code></td></tr>
+      <tr><td><code>@track</code></td><td>Deep reactivity: re-render when a <b>property inside</b> an object or an array element changes</td><td>Rarely needed now; reassigning the whole object/array works without it. Doesn't observe Date, Set or Map changes</td></tr>
+      <tr><td><code>@wire</code></td><td>Reactive data from a wire adapter (Lightning Data Service, Apex)</td><td>Day 16</td></tr>
+    </tbody>
+  </table></div>
+  <h3>What triggers a re-render</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Change</th><th>Re-renders?</th></tr></thead>
+    <tbody>
+      <tr><td><code>this.count = this.count + 1;</code> (primitive field)</td><td>Yes</td></tr>
+      <tr><td><code>this.project = { ...this.project, name: 'New' };</code> (new object)</td><td>Yes</td></tr>
+      <tr><td><code>this.project.name = 'New';</code> (mutating a plain field's object)</td><td><b>No</b>, unless the field has <code>@track</code></td></tr>
+      <tr><td><code>this.items.push(x);</code> (mutating an array)</td><td><b>No</b>, unless <code>@track</code>; or use <code>this.items = [...this.items, x];</code></td></tr>
+      <tr><td>A field not used in the template changes</td><td>No (nothing to update)</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Templates can't contain expressions like <code>{a + b}</code> or <code>{!isOpen}</code>. Use a <b>getter</b>: <code>get total() { return this.a + this.b; }</code>. Getters re-evaluate on each render.</li>
+    <li>Prefer <b>immutable updates</b> (spread syntax) over <code>@track</code>: they're explicit and work everywhere.</li>
+  </ul>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"@api makes a property or method public, so a parent or App Builder can set it; @wire connects to data; and @track is only needed when I mutate properties inside an object or array, because all fields are already reactive when reassigned. I prefer reassigning with spread syntax instead of @track."</p>
+  </div>
+</section>
+
+<!-- 05 -->
+<section id="lifecycle">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Lifecycle hooks</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Hook</th><th>When</th><th>Use for</th><th>Don't</th></tr></thead>
+    <tbody>
+      <tr><td><code>constructor()</code></td><td>Component instance created</td><td>Initialise private state</td><td>Must call <code>super()</code> first. Don't read <code>@api</code> values, attributes or child elements</td></tr>
+      <tr><td><code>connectedCallback()</code></td><td>Inserted into the DOM</td><td>Load data, subscribe to channels (LMS), start timers, read <code>@api</code> values</td><td>Can't access child elements yet (not rendered). May run more than once if the component is moved</td></tr>
+      <tr><td><code>renderedCallback()</code></td><td>After <b>every</b> render</td><td>Work that needs the rendered DOM, e.g. a third-party chart</td><td>Setting a tracked property here without a guard causes an infinite render loop</td></tr>
+      <tr><td><code>disconnectedCallback()</code></td><td>Removed from the DOM</td><td>Clean up: unsubscribe, clear intervals, remove window listeners</td><td>Forgetting it leaks memory and duplicate handlers</td></tr>
+      <tr><td><code>errorCallback(error, stack)</code></td><td>A <b>descendant</b> throws during rendering or a lifecycle hook</td><td>Error boundary: log and show a fallback UI</td><td>Doesn't catch errors in the component itself</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Order with a parent and child</h3>
+  <div class="flow"><span>Parent constructor</span><i>▸</i><span>Parent connected</span><i>▸</i><span>Child constructor</span><i>▸</i><span>Child connected</span><i>▸</i><span>Child rendered</span><i>▸</i><span class="end">Parent rendered</span></div>
+  <p>Creation flows <b>parent → child</b>; rendering completes <b>child → parent</b>. On removal, the parent's disconnectedCallback runs before the child's.</p>
+</section>
+
+<!-- 06 -->
+<section id="templates">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Template directives</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Need</th><th>Syntax</th></tr></thead>
+    <tbody>
+      <tr><td>Show a value</td><td><code>{projectName}</code>, <code>{project.Name}</code></td></tr>
+      <tr><td>Conditional</td><td><code>&lt;template lwc:if={isLoading}&gt;</code>, <code>lwc:elseif={hasError}</code>, <code>lwc:else</code> (replace the older <code>if:true</code> / <code>if:false</code>)</td></tr>
+      <tr><td>Loop</td><td><code>&lt;template for:each={projects} for:item="p"&gt;&lt;li key={p.Id}&gt;…</code>, a unique <code>key</code> is required on the first element</td></tr>
+      <tr><td>Loop with position</td><td><code>&lt;template iterator:it={projects}&gt;</code> with <code>it.value</code>, <code>it.index</code>, <code>it.first</code>, <code>it.last</code></td></tr>
+      <tr><td>Event handler</td><td><code>onclick={handleClick}</code>, <code>onchange={handleChange}</code> (no parentheses)</td></tr>
+      <tr><td>Pass an identifier from a list item</td><td><code>data-id={p.Id}</code>, then <code>event.currentTarget.dataset.id</code> in JS</td></tr>
+      <tr><td>Reference an element</td><td><code>lwc:ref="nameInput"</code>, then <code>this.refs.nameInput</code> (after render)</td></tr>
+      <tr><td>Insert child markup</td><td><code>&lt;slot&gt;&lt;/slot&gt;</code> and named <code>&lt;slot name="footer"&gt;</code></td></tr>
+      <tr><td>Spread properties onto a child</td><td><code>&lt;c-child lwc:spread={childProps}&gt;</code></td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><code>id</code> attributes in templates are rewritten to be unique on the page, so don't use <code>querySelector('#id')</code>. Use <code>lwc:ref</code>, <code>data-*</code> attributes or classes with <code>this.template.querySelector()</code>.</li>
+    <li>Use the record Id as the <code>key</code> in loops, not the array index, so updates re-render correctly.</li>
+  </ul>
+</section>
+
+<!-- 07 -->
+<section id="styling">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>Styling, shadow DOM and base components</h2></div>
+  <ul>
+    <li><b>Shadow DOM</b> encapsulates each component: its CSS doesn't leak out, and outside CSS doesn't leak in. A parent can't style elements inside a child.</li>
+    <li>Use <b>SLDS</b> utility classes (<code>slds-p-around_medium</code>, <code>slds-grid</code>) and base components so the UI matches Salesforce.</li>
+    <li><code>:host</code> styles the component's own element (e.g. <code>:host { display: block; }</code>).</li>
+    <li><b>Styling hooks</b> (CSS custom properties like <code>--slds-c-button-brand-color-background</code>) are the supported way to customise base components.</li>
+    <li><b>Light DOM</b> (<code>static renderMode = 'light'</code>) turns off shadow DOM for a component, mostly used on Experience Cloud sites for global styling and third-party libraries.</li>
+    <li>Third-party libraries: load from a <b>static resource</b> with <code>loadScript</code> / <code>loadStyle</code> from <code>lightning/platformResourceLoader</code>; mark containers they control with <code>lwc:dom="manual"</code>.</li>
+  </ul>
+  <h3>Base components you'll use constantly</h3>
+  <p><code>lightning-card</code>, <code>lightning-button</code>, <code>lightning-input</code>, <code>lightning-combobox</code>, <code>lightning-datatable</code>, <code>lightning-record-form</code>, <code>lightning-spinner</code>, <code>lightning-icon</code>, <code>lightning-badge</code>, <code>lightning-tabset</code>, <code>lightning-modal</code> (via <code>LightningModal</code>). Toasts come from <code>lightning/platformShowToastEvent</code>.</p>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Code examples</h2></div>
+
+  <h3>1. First component: binding, getters and events</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="budgetCalculator.js">
+import { LightningElement } from 'lwc';
+
+export default class BudgetCalculator extends LightningElement {
+    hours = 100;            // plain fields are reactive when reassigned
+    rate = 2500;
+    discountPercent = 0;
+
+    // Templates can't do math: use getters
+    get gross() {
+        return this.hours * this.rate;
+    }
+    get net() {
+        return Math.round(this.gross * (1 - this.discountPercent / 100));
+    }
+    get isLarge() {
+        return this.net > 500000;
+    }
+    get netFormatted() {
+        return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(this.net);
+    }
+
+    // One handler for several inputs, using the input's name
+    handleChange(event) {
+        const { name, value } = event.target;
+        this[name] = Number(value);    // reassigning the field triggers a re-render
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="budgetCalculator.html">
+<template>
+    <lightning-card title="Budget calculator" icon-name="standard:currency">
+        <div class="slds-p-horizontal_medium slds-grid slds-gutters slds-wrap">
+            <lightning-input class="slds-col" type="number" label="Hours"
+                name="hours" value={hours} onchange={handleChange}></lightning-input>
+            <lightning-input class="slds-col" type="number" label="Hourly rate"
+                name="rate" value={rate} onchange={handleChange}></lightning-input>
+            <lightning-input class="slds-col" type="number" label="Discount %"
+                name="discountPercent" value={discountPercent} onchange={handleChange}></lightning-input>
+        </div>
+        <p class="slds-p-around_medium">
+            Net fee: <strong>{netFormatted}</strong>
+            <template lwc:if={isLarge}>
+                <lightning-badge label="Needs approval" class="slds-m-left_small"></lightning-badge>
+            </template>
+        </p>
+    </lightning-card>
+</template>
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="budgetCalculator.js-meta.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Budget Calculator</masterLabel>
+    <targets>
+        <target>lightning__AppPage</target>
+        <target>lightning__HomePage</target>
+        <target>lightning__RecordPage</target>
+    </targets>
+</LightningComponentBundle>
+  </script>
+
+  <h3>2. A configurable record-page component</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectHeader.js">
+import { LightningElement, api } from 'lwc';
+
+export default class ProjectHeader extends LightningElement {
+    // Filled in automatically on record pages
+    @api recordId;
+    @api objectApiName;
+
+    // Set by the admin in Lightning App Builder (see meta.xml)
+    @api heading = 'Project overview';
+    @api showRecordId = false;          // Boolean @api must default to false
+    @api accentColor = '#0b6bcb';
+
+    get headerStyle() {
+        return `border-left: 4px solid ${this.accentColor}; padding-left: 0.75rem;`;
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="projectHeader.html">
+<template>
+    <lightning-card>
+        <div class="slds-p-horizontal_medium" style={headerStyle}>
+            <h2 class="slds-text-heading_medium">{heading}</h2>
+            <template lwc:if={showRecordId}>
+                <p class="slds-text-color_weak">{objectApiName} · {recordId}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="projectHeader.js-meta.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>62.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Project Header</masterLabel>
+    <targets>
+        <target>lightning__RecordPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <property name="heading" type="String" label="Heading" default="Project overview"/>
+            <property name="showRecordId" type="Boolean" label="Show record Id" default="false"/>
+            <property name="accentColor" type="Color" label="Accent colour" default="#0b6bcb"/>
+            <objects>
+                <object>Project__c</object>
+            </objects>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>
+  </script>
+
+  <h3>3. Reactivity: what re-renders and what doesn't</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="reactivityDemo.js">
+import { LightningElement, track } from 'lwc';
+
+export default class ReactivityDemo extends LightningElement {
+    count = 0;
+    project = { name: 'CRM Revamp', budget: 100000 };
+    tags = ['APAC'];
+    @track trackedProject = { name: 'Data Migration', budget: 50000 };
+
+    incrementCount()     { this.count++; }                                   // re-renders
+
+    renameMutate()       { this.project.name = 'Renamed'; }                  // does NOT re-render
+    renameReassign()     { this.project = { ...this.project, name: 'Renamed' }; }  // re-renders
+    renameTracked()      { this.trackedProject.name = 'Renamed'; }           // re-renders (@track)
+
+    addTagPush()         { this.tags.push('EMEA'); }                         // does NOT re-render
+    addTagSpread()       { this.tags = [...this.tags, 'EMEA']; }             // re-renders
+
+    get tagList() { return this.tags.join(', '); }
+}
+  </script>
+  <p class="explain">Wire each method to a button and watch which ones update the screen. This is a favourite interview question.</p>
+
+  <h3>4. Lifecycle hooks, cleanup and an error boundary</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="liveClock.js">
+import { LightningElement, api } from 'lwc';
+
+export default class LiveClock extends LightningElement {
+    @api timeZone = 'Asia/Kolkata';
+    now;
+    intervalId;
+    renderedOnce = false;
+
+    constructor() {
+        super();                                   // always first
+        console.log('constructor: @api timeZone not reliable yet');
+    }
+
+    connectedCallback() {
+        console.log('connected: timeZone =', this.timeZone);
+        this.tick();
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        this.intervalId = setInterval(() => this.tick(), 1000);
+    }
+
+    renderedCallback() {
+        if (this.renderedOnce) return;             // guard: runs after EVERY render
+        this.renderedOnce = true;
+        console.log('first render done; refs available:', this.refs.time);
+    }
+
+    disconnectedCallback() {
+        clearInterval(this.intervalId);            // prevent leaks when the component is removed
+    }
+
+    tick() {
+        this.now = new Date().toLocaleTimeString('en-IN', { timeZone: this.timeZone });
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="liveClock.html">
+<template>
+    <span lwc:ref="time" class="slds-text-heading_small">{now}</span>
+</template>
+  </script>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="safeContainer.js (error boundary)">
+import { LightningElement } from 'lwc';
+
+export default class SafeContainer extends LightningElement {
+    error;
+
+    // Catches errors thrown while rendering or in lifecycle hooks of ANY child component
+    errorCallback(error, stack) {
+        this.error = error.message;
+        console.error('Child component failed', error, stack);
+    }
+}
+// safeContainer.html:
+// <template>
+//   <template lwc:if={error}><p class="slds-text-color_error">Something went wrong: {error}</p></template>
+//   <template lwc:else><slot></slot></template>
+// </template>
+  </script>
+
+  <h3>5. Lists, conditionals, data attributes and refs</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectList.js">
+import { LightningElement } from 'lwc';
+
+export default class ProjectList extends LightningElement {
+    isLoading = false;
+    selectedId;
+    // Sample data for today; Day 16 loads it from Salesforce
+    projects = [
+        { Id: 'a01A', Name: 'PRJ-0001', Title: 'CRM Revamp',      Status: 'In Progress', Budget: 1500000 },
+        { Id: 'a01B', Name: 'PRJ-0002', Title: 'Data Migration',  Status: 'Planned',     Budget: 400000 },
+        { Id: 'a01C', Name: 'PRJ-0003', Title: 'Service Console', Status: 'Completed',   Budget: 250000 }
+    ];
+
+    get hasProjects() { return this.projects.length > 0; }
+
+    // Add display-only values without changing the source data
+    get rows() {
+        return this.projects.map(p => ({
+            ...p,
+            rowClass: p.Id === this.selectedId ? 'slds-item selected' : 'slds-item',
+            isDone: p.Status === 'Completed'
+        }));
+    }
+
+    handleSelect(event) {
+        this.selectedId = event.currentTarget.dataset.id;     // from data-id
+    }
+
+    handleAdd() {
+        const title = this.refs.titleInput.value;             // lwc:ref
+        if (!title) return;
+        const n = this.projects.length + 1;
+        this.projects = [...this.projects, {                  // new array -> re-render
+            Id: 'tmp' + n, Name: 'PRJ-000' + n, Title: title, Status: 'Planned', Budget: 0
+        }];
+        this.refs.titleInput.value = '';
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="projectList.html">
+<template>
+    <lightning-card title="Projects" icon-name="custom:custom63">
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading"></lightning-spinner>
+            </template>
+            <template lwc:elseif={hasProjects}>
+                <ul class="slds-has-dividers_bottom-space">
+                    <template for:each={rows} for:item="p">
+                        <li key={p.Id} class={p.rowClass} data-id={p.Id} onclick={handleSelect}>
+                            <strong>{p.Name}</strong> {p.Title}
+                            <template lwc:if={p.isDone}>
+                                <lightning-badge label="Done" class="slds-m-left_x-small"></lightning-badge>
+                            </template>
+                        </li>
+                    </template>
+                </ul>
+            </template>
+            <template lwc:else>
+                <p>No projects yet.</p>
+            </template>
+
+            <div class="slds-grid slds-grid_vertical-align-end slds-m-top_small">
+                <lightning-input lwc:ref="titleInput" label="New project title" class="slds-col"></lightning-input>
+                <lightning-button label="Add" onclick={handleAdd} class="slds-m-left_small"></lightning-button>
+            </div>
+        </div>
+    </lightning-card>
+</template>
+  </script>
+  <script type="text/plain" class="code" data-lang="css" data-title="projectList.css">
+:host {
+    display: block;
+}
+.slds-item {
+    cursor: pointer;
+    padding: 0.5rem 0;
+}
+.selected {
+    background: var(--slds-g-color-brand-base-95, #eef4ff);
+}
+  </script>
+
+  <h3>6. Composition: passing data down and calling a child method</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectTile.js (child)">
+import { LightningElement, api } from 'lwc';
+
+export default class ProjectTile extends LightningElement {
+    @api project;                 // set by the parent; don't modify it here
+    highlighted = false;
+
+    // Public method the parent can call
+    @api
+    highlight() {
+        this.highlighted = true;
+    }
+
+    get cardClass() {
+        return this.highlighted ? 'slds-box slds-theme_shade' : 'slds-box';
+    }
+}
+// projectTile.html:
+// <template><div class={cardClass}><strong>{project.Name}</strong> {project.Title}</div></template>
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="projectBoard.html (parent)">
+<template>
+    <template for:each={projects} for:item="p">
+        <c-project-tile key={p.Id} project={p} data-id={p.Id}></c-project-tile>
+    </template>
+    <lightning-button label="Highlight first" onclick={highlightFirst}></lightning-button>
+</template>
+<!-- projectBoard.js:
+     highlightFirst() {
+         const tile = this.template.querySelector('c-project-tile');
+         tile.highlight();          // calls the child's @api method
+     }
+     Day 17 covers child-to-parent events and Lightning Message Service. -->
+  </script>
+</section>
+
+<!-- 09 -->
+<section id="bugs">
+  <div class="sechead"><span class="label">09 · Interview drill</span><h2>Spot the bug</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAllB" type="button">Show all answers</button>
+    <button class="btn" id="closeAllB" type="button">Hide all answers</button>
+  </div>
+  <div id="bugList"></div>
+</section>
+
+<!-- 10 -->
+<section id="lab">
+  <div class="sechead"><span class="label">10 · Hands-on (about 2 hours)</span><h2>Lab: your first components</h2></div>
+  <ol class="steps">
+    <li><b>Set up.</b> Install VS Code, the Salesforce Extension Pack and the Salesforce CLI. Create a project (<code>sf project generate --name tracker</code>) and authorise your Developer org.</li>
+    <li><b>Budget calculator.</b> Generate <code>budgetCalculator</code>, copy example 1, deploy, and add it to a Home page.</li>
+    <li><b>Record page header.</b> Build <code>projectHeader</code> with the three App Builder properties, restrict it to Project, add it to the Project record page and change the properties in App Builder.</li>
+    <li><b>Reactivity.</b> Build <code>reactivityDemo</code> with one button per method. Record which ones update the screen and explain why.</li>
+    <li><b>Lifecycle.</b> Build <code>liveClock</code>, open the browser console, and add/remove it with a <code>lwc:if</code> toggle in a parent to see connected and disconnected run. Remove <code>clearInterval</code> and watch the console keep ticking after removal.</li>
+    <li><b>Order of hooks.</b> Add <code>console.log</code> to every hook in a parent and child component and write down the order.</li>
+    <li><b>Lists.</b> Build <code>projectList</code>. Change the <code>key</code> to the index, add items, and explain why record Ids are better keys.</li>
+    <li><b>Composition.</b> Build <code>projectTile</code> and <code>projectBoard</code>; call the child's @api method from the parent. Then try changing <code>this.project</code> inside the child and read the console error.</li>
+    <li><b>Error boundary.</b> Wrap a child that throws in <code>connectedCallback</code> inside <code>safeContainer</code> and confirm the fallback message shows.</li>
+    <li><b>Quick action.</b> Expose <code>budgetCalculator</code> as a <code>lightning__RecordAction</code> (screen action) and add it to the Project page layout's actions.</li>
+  </ol>
+</section>
+
+<!-- 11 -->
+<section id="interview">
+  <div class="sechead"><span class="label">11 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 12 -->
+<section id="recap">
+  <div class="sechead"><span class="label">12 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Mutating an object or array and expecting a re-render without <code>@track</code>.</li>
+    <li>Expressions in templates (<code>{a + b}</code>, <code>{!flag}</code>) instead of getters.</li>
+    <li>Changing an <code>@api</code> property inside the child.</li>
+    <li>Boolean <code>@api</code> properties defaulting to true.</li>
+    <li>Querying child elements in <code>constructor</code> or <code>connectedCallback</code>.</li>
+    <li>Setting reactive fields in <code>renderedCallback</code> without a guard (infinite loop).</li>
+    <li>Missing or index-based <code>key</code> in <code>for:each</code>.</li>
+    <li>Using <code>#id</code> selectors.</li>
+    <li>Not cleaning up timers and subscriptions in <code>disconnectedCallback</code>.</li>
+    <li>Using <code>if:true</code> in new code instead of <code>lwc:if</code>.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>LWC</b>Web-standards components; faster than Aura; LWC can live inside Aura, not the reverse.</div>
+    <div><b>Bundle</b>.html, .js, .js-meta.xml (+ .css, tests). camelCase folder, kebab-case tag with c-.</div>
+    <div><b>Meta</b>isExposed, targets, targetConfigs with App Builder properties and object restrictions.</div>
+    <div><b>@api</b>Public, set by owner, read-only in the child; public methods for parents.</div>
+    <div><b>Reactivity</b>Reassign to re-render; @track only for deep mutation; getters for computed values.</div>
+    <div><b>Lifecycle</b>constructor → connected → rendered → disconnected; errorCallback for children.</div>
+    <div><b>Templates</b>lwc:if/elseif/else, for:each + key, iterator, data-*, lwc:ref, slots.</div>
+    <div><b>Styling</b>Shadow DOM scoping, SLDS, :host, styling hooks, light DOM when needed.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 16)</span>
+    <p>LWC data access: Lightning Data Service, uiRecordApi, wire vs imperative Apex, cacheable methods, refreshApex and error handling.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const p = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  p.appendChild(code); fig.append(cap, p); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+function wire(openId, closeId, host) {
+  document.getElementById(openId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+  document.getElementById(closeId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+}
+
+const BUGS = [
+ ["Easy", `<code>handleAdd() { this.items.push(newItem); }</code> but the list on screen doesn't change.`,
+  `<p>Mutating an array isn't tracked on a plain field. Reassign: <code>this.items = [...this.items, newItem];</code> (or decorate with <code>@track</code>).</p>`],
+ ["Easy", `Template: <code>&lt;p&gt;Total: {price * quantity}&lt;/p&gt;</code>`,
+  `<p><b>No expressions in templates.</b> Add <code>get total() { return this.price * this.quantity; }</code> and use <code>{total}</code>.</p>`],
+ ["Easy", `<code>&lt;template for:each={projects} for:item="p"&gt;&lt;li&gt;{p.Name}&lt;/li&gt;&lt;/template&gt;</code>`,
+  `<p>Missing <b><code>key</code></b> on the repeated element. Add <code>key={p.Id}</code>.</p>`],
+ ["Easy", `<code>@api isActive = true;</code>`,
+  `<p>Boolean public properties must <b>default to false</b> (HTML attribute semantics: presence means true). Rename to <code>isInactive</code> or default to false.</p>`],
+ ["Medium", `<code>connectedCallback() { this.template.querySelector('lightning-input').focus(); }</code>`,
+  `<p>Child elements <b>aren't rendered yet</b> in connectedCallback, so querySelector returns null. Do it in <code>renderedCallback</code> (with a run-once guard).</p>`],
+ ["Medium", `<code>renderedCallback() { this.count = this.count + 1; }</code>`,
+  `<p>Changing a reactive field causes another render, which calls renderedCallback again: an <b>infinite loop</b>. Guard with a flag, or move the logic elsewhere.</p>`],
+ ["Medium", `In a child: <code>@api project; handleRename() { this.project.Name = 'X'; }</code>`,
+  `<p>A child must not change values its <b>owner</b> passed through @api (they're read-only proxies). Copy to a private field (<code>this.localProject = {...this.project}</code>) or fire an event so the parent changes it (Day 17).</p>`],
+ ["Medium", `<code>this.template.querySelector('#nameInput')</code> returns null although the template has <code>id="nameInput"</code>.`,
+  `<p>LWC <b>rewrites ids</b> to keep them unique. Use <code>lwc:ref="nameInput"</code> with <code>this.refs.nameInput</code>, or a <code>data-id</code> attribute.</p>`],
+ ["Hard", `A component starts <code>setInterval</code> in connectedCallback. After navigating between records several times, the browser slows down.`,
+  `<p>The interval is never cleared, so every instance keeps running. Clear it in <b>disconnectedCallback</b>. Same for LMS subscriptions and window listeners.</p>`],
+ ["Hard", `<code>constructor() { this.message = 'Hi'; }</code> throws an error on load.`,
+  `<p>The constructor must call <b><code>super()</code></b> first. Also avoid reading @api properties or attributes there.</p>`]
+];
+wire('openAllB', 'closeAllB', renderQA('bugList', BUGS, 'b'));
+
+const QA = [
+ ["Basic","What files make up an LWC bundle?",
+  `<p>An HTML template, a JavaScript class extending LightningElement, and a js-meta.xml configuration file, all with the component's camelCase name. Optional: a CSS file, an SVG icon, and a __tests__ folder for Jest tests.</p>`],
+ ["Basic","What do @api, @track and @wire do?",
+  `<p>@api exposes a public property or method that a parent or App Builder can set or call. @track makes a field deeply reactive so mutations inside objects or arrays re-render. @wire connects a property or function to a wire adapter for reactive data such as Lightning Data Service or Apex.</p>`],
+ ["Basic","LWC vs Aura?",
+  `<p>LWC is built on web standards (custom elements, shadow DOM, ES modules), is faster and uses standard JavaScript; Aura is Salesforce's older proprietary framework. Aura components can contain LWCs but not the reverse. New development uses LWC.</p>`],
+ ["Basic","How do you make a component available on a record page?",
+  `<p>Set isExposed to true and add the lightning__RecordPage target in js-meta.xml. Optionally add targetConfigs with properties and an objects list to restrict it. Declare <code>@api recordId</code> to receive the record's Id.</p>`],
+ ["Intermediate","Explain the LWC lifecycle hooks and their order.",
+  `<p>constructor (instance created; call super first), connectedCallback (inserted in DOM; load data, subscribe), renderedCallback (after each render; DOM work with a guard), disconnectedCallback (removed; clean up), and errorCallback (errors from descendants). For parent and child: parent constructor, parent connected, child constructor, child connected, child rendered, parent rendered.</p>`],
+ ["Intermediate","When does a component re-render?",
+  `<p>When a field or @api property used in the template is reassigned to a new value. Mutating a property inside a plain object or array doesn't re-render unless the field is @track; reassigning a new object or array does. Getters are re-evaluated during each render.</p>`],
+ ["Intermediate","Is @track still needed?",
+  `<p>Rarely. Since Spring '20 all fields are reactive when reassigned. @track is only needed to observe changes to properties inside a plain object or elements inside an array without reassigning. Reassigning with spread syntax is usually clearer.</p>`],
+ ["Intermediate","Why can't a child change an @api property?",
+  `<p>Data flows one way: the owner owns the value. If the child changed it, parent and child would disagree. Child changes should be made on a private copy or sent up as an event so the parent updates its data.</p>`],
+ ["Intermediate","lwc:if vs if:true?",
+  `<p>lwc:if, lwc:elseif and lwc:else are the current directives: they support else-if chains and are more efficient. if:true and if:false are older and no longer recommended for new code.</p>`],
+ ["Intermediate","How do you get a reference to an element in the template?",
+  `<p>Add <code>lwc:ref="name"</code> and use <code>this.refs.name</code> after render, or <code>this.template.querySelector('[data-id="x"]')</code>. Don't rely on id selectors because LWC rewrites ids. Elements aren't available until the component has rendered.</p>`],
+ ["Advanced","What is shadow DOM and how does it affect styling?",
+  `<p>Shadow DOM encapsulates a component's markup and CSS: its styles don't leak out and parent styles don't leak in. To customise base components, use SLDS styling hooks (CSS custom properties). Light DOM (renderMode = 'light') disables encapsulation when global styling or third-party libraries require it.</p>`],
+ ["Advanced","What does errorCallback do?",
+  `<p>It acts as an error boundary: it receives errors thrown while rendering or in lifecycle hooks of any descendant component, so the parent can log them and show a fallback UI instead of breaking the page. It doesn't catch the component's own errors.</p>`],
+ ["Advanced","How do you load a third-party JavaScript library in LWC?",
+  `<p>Upload it as a static resource, import it with <code>@salesforce/resourceUrl</code>, and load it with <code>loadScript</code>/<code>loadStyle</code> from lightning/platformResourceLoader, usually in renderedCallback with a run-once guard. Give the container <code>lwc:dom="manual"</code> if the library manipulates DOM, and check it works under Lightning Web Security.</p>`],
+ ["Scenario","Build a component an admin can drop on any Project record page with a configurable title and colour.",
+  `<p>Expose it for lightning__RecordPage with targetConfigs properties for title (String) and colour (Color), restricted to Project__c in the objects list. Declare <code>@api recordId</code> and <code>@api</code> fields for the properties, compute styles with getters, and use lightning-card and SLDS for consistent UI.</p>`]
+];
+wire('openAll', 'closeAll', renderQA('qa', QA, 'q'));
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

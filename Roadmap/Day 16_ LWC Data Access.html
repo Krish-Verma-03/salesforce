@@ -1,0 +1,903 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 16: LWC Data Access</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 16 contents</span>
+  <a href="#options"><span>01</span>Ways to get data</a>
+  <a href="#lds"><span>02</span>Lightning Data Service</a>
+  <a href="#forms"><span>03</span>Record form components</a>
+  <a href="#wire"><span>04</span>The wire service</a>
+  <a href="#apex"><span>05</span>Calling Apex</a>
+  <a href="#refresh"><span>06</span>Refreshing data</a>
+  <a href="#errors"><span>07</span>Errors &amp; loading states</a>
+  <a href="#code"><span>08</span>Code examples</a>
+  <a href="#bugs"><span>09</span>Spot the bug</a>
+  <a href="#lab"><span>10</span>Hands-on lab</a>
+  <a href="#interview"><span>11</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>12</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 3 · LWC, integration &amp; secure code</span>
+  <h1>Day 16: LWC Data Access</h1>
+  <p class="lede">Yesterday's components used sample data. Today they read and write real Salesforce records: Lightning Data Service, the UI API wire adapters, GraphQL, and Apex called with @wire or imperatively. Interviewers almost always ask "wire or imperative?", "why cacheable=true?" and "how do you refresh?".</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can pick LDS, GraphQL, wired Apex or imperative Apex for any requirement.</div>
+    <div><b>You can build</b>A datatable with inline edit, search, refresh and proper error handling.</div>
+    <div><b>You can explain</b>Caching, reactivity with '$', refreshApex and notifyRecordUpdateAvailable.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="options">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>Ways to get data, simplest first</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Option</th><th>Use when</th><th>Apex needed?</th></tr></thead>
+    <tbody>
+      <tr><td><b>Record form components</b> (<code>lightning-record-form</code> etc.)</td><td>View or edit one record with standard layout and validation</td><td>No</td></tr>
+      <tr><td><b>UI API wire adapters</b> (<code>getRecord</code>, <code>updateRecord</code>, <code>getObjectInfo</code>, <code>getPicklistValues</code>, <code>getRelatedListRecords</code>)</td><td>One record or its related list, with your own UI</td><td>No</td></tr>
+      <tr><td><b>GraphQL wire adapter</b></td><td>Lists with filters, sorting, parent fields and paging, across objects, without Apex</td><td>No</td></tr>
+      <tr><td><b>Apex with <code>@wire</code></b></td><td>Custom queries or logic for reading, cached on the client</td><td>Yes (<code>cacheable=true</code>)</td></tr>
+      <tr><td><b>Imperative Apex</b></td><td>DML, callouts, calls on a button click, or results you don't want cached</td><td>Yes</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"I start with Lightning Data Service: record forms or getRecord and updateRecord, because they need no Apex, respect security, and share a cache with the rest of the page. For lists I use GraphQL or wired Apex. I call Apex imperatively when I need DML, callouts, or control over when it runs."</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="lds">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>Lightning Data Service (LDS)</h2></div>
+  <p>LDS is the client-side data layer behind standard Lightning pages, built on the <b>User Interface API</b>.</p>
+  <ul>
+    <li><b>Shared cache</b>: if two components show the same record, it's loaded once. When one updates it through LDS, the other updates automatically.</li>
+    <li><b>Security built in</b>: respects object permissions, field-level security and sharing.</li>
+    <li><b>No Apex</b>: no test classes or deployments for simple reads and writes.</li>
+    <li>Works with records the UI API supports (most standard and all custom objects).</li>
+    <li>Not for complex queries or bulk processing; use GraphQL or Apex there.</li>
+  </ul>
+  <h3>Schema imports</h3>
+  <p>Import objects and fields with <code>@salesforce/schema</code>: <code>import BUDGET from '@salesforce/schema/Project__c.Budget__c';</code>. Salesforce then knows your component uses the field, blocks deleting it, and updates references when it's renamed. Strings like <code>'Project__c.Budget__c'</code> also work but lose those protections.</p>
+</section>
+
+<!-- 03 -->
+<section id="forms">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>Record form components</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Component</th><th>What you get</th><th>Customisation</th></tr></thead>
+    <tbody>
+      <tr><td><code>lightning-record-form</code></td><td>Complete view/edit/create form from a layout (<code>layout-type="Full|Compact"</code>) or a field list; modes <code>view</code>, <code>edit</code>, <code>readonly</code></td><td>Least: fastest to build</td></tr>
+      <tr><td><code>lightning-record-view-form</code> + <code>lightning-output-field</code></td><td>Read-only display of fields you place yourself</td><td>Full control of layout</td></tr>
+      <tr><td><code>lightning-record-edit-form</code> + <code>lightning-input-field</code></td><td>Create/edit form with field-aware inputs (picklists, lookups, validation)</td><td>Full control; intercept <code>onsubmit</code> to change values, <code>onsuccess</code>, <code>onerror</code>, <code>lightning-messages</code> for errors</td></tr>
+    </tbody>
+  </table></div>
+  <p>All three use LDS, respect field-level security and run validation rules on save.</p>
+</section>
+
+<!-- 04 -->
+<section id="wire">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>The wire service</h2></div>
+  <p><code>@wire</code> connects a property or function to a <b>wire adapter</b>. The adapter provides data and re-provisions it when its parameters change.</p>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="Two ways to wire">
+// 1. Wire to a PROPERTY: receives { data, error }
+@wire(getRecord, { recordId: '$recordId', fields: [NAME_FIELD] })
+project;                          // use project.data / project.error in the template
+
+// 2. Wire to a FUNCTION: lets you process results
+@wire(getRecord, { recordId: '$recordId', fields: [NAME_FIELD] })
+wiredProject({ data, error }) {
+    if (data) { this.name = getFieldValue(data, NAME_FIELD); this.error = undefined; }
+    else if (error) { this.error = error; }
+}
+  </script>
+  <ul>
+    <li><b><code>'$recordId'</code></b> (a string with <code>$</code>) makes the parameter <b>reactive</b>: when <code>this.recordId</code> changes, the wire runs again. Without <code>$</code>, it's a literal value.</li>
+    <li>The wire doesn't run while any reactive parameter is <code>undefined</code>. Use that to wait for input: a search term starts undefined, so nothing loads until the user types.</li>
+    <li>You don't control <b>when</b> it runs: it runs on load and whenever parameters change. Don't use wires for actions.</li>
+    <li>Data provided by wires is <b>read-only</b>. To change it (e.g. add display fields), copy it first: <code>data.map(r =&gt; ({ ...r, extra: 1 }))</code>.</li>
+    <li>The function form may be called first with <code>{ data: undefined, error: undefined }</code>; check before using.</li>
+  </ul>
+</section>
+
+<!-- 05 -->
+<section id="apex">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Calling Apex: wire vs imperative</h2></div>
+  <script type="text/plain" class="code" data-lang="java" data-title="Apex that LWC can call">
+public with sharing class ProjectController {
+    @AuraEnabled(cacheable=true)        // required for @wire; read-only (no DML)
+    public static List<Project__c> getProjects(String searchKey) { ... }
+
+    @AuraEnabled                        // imperative only; can do DML and callouts
+    public static void closeProjects(List<Id> projectIds) { ... }
+}
+// In JS: import getProjects from '@salesforce/apex/ProjectController.getProjects';
+  </script>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th><code>@wire</code></th><th>Imperative</th></tr></thead>
+    <tbody>
+      <tr><td>Apex annotation</td><td><code>@AuraEnabled(cacheable=true)</code> required</td><td><code>@AuraEnabled</code> (cacheable optional)</td></tr>
+      <tr><td>When it runs</td><td>Automatically: on load and when reactive params change</td><td>When your code calls it (button, connectedCallback, after another call)</td></tr>
+      <tr><td>DML / callouts</td><td>Not allowed (cacheable methods are read-only)</td><td>Allowed (if not cacheable)</td></tr>
+      <tr><td>Result</td><td><code>{ data, error }</code> provisioned to a property/function</td><td>A <b>Promise</b>: <code>.then/.catch</code> or <code>async/await</code></td></tr>
+      <tr><td>Caching</td><td>Client-side cache; refresh with <code>refreshApex</code></td><td>Not cached unless the method is cacheable</td></tr>
+      <tr><td>Use for</td><td>Reading data that depends on component state</td><td>Saving, actions, chained calls, data you need fresh every time</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Apex rules for LWC</h3>
+  <ul>
+    <li>Methods must be <code>static</code>, <code>public</code> or <code>global</code>, and annotated <code>@AuraEnabled</code>.</li>
+    <li>Pass parameters as an object whose keys match the Apex parameter names: <code>getProjects({ searchKey: 'CRM' })</code>.</li>
+    <li>Return sObjects, primitives, collections, or wrapper classes whose fields are <code>@AuraEnabled</code>.</li>
+    <li>Apex runs in system mode: use <code>with sharing</code> and <code>WITH USER_MODE</code> (Day 3). LDS does this for you.</li>
+    <li>Throw <code>AuraHandledException</code> to send a readable message to the component.</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section id="refresh">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Keeping data fresh</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Situation</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td>Wired Apex data is out of date after a save</td><td><code>refreshApex(this.wiredResult)</code>, passing the <b>whole</b> value the wire provided (not just <code>.data</code>)</td></tr>
+      <tr><td>Apex changed records that LDS components show (record page, getRecord)</td><td><code>notifyRecordUpdateAvailable([{ recordId }])</code> from <code>lightning/uiRecordApi</code></td></tr>
+      <tr><td>Saved via <code>updateRecord</code> / record forms</td><td>Nothing: LDS updates its cache and every component using it</td></tr>
+      <tr><td>Standard components on the page should reload (related lists, highlights panel)</td><td>Dispatch <code>new RefreshEvent()</code> from <code>lightning/refresh</code></td></tr>
+    </tbody>
+  </table></div>
+  <p><code>getRecordNotifyChange</code> is the older version of <code>notifyRecordUpdateAvailable</code>; use the new one in new code.</p>
+</section>
+
+<!-- 07 -->
+<section id="errors">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>Errors and loading states</h2></div>
+  <ul>
+    <li>Errors have different shapes: Apex errors put the message in <code>error.body.message</code>; UI API errors may have <code>error.body</code> as an array, or field errors in <code>error.body.output.fieldErrors</code>. A small <code>reduceErrors</code> helper (example 7) turns any of them into readable strings.</li>
+    <li>Show a <code>lightning-spinner</code> while loading, an empty state when there's no data, and an inline error or toast when something fails.</li>
+    <li>Use <code>try/catch/finally</code> with <code>async/await</code>, and turn the spinner off in <code>finally</code>.</li>
+    <li>For long lists use <b>pagination</b> (LIMIT/OFFSET or keyset, Day 9) or the datatable's <b>infinite loading</b>, never "load everything".</li>
+  </ul>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Code examples</h2></div>
+
+  <h3>1. Record forms: zero Apex</h3>
+  <script type="text/plain" class="code" data-lang="xml" data-title="projectQuickEdit.html">
+<template>
+    <!-- Fastest: whole form from a field list, view mode with inline edit pencils -->
+    <lightning-card title="Project details">
+        <lightning-record-form
+            record-id={recordId}
+            object-api-name="Project__c"
+            fields={fields}
+            columns="2"
+            mode="view">
+        </lightning-record-form>
+    </lightning-card>
+
+    <!-- Custom layout with control over submit -->
+    <lightning-card title="Log expense">
+        <lightning-record-edit-form object-api-name="Expense__c"
+            onsubmit={handleSubmit} onsuccess={handleSuccess} onerror={handleError}>
+            <lightning-messages></lightning-messages>
+            <div class="slds-p-horizontal_medium">
+                <lightning-input-field field-name="Name"></lightning-input-field>
+                <lightning-input-field field-name="Amount__c"></lightning-input-field>
+                <lightning-input-field field-name="Expense_Date__c"></lightning-input-field>
+                <lightning-button type="submit" variant="brand" label="Save"></lightning-button>
+            </div>
+        </lightning-record-edit-form>
+    </lightning-card>
+</template>
+  </script>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectQuickEdit.js">
+import { LightningElement, api } from 'lwc';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { RefreshEvent } from 'lightning/refresh';
+import TITLE from '@salesforce/schema/Project__c.Project_Title__c';
+import STATUS from '@salesforce/schema/Project__c.Status__c';
+import BUDGET from '@salesforce/schema/Project__c.Budget__c';
+import REGION from '@salesforce/schema/Project__c.Region__c';
+
+export default class ProjectQuickEdit extends LightningElement {
+    @api recordId;
+    fields = [TITLE, STATUS, BUDGET, REGION];
+
+    // Add values the user doesn't type (the parent project, a default status)
+    handleSubmit(event) {
+        event.preventDefault();
+        const fields = event.detail.fields;
+        fields.Project__c = this.recordId;
+        fields.Status__c = 'Submitted';
+        this.template.querySelector('lightning-record-edit-form').submit(fields);
+    }
+
+    handleSuccess(event) {
+        this.dispatchEvent(new ShowToastEvent({
+            title: 'Expense saved', message: 'Record ' + event.detail.id, variant: 'success'
+        }));
+        this.template.querySelectorAll('lightning-input-field').forEach(f => f.reset());
+        this.dispatchEvent(new RefreshEvent());     // refresh related lists on the page
+    }
+
+    handleError() {
+        // <lightning-messages> already shows the details; nothing else needed
+    }
+}
+  </script>
+
+  <h3>2. getRecord, getFieldValue and updateRecord</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectStatusPanel.js">
+import { LightningElement, api, wire } from 'lwc';
+import { getRecord, getFieldValue, getFieldDisplayValue, updateRecord } from 'lightning/uiRecordApi';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import ID from '@salesforce/schema/Project__c.Id';
+import NAME from '@salesforce/schema/Project__c.Name';
+import STATUS from '@salesforce/schema/Project__c.Status__c';
+import BUDGET from '@salesforce/schema/Project__c.Budget__c';
+import OWNER_NAME from '@salesforce/schema/Project__c.Owner.Name';   // parent field
+
+const FIELDS = [NAME, STATUS, BUDGET, OWNER_NAME];
+
+export default class ProjectStatusPanel extends LightningElement {
+    @api recordId;
+    saving = false;
+
+    // Reactive: re-runs when recordId changes
+    @wire(getRecord, { recordId: '$recordId', fields: FIELDS })
+    project;
+
+    get name()     { return getFieldValue(this.project.data, NAME); }
+    get status()   { return getFieldValue(this.project.data, STATUS); }
+    get budget()   { return getFieldDisplayValue(this.project.data, BUDGET); } // formatted currency
+    get owner()    { return getFieldValue(this.project.data, OWNER_NAME); }
+    get isClosed() { return this.status === 'Completed' || this.status === 'Cancelled'; }
+
+    async markComplete() {
+        this.saving = true;
+        try {
+            await updateRecord({
+                fields: { [ID.fieldApiName]: this.recordId, [STATUS.fieldApiName]: 'Completed' }
+            });
+            // No refresh needed: LDS updates this wire AND the standard record page
+            this.toast('Project completed', '', 'success');
+        } catch (error) {
+            this.toast('Could not update project', error?.body?.message ?? 'Unknown error', 'error');
+        } finally {
+            this.saving = false;
+        }
+    }
+
+    toast(title, message, variant) {
+        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="projectStatusPanel.html">
+<template>
+    <lightning-card title="Status">
+        <template lwc:if={project.data}>
+            <div class="slds-p-horizontal_medium">
+                <p><strong>{name}</strong> owned by {owner}</p>
+                <p>Status: {status} · Budget: {budget}</p>
+                <lightning-button label="Mark complete" variant="brand" class="slds-m-top_small"
+                    disabled={isClosed} onclick={markComplete}></lightning-button>
+                <template lwc:if={saving}>
+                    <lightning-spinner size="small" alternative-text="Saving"></lightning-spinner>
+                </template>
+            </div>
+        </template>
+        <template lwc:elseif={project.error}>
+            <p class="slds-p-horizontal_medium slds-text-color_error">Couldn't load this project.</p>
+        </template>
+    </lightning-card>
+</template>
+  </script>
+
+  <h3>3. The Apex controller</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectController.cls">
+public with sharing class ProjectController {
+
+    // Cacheable: callable with @wire, read-only
+    @AuraEnabled(cacheable=true)
+    public static List<Project__c> getProjects(String searchKey, String status) {
+        String pattern = '%' + (searchKey ?? '') + '%';
+        // A bind variable can't be on the left of a comparison, so build the status filter in Apex
+        Set<String> statuses = String.isBlank(status)
+            ? new Set<String>{ 'Planned', 'In Progress', 'On Hold', 'Completed', 'Cancelled' }
+            : new Set<String>{ status };
+        return [
+            SELECT Id, Name, Project_Title__c, Status__c, Region__c, Budget__c, End_Date__c
+            FROM Project__c
+            WHERE Project_Title__c LIKE :pattern
+              AND Status__c IN :statuses
+            WITH USER_MODE
+            ORDER BY End_Date__c ASC NULLS LAST
+            LIMIT 200
+        ];
+    }
+
+    // Not cacheable: does DML, so it must be called imperatively
+    @AuraEnabled
+    public static Integer closeProjects(List<Id> projectIds) {
+        List<Project__c> updates = new List<Project__c>();
+        for (Id pid : projectIds) {
+            updates.add(new Project__c(Id = pid, Status__c = 'Completed'));
+        }
+        try {
+            update as user updates;
+            return updates.size();
+        } catch (DmlException e) {
+            throw new AuraHandledException(e.getDmlMessage(0));
+        }
+    }
+
+    // Wrapper for summary data
+    public class Summary {
+        @AuraEnabled public Integer total;
+        @AuraEnabled public Decimal budget;
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static Summary getSummary() {
+        AggregateResult ar = [SELECT COUNT(Id) n, SUM(Budget__c) b FROM Project__c WITH USER_MODE];
+        Summary s = new Summary();
+        s.total = (Integer) ar.get('n');
+        s.budget = (Decimal) ar.get('b');
+        return s;
+    }
+}
+  </script>
+
+  <h3>4. Wired Apex with reactive search, inline edit and refresh</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectTable.js">
+import { LightningElement, wire } from 'lwc';
+import getProjects from '@salesforce/apex/ProjectController.getProjects';
+import closeProjects from '@salesforce/apex/ProjectController.closeProjects';
+import { refreshApex } from '@salesforce/apex';
+import { updateRecord, notifyRecordUpdateAvailable } from 'lightning/uiRecordApi';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import { reduceErrors } from 'c/ldsUtils';
+
+const COLUMNS = [
+    { label: 'Number', fieldName: 'Name' },
+    { label: 'Title', fieldName: 'Project_Title__c', editable: true },
+    { label: 'Status', fieldName: 'Status__c' },
+    { label: 'Region', fieldName: 'Region__c' },
+    { label: 'Budget', fieldName: 'Budget__c', type: 'currency', editable: true,
+      typeAttributes: { currencyCode: 'INR' } },
+    { label: 'End date', fieldName: 'End_Date__c', type: 'date-local' }
+];
+
+export default class ProjectTable extends LightningElement {
+    columns = COLUMNS;
+    searchKey = '';
+    status = null;
+    draftValues = [];
+    selectedIds = [];
+    errors = [];
+    wiredResult;                 // the WHOLE provisioned value, needed by refreshApex
+    projects = [];
+    isLoading = true;
+    timer;
+
+    // Re-runs automatically whenever searchKey or status changes
+    @wire(getProjects, { searchKey: '$searchKey', status: '$status' })
+    wiredProjects(result) {
+        this.wiredResult = result;
+        const { data, error } = result;
+        if (data) {
+            this.projects = data;          // read-only: copy before modifying
+            this.errors = [];
+            this.isLoading = false;
+        } else if (error) {
+            this.errors = reduceErrors(error);
+            this.projects = [];
+            this.isLoading = false;
+        }
+    }
+
+    // Debounce: wait 300 ms after typing stops before changing the reactive param
+    handleSearch(event) {
+        const value = event.target.value;
+        clearTimeout(this.timer);
+        // eslint-disable-next-line @lwc/lwc/no-async-operation
+        this.timer = setTimeout(() => { this.searchKey = value; }, 300);
+    }
+
+    handleRowSelection(event) {
+        this.selectedIds = event.detail.selectedRows.map(r => r.Id);
+    }
+
+    get noneSelected() { return this.selectedIds.length === 0; }
+    get hasErrors() { return this.errors.length > 0; }
+
+    // Inline edit: save each changed row through LDS
+    async handleSave(event) {
+        const drafts = event.detail.draftValues;          // [{ Id, Project_Title__c, ... }]
+        try {
+            await Promise.all(drafts.map(d => updateRecord({ fields: { ...d } })));
+            this.draftValues = [];
+            this.toast('Saved', drafts.length + ' project(s) updated', 'success');
+            await refreshApex(this.wiredResult);          // reload the wired Apex list
+        } catch (error) {
+            this.toast('Save failed', reduceErrors(error).join(', '), 'error');
+        }
+    }
+
+    // Imperative Apex: DML on a button click
+    async handleClose() {
+        this.isLoading = true;
+        try {
+            const count = await closeProjects({ projectIds: this.selectedIds });
+            // Apex changed records: tell LDS so record pages and getRecord wires update
+            await notifyRecordUpdateAvailable(this.selectedIds.map(recordId => ({ recordId })));
+            await refreshApex(this.wiredResult);
+            this.toast('Closed', count + ' project(s) completed', 'success');
+        } catch (error) {
+            this.toast('Could not close projects', reduceErrors(error).join(', '), 'error');
+        } finally {
+            this.isLoading = false;
+        }
+    }
+
+    disconnectedCallback() {
+        clearTimeout(this.timer);
+    }
+
+    toast(title, message, variant) {
+        this.dispatchEvent(new ShowToastEvent({ title, message, variant }));
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="projectTable.html">
+<template>
+    <lightning-card title="Projects" icon-name="custom:custom63">
+        <lightning-button slot="actions" label="Mark complete" onclick={handleClose}
+            disabled={noneSelected}></lightning-button>
+        <div class="slds-p-horizontal_medium">
+            <lightning-input type="search" label="Search titles" onchange={handleSearch}></lightning-input>
+
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading projects"></lightning-spinner>
+            </template>
+            <template lwc:if={hasErrors}>
+                <template for:each={errors} for:item="e">
+                    <p key={e} class="slds-text-color_error">{e}</p>
+                </template>
+            </template>
+
+            <lightning-datatable
+                key-field="Id"
+                data={projects}
+                columns={columns}
+                draft-values={draftValues}
+                onsave={handleSave}
+                onrowselection={handleRowSelection}>
+            </lightning-datatable>
+        </div>
+    </lightning-card>
+</template>
+  </script>
+
+  <h3>5. Imperative Apex on load with async/await</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectSummary.js">
+import { LightningElement } from 'lwc';
+import getSummary from '@salesforce/apex/ProjectController.getSummary';
+import { reduceErrors } from 'c/ldsUtils';
+
+export default class ProjectSummary extends LightningElement {
+    summary;
+    error;
+
+    async connectedCallback() {
+        try {
+            this.summary = await getSummary();      // returns a Promise
+        } catch (e) {
+            this.error = reduceErrors(e).join(', ');
+        }
+    }
+
+    get budgetText() {
+        return this.summary?.budget == null ? '–'
+            : new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(this.summary.budget);
+    }
+}
+  </script>
+
+  <h3>6. GraphQL and related lists without Apex</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="openProjectsGraphql.js">
+import { LightningElement, wire } from 'lwc';
+import { gql, graphql } from 'lightning/uiGraphQLApi';
+
+export default class OpenProjectsGraphql extends LightningElement {
+    region = 'APAC';
+    projects = [];
+    errors;
+
+    @wire(graphql, {
+        query: gql`
+            query openProjects($region: Picklist) {
+                uiapi {
+                    query {
+                        Project__c(
+                            where: { Status__c: { eq: "In Progress" }, Region__c: { eq: $region } }
+                            orderBy: { Budget__c: { order: DESC } }
+                            first: 20
+                        ) {
+                            edges {
+                                node {
+                                    Id
+                                    Name { value }
+                                    Project_Title__c { value }
+                                    Budget__c { displayValue }
+                                    Owner { ... on User { Name { value } } }
+                                }
+                            }
+                        }
+                    }
+                }
+            }`,
+        variables: '$variables'
+    })
+    wiredProjects({ data, errors }) {
+        if (data) {
+            this.projects = data.uiapi.query.Project__c.edges.map(e => ({
+                id: e.node.Id,
+                name: e.node.Name.value,
+                title: e.node.Project_Title__c.value,
+                budget: e.node.Budget__c.displayValue,
+                owner: e.node.Owner?.Name?.value
+            }));
+        }
+        this.errors = errors;
+    }
+
+    // A getter keeps variables reactive
+    get variables() {
+        return { region: this.region };
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectExpenses.js (related list)">
+import { LightningElement, api, wire } from 'lwc';
+import { getRelatedListRecords } from 'lightning/uiRelatedListApi';
+
+export default class ProjectExpenses extends LightningElement {
+    @api recordId;
+    expenses = [];
+
+    @wire(getRelatedListRecords, {
+        parentRecordId: '$recordId',
+        relatedListId: 'Expenses__r',                    // child relationship name
+        fields: ['Expense__c.Id', 'Expense__c.Name', 'Expense__c.Amount__c'],
+        sortBy: ['-Expense__c.Amount__c']                // '-' for descending
+    })
+    wiredExpenses({ data }) {
+        if (data) {
+            this.expenses = data.records.map(r => ({
+                id: r.id,
+                name: r.fields.Name.value,
+                amount: r.fields.Amount__c.displayValue
+            }));
+        }
+    }
+}
+  </script>
+
+  <h3>7. A reusable error helper</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="ldsUtils.js (component with no template)">
+/**
+ * Turns LDS, UI API, Apex and JS errors into a list of readable messages.
+ * Based on the pattern from Salesforce's lwc-recipes.
+ */
+export function reduceErrors(errors) {
+    if (!Array.isArray(errors)) errors = [errors];
+    return errors
+        .filter(e => !!e)
+        .map(e => {
+            if (Array.isArray(e.body)) return e.body.map(b => b.message);          // UI API list
+            if (e.body?.output?.errors?.length) return e.body.output.errors.map(x => x.message);
+            if (e.body?.output?.fieldErrors) {
+                return Object.values(e.body.output.fieldErrors).flat().map(x => x.message);
+            }
+            if (typeof e.body?.message === 'string') return e.body.message;        // Apex
+            if (typeof e.message === 'string') return e.message;                   // JS error
+            return e.statusText;
+        })
+        .flat()
+        .filter(m => !!m);
+}
+// Folder c/ldsUtils needs ldsUtils.js and ldsUtils.js-meta.xml (isExposed false).
+// Import with: import { reduceErrors } from 'c/ldsUtils';
+  </script>
+</section>
+
+<!-- 09 -->
+<section id="bugs">
+  <div class="sechead"><span class="label">09 · Interview drill</span><h2>Spot the bug</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAllB" type="button">Show all answers</button>
+    <button class="btn" id="closeAllB" type="button">Hide all answers</button>
+  </div>
+  <div id="bugList"></div>
+</section>
+
+<!-- 10 -->
+<section id="lab">
+  <div class="sechead"><span class="label">10 · Hands-on (about 2 hours)</span><h2>Lab: a data-driven Project workspace</h2></div>
+  <ol class="steps">
+    <li><b>Record form.</b> Build <code>projectQuickEdit</code>, place it on the Project record page, and save an expense. Confirm the related list refreshes via RefreshEvent.</li>
+    <li><b>LDS panel.</b> Build <code>projectStatusPanel</code>. Click "Mark complete" and watch the standard highlights panel update too, without refreshing the page.</li>
+    <li><b>FLS check.</b> Log in as Ravi (no Budget access, Day 3) and see how the LDS panel handles the hidden field, compared with an Apex method without USER_MODE.</li>
+    <li><b>Controller.</b> Deploy <code>ProjectController</code> with a test class (Day 14) covering all three methods.</li>
+    <li><b>Error helper.</b> Create the <code>ldsUtils</code> module.</li>
+    <li><b>Table.</b> Build <code>projectTable</code> on an App page: search with debounce, inline edit Title and Budget, multi-select and close.</li>
+    <li><b>Refresh.</b> Remove <code>refreshApex</code> from <code>handleClose</code> and see the stale table. Remove <code>notifyRecordUpdateAvailable</code> and open a closed project in another tab of the console to see stale data.</li>
+    <li><b>Cacheable.</b> Add DML inside <code>getProjects</code> and read the error. Put it back.</li>
+    <li><b>GraphQL.</b> Build <code>openProjectsGraphql</code> with a region picker that changes <code>this.region</code>.</li>
+    <li><b>Related list.</b> Build <code>projectExpenses</code> and compare the amount of code with an Apex version.</li>
+  </ol>
+</section>
+
+<!-- 11 -->
+<section id="interview">
+  <div class="sechead"><span class="label">11 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 12 -->
+<section id="recap">
+  <div class="sechead"><span class="label">12 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Wiring an Apex method that isn't <code>cacheable=true</code>, or doing DML in a cacheable method.</li>
+    <li>Forgetting the <code>$</code> on reactive wire parameters.</li>
+    <li>Calling <code>refreshApex(this.projects)</code> with the data instead of the full wired result.</li>
+    <li>Mutating wired data directly.</li>
+    <li>Using Apex for a single-record read/update that LDS handles.</li>
+    <li>Apex controllers without <code>with sharing</code> and <code>USER_MODE</code>.</li>
+    <li>Not updating LDS after Apex DML (use notifyRecordUpdateAvailable).</li>
+    <li>Reading <code>error.body.message</code> for every error shape.</li>
+    <li>Parameter object keys that don't match Apex parameter names.</li>
+    <li>Firing a server call on every keystroke without debounce.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>Order of choice</b>Record forms → UI API adapters → GraphQL → wired Apex → imperative Apex.</div>
+    <div><b>LDS</b>Shared cache, security built in, no Apex; auto-updates every component on save.</div>
+    <div><b>Wire</b>@wire(adapter, { param: '$prop' }); runs on load and param change; read-only data.</div>
+    <div><b>Apex</b>static @AuraEnabled; cacheable=true for wire (no DML); imperative returns a Promise.</div>
+    <div><b>Refresh</b>refreshApex(fullResult); notifyRecordUpdateAvailable after Apex DML; RefreshEvent for the page.</div>
+    <div><b>Errors</b>reduceErrors helper; spinner, empty state, toast; try/catch/finally.</div>
+    <div><b>Datatable</b>key-field, columns, draft-values + onsave, row selection, infinite loading.</div>
+    <div><b>Security</b>LDS and GraphQL enforce access; Apex needs with sharing + USER_MODE.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 17)</span>
+    <p>LWC communication: custom events, parent-child patterns, Lightning Message Service, navigation, Jest tests, and where Aura and Visualforce still fit.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const p = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  p.appendChild(code); fig.append(cap, p); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+function wire(openId, closeId, host) {
+  document.getElementById(openId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+  document.getElementById(closeId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+}
+
+const BUGS = [
+ ["Easy", `<code>@wire(getProjects, { searchKey: 'searchKey' })</code> never updates when the user types.`,
+  `<p>Missing <b><code>$</code></b>: <code>'searchKey'</code> is a literal string. Use <code>'$searchKey'</code> to make it reactive.</p>`],
+ ["Easy", `Apex: <code>@AuraEnabled public static List&lt;Project__c&gt; getProjects()</code> used with <code>@wire</code>; the component errors.`,
+  `<p>Wired Apex must be <b><code>@AuraEnabled(cacheable=true)</code></b>.</p>`],
+ ["Easy", `<code>@AuraEnabled(cacheable=true) public static void save(Project__c p) { update p; }</code>`,
+  `<p><b>Cacheable methods can't do DML</b>. Remove cacheable and call it imperatively.</p>`],
+ ["Medium", `<code>@wire(getProjects) wired({ data }) { this.projects = data; }</code> … later <code>refreshApex(this.projects);</code> does nothing.`,
+  `<p>refreshApex needs the <b>whole provisioned value</b>. Store it: <code>wired(result) { this.wiredResult = result; ... }</code> and call <code>refreshApex(this.wiredResult)</code>.</p>`],
+ ["Medium", `<code>wired({ data }) { data.forEach(r =&gt; r.isLate = r.End_Date__c &lt; today); }</code> throws an error.`,
+  `<p>Wired data is <b>read-only</b>. Create new objects: <code>this.rows = data.map(r =&gt; ({ ...r, isLate: ... }));</code></p>`],
+ ["Medium", `<code>closeProjects({ ids: this.selectedIds })</code> but the Apex parameter is <code>List&lt;Id&gt; projectIds</code>; Apex receives null.`,
+  `<p>Parameter <b>keys must match</b> the Apex parameter names: <code>closeProjects({ projectIds: this.selectedIds })</code>.</p>`],
+ ["Medium", `After an imperative Apex update, the record page's highlights panel still shows the old Status.`,
+  `<p>LDS doesn't know Apex changed the record. Call <b><code>notifyRecordUpdateAvailable([{ recordId }])</code></b> after the Apex call (or use updateRecord instead of Apex).</p>`],
+ ["Hard", `A search box calls imperative Apex in <code>onchange</code>, and users with slow networks see results for an older term overwrite newer ones.`,
+  `<p>Every keystroke fires a request and responses can arrive <b>out of order</b>. Debounce input, and either use a reactive wire (which discards stale results) or track the latest request and ignore older responses.</p>`],
+ ["Hard", `An <code>@AuraEnabled</code> method queries Budget__c without USER_MODE; interns see budgets in the custom table but not on the record page.`,
+  `<p>Apex runs in <b>system mode</b> and ignores FLS. Add <code>WITH USER_MODE</code> (or stripInaccessible) and <code>with sharing</code>; record pages use LDS, which enforces FLS (Day 3).</p>`]
+];
+wire('openAllB', 'closeAllB', renderQA('bugList', BUGS, 'b'));
+
+const QA = [
+ ["Basic","What is Lightning Data Service?",
+  `<p>The client-side data layer built on the UI API that LWC record forms and uiRecordApi adapters use. It caches records shared across components, keeps them in sync after updates, enforces CRUD, FLS and sharing, and needs no Apex for single-record operations.</p>`],
+ ["Basic","lightning-record-form vs record-edit-form vs record-view-form?",
+  `<p>record-form builds a whole view/edit form from a layout or field list with minimal code. record-view-form with output-field gives a custom read-only layout. record-edit-form with input-field gives a custom editable layout and lets you intercept submit, success and error. All use LDS.</p>`],
+ ["Basic","How do you call Apex from LWC?",
+  `<p>Import the method: <code>import getProjects from '@salesforce/apex/ProjectController.getProjects'</code>. Either wire it (<code>@wire(getProjects, { param: '$value' })</code>, requires cacheable=true) or call it imperatively (<code>getProjects({ param }).then(...)</code> or await), which returns a Promise.</p>`],
+ ["Basic","Why does a wired Apex method need cacheable=true?",
+  `<p>The wire service caches results on the client and may serve them without calling the server, so the method must be read-only and side-effect free. cacheable=true declares that, and Salesforce blocks DML in such methods.</p>`],
+ ["Intermediate","Wire vs imperative Apex: how do you choose?",
+  `<p>Wire for reading data that depends on component state, reacting automatically to parameter changes with client caching. Imperative for DML, callouts, actions triggered by the user, chained calls, or when you need fresh data or control over timing.</p>`],
+ ["Intermediate","What does the $ in wire parameters do?",
+  `<p>It makes the parameter reactive: <code>'$recordId'</code> refers to the component's recordId property, and the wire re-runs whenever it changes. The wire doesn't run while any reactive parameter is undefined.</p>`],
+ ["Intermediate","How do you refresh wired data after a change?",
+  `<p>For wired Apex, call <code>refreshApex()</code> with the full value provisioned by the wire. If Apex changed records shown by LDS, call <code>notifyRecordUpdateAvailable</code> with their Ids. If you used updateRecord or record forms, LDS refreshes automatically. RefreshEvent refreshes standard components on the page.</p>`],
+ ["Intermediate","Why can't you modify data from @wire?",
+  `<p>Wired data is shared through the cache and frozen to keep every consumer consistent. To add display properties or change values, create a copy with spread or map, or clone it.</p>`],
+ ["Intermediate","How do you handle errors from LDS and Apex?",
+  `<p>Use a helper like reduceErrors that handles the different error shapes (Apex body.message, UI API body arrays, output.errors and fieldErrors). Show messages inline or in a toast, wrap imperative calls in try/catch/finally, and throw AuraHandledException in Apex for readable messages.</p>`],
+ ["Advanced","When would you use the GraphQL wire adapter?",
+  `<p>When you need lists with filters, sorting, paging, parent fields or several objects in one request, without writing Apex. It runs on the UI API, so it respects security and uses LDS caching. Apex is still needed for aggregates beyond its support, complex logic, DML or callouts.</p>`],
+ ["Advanced","How does lightning-datatable inline editing work?",
+  `<p>Mark columns <code>editable: true</code>. Edits collect in draft-values; the save event gives <code>event.detail.draftValues</code> as rows with Id and changed fields. Save them with updateRecord (or an Apex method), clear draftValues, and refresh the data. key-field (usually Id) is required.</p>`],
+ ["Advanced","How do you avoid exposing data users shouldn't see in a custom LWC?",
+  `<p>Prefer LDS and GraphQL, which enforce CRUD, FLS and sharing. For Apex, use with sharing, WITH USER_MODE or stripInaccessible, and AccessLevel.USER_MODE for DML. Hiding fields in the UI isn't security; the server must enforce it.</p>`],
+ ["Scenario","A record page needs a panel showing the project and its 5 largest expenses, and a button to approve all. Design it.",
+  `<p>getRecord for the project fields; getRelatedListRecords (or GraphQL) for expenses sorted by amount, limited to 5; an imperative Apex method <code>approveExpenses(projectId)</code> with user mode DML for the button. After it succeeds, refresh the related list wire and call notifyRecordUpdateAvailable for the project if roll-ups changed, then show a toast.</p>`]
+];
+wire('openAll', 'closeAll', renderQA('qa', QA, 'q'));
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

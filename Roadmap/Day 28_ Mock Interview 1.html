@@ -1,0 +1,661 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 28: Mock Interview 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<style>
+p code,li code,td code,.a code,summary code{overflow-wrap:anywhere;word-break:break-word}
+details.qa summary{grid-template-columns:auto minmax(0,1fr) auto}
+details.qa summary>span:nth-child(2){overflow-wrap:anywhere}
+.runner{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.runner .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.runner .clock{font:700 1.6rem var(--f-mono);color:var(--ink)}
+.runner .clock.low{color:var(--warn)}
+.runner .sec{font:600 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 10px;border-radius:999px;background:var(--q-soft);color:var(--q)}
+.runner .progress{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin:6px 0 14px}
+.runner .progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.runner .qtext{font:600 1.15rem/1.45 var(--f-body);color:var(--ink);margin:6px 0 10px}
+.runner .qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font:500 .82rem var(--f-mono)}
+.runner .answer{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.runner .answer[hidden]{display:none}
+.runner .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.rate{font:600 .82rem var(--f-body);padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.rate[aria-pressed="true"].good{background:var(--tip);border-color:var(--tip);color:#fff}
+.rate[aria-pressed="true"].shaky{background:var(--accent);border-color:var(--accent);color:#fff}
+.rate[aria-pressed="true"].gap{background:var(--warn);border-color:var(--warn);color:#fff}
+.runner .idle{color:var(--muted)}
+.gaps{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.gaps ul{margin:6px 0;padding-left:20px}
+.gaps .empty{color:var(--muted)}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.score div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.score b{display:block;font:700 1.4rem var(--f-mono)}
+.flash{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:10px 0}
+.flash button{text-align:left;font:500 .9rem/1.4 var(--f-body);padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:72px}
+.flash button .back{display:none;color:var(--accent);font-weight:700}
+.flash button.on .front{display:none}
+.flash button.on .back{display:block}
+.prompt-box{width:100%;min-height:150px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:400 .85rem/1.5 var(--f-mono);box-sizing:border-box}
+</style>
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 28 contents</span>
+  <a href="#plan"><span>01</span>The mock format</a>
+  <a href="#intro"><span>02</span>Tell me about yourself</a>
+  <a href="#mock"><span>03</span>Run the mock</a>
+  <a href="#gapsec"><span>04</span>Your gap list</a>
+  <a href="#memorise"><span>05</span>Order of execution &amp; limits</a>
+  <a href="#sharing"><span>06</span>Sharing for non-technical people</a>
+  <a href="#withclaude"><span>07</span>Run it with Claude</a>
+  <a href="#bank"><span>08</span>Full question bank</a>
+  <a href="#recap"><span>09</span>Recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 4 · Advanced, DevOps &amp; interview mode</span>
+  <h1>Day 28: Mock interview 1 — Admin + Apex</h1>
+  <p class="lede">Today you rehearse under interview conditions: a 60-minute mock with 20 minutes of admin questions, 30 minutes of Apex and 10 minutes of scenarios, answered out loud and recorded. The mock runner below picks a fresh set of questions each time, times you, and builds a gap list from your self-ratings, linked to the day you should revisit. You also lock in the order of execution and governor limits, and the two openers every interviewer asks.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You've done a full, timed, recorded mock and have a written gap list.</div>
+    <div><b>You can deliver</b>A 90-second "tell me about yourself" and a plain-language sharing explanation.</div>
+    <div><b>You can recite</b>The order of execution and the key governor limits without notes.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="plan">
+  <div class="sechead"><span class="label">01 · Format</span><h2>The mock format and how to score it</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Block</th><th>Time</th><th>Questions</th><th>Covers</th></tr></thead>
+    <tbody>
+      <tr><td>Warm-up</td><td class="n">2 min</td><td class="n">1</td><td>Tell me about yourself (90 seconds)</td></tr>
+      <tr><td>Admin</td><td class="n">20 min</td><td class="n">8</td><td>Data model, security and sharing, flows, reports, Sales/Service Cloud (Days 1–7)</td></tr>
+      <tr><td>Apex</td><td class="n">30 min</td><td class="n">10</td><td>Language, SOQL, DML and limits, triggers, async, testing, security (Days 8–14, 20)</td></tr>
+      <tr><td>Scenarios</td><td class="n">10 min</td><td class="n">3</td><td>Design and troubleshooting (Day 26)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Rate each answer</th><th>Meaning</th><th>Goes to the gap list?</th></tr></thead>
+    <tbody>
+      <tr><td><b>Confident</b></td><td>Correct, structured, with an example, within time</td><td>No</td></tr>
+      <tr><td><b>Shaky</b></td><td>Mostly right but hesitant, missing a key point, or too long</td><td>Yes: review</td></tr>
+      <tr><td><b>Gap</b></td><td>Wrong, blank, or guessed</td><td>Yes: relearn</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout tip"><span class="label">Make it realistic</span>
+    <p>Answer <b>out loud</b>, record your screen and voice (phone, Zoom, or OBS), don't look at notes, and reveal the model answer only after you've finished speaking. Watch the recording for hesitations, filler words and answers over two minutes.</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="intro">
+  <div class="sechead"><span class="label">02 · Opener</span><h2>"Tell me about yourself" in 90 seconds</h2></div>
+  <div class="flow"><span>Present (30 s): role, experience, focus</span><i>▸</i><span>Proof (40 s): 1–2 projects with results</span><i>▸</i><span class="end">Future (20 s): why this role</span></div>
+  <script type="text/plain" class="code" data-lang="plaintext" data-title="Template: fill in your own details and practise until it's natural">
+PRESENT
+"I'm a Salesforce developer at Cloudanalogy with [X] years of experience across admin
+configuration and development: Apex, triggers, async processing, LWC and integrations.
+Most recently I've been working on [type of projects / clouds / clients]."
+
+PROOF (pick one or two, with a number)
+"For example, I [built / redesigned] [feature] for [client or team]. The challenge was
+[problem: limits, volume, integration, user adoption]. I [what you did: e.g. moved the logic
+into a bulk-safe trigger framework, added a Queueable integration with retries, built an LWC
+that replaced three screens]. As a result, [measurable outcome: time saved, errors reduced,
+records processed, users onboarded]."
+
+"I've also been sharpening my skills by building an end-to-end Project Tracker app:
+an LWC, an Apex controller with an exchange-rate callout through a Named Credential,
+a trigger framework and full test coverage. It's on my GitHub."
+
+FUTURE
+"I'm looking for a role where I can work on [larger-scale / product / integration-heavy /
+OmniStudio / Agentforce] projects, and [company]'s work on [something specific from the JD]
+is exactly that."
+  </script>
+  <ul>
+    <li>Don't recite your CV; pick the parts that match the job description.</li>
+    <li>End by handing the conversation back, so the interviewer can follow up on your example.</li>
+    <li>Time it: 80–100 seconds. Under 60 seems thin; over two minutes loses attention.</li>
+  </ul>
+</section>
+
+<!-- 03 -->
+<section id="mock">
+  <div class="sechead"><span class="label">03 · Practice</span><h2>Run the 60-minute mock</h2></div>
+  <div class="runner" id="runner" aria-live="polite">
+    <div class="bar">
+      <div><span class="sec" id="secLabel">Ready</span></div>
+      <div class="clock" id="clock">60:00</div>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+    <div id="stage">
+      <p class="idle">Press <b>Start new mock</b> to get 1 warm-up, 8 admin, 10 Apex and 3 scenario questions picked at random from the bank. The clock runs for 60 minutes; move on when a question's suggested time is up.</p>
+    </div>
+    <div class="row">
+      <button class="btn" id="startBtn" type="button">Start new mock</button>
+      <button class="btn" id="pauseBtn" type="button" disabled>Pause</button>
+      <button class="btn" id="prevBtn" type="button" disabled>Previous</button>
+      <button class="btn" id="nextBtn" type="button" disabled>Next</button>
+    </div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="gapsec">
+  <div class="sechead"><span class="label">04 · Follow-up</span><h2>Your gap list</h2></div>
+  <div class="score" id="scoreBoxes">
+    <div><b id="nGood">0</b>Confident</div>
+    <div><b id="nShaky">0</b>Shaky</div>
+    <div><b id="nGap">0</b>Gap</div>
+  </div>
+  <div class="gaps" id="gapList"><p class="empty">Rate questions during the mock and they'll appear here, grouped by the day to revisit.</p></div>
+  <div class="row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+    <button class="btn" id="copyGaps" type="button">Copy gap list</button>
+    <button class="btn" id="clearGaps" type="button">Clear ratings</button>
+  </div>
+  <ol class="steps" style="margin-top:14px">
+    <li>For every <b>Gap</b>: reopen that day's page, reread the section, then answer the question out loud again.</li>
+    <li>For every <b>Shaky</b>: write a 3–4 sentence answer from memory, then compare with the model answer.</li>
+    <li>Re-run the mock tomorrow or the day after; the set is random, so you'll meet new questions too.</li>
+  </ol>
+</section>
+
+<!-- 05 -->
+<section id="memorise">
+  <div class="sechead"><span class="label">05 · Memorise</span><h2>Order of execution and governor limits</h2></div>
+  <p>Say each step before flipping the card. Repeat until you can go through all of them without a miss.</p>
+  <h3>Order of execution (save of one record)</h3>
+  <div class="flash" id="ooe"></div>
+  <h3>Governor limits (per transaction: synchronous / asynchronous)</h3>
+  <div class="flash" id="limits"></div>
+  <p class="explain">After-save behaviour to remember: workflow field updates re-fire update triggers once; roll-up summaries make the parent go through its own save; emails and async jobs only start after commit. Exact positions of some legacy automations vary by release, so state the main sequence confidently and mention you'd check the current documentation for edge cases.</p>
+</section>
+
+<!-- 06 -->
+<section id="sharing">
+  <div class="sechead"><span class="label">06 · Opener</span><h2>Explain the sharing model to a non-technical person</h2></div>
+  <div class="callout say"><span class="label">A 60-second answer using an office building</span>
+    <p>"Think of Salesforce as an office building where every record is a document in a room.</p>
+    <p><b>Profiles and permission sets</b> are your badge: they decide which floors (objects) you can enter and what you can do there: read, create, edit, delete. <b>Field-level security</b> is like blacked-out lines: you can see the document but not the salary figure.</p>
+    <p>Then, which documents you can open on that floor: the <b>organisation-wide default</b> is the building's default door policy. 'Private' means you only see your own documents. The <b>role hierarchy</b> means managers can see everything their team can see. <b>Sharing rules</b> hand a key to a whole group, like 'the APAC team can read all APAC projects'. <b>Manual sharing</b> or <b>teams</b> is lending your key to one colleague.</p>
+    <p>The rule of thumb: start locked down, then open access only where the business needs it."</p>
+  </div>
+  <ul>
+    <li>Keep it jargon-light; name the Salesforce term after the analogy.</li>
+    <li>Be ready for the follow-up: "Can sharing take access away?" No: sharing only opens access; to restrict within an open default, use restriction rules or a stricter default.</li>
+  </ul>
+</section>
+
+<!-- 07 -->
+<section id="withclaude">
+  <div class="sechead"><span class="label">07 · Lab option</span><h2>Run the mock with Claude</h2></div>
+  <p>Copy this into a new chat with Claude for an interactive interviewer who asks follow-ups and scores you at the end.</p>
+  <textarea class="prompt-box" id="claudePrompt" readonly aria-label="Prompt for a mock interview with Claude">Act as a senior Salesforce technical interviewer. Run a 60-minute mock interview for a Salesforce Developer role.
+
+Format:
+- 1 warm-up: "Tell me about yourself"
+- 8 admin questions (data model, security and sharing, flows, reports, Sales/Service Cloud)
+- 10 Apex questions (collections, SOQL, DML and governor limits, triggers, async Apex, testing, sharing and security)
+- 3 scenario questions (design and troubleshooting)
+
+Rules:
+- Ask ONE question at a time and wait for my answer.
+- After each answer, ask at most one realistic follow-up if my answer was incomplete, then give a score from 0 to 3 and one sentence of feedback.
+- Increase difficulty if I answer well; don't give away answers before I reply.
+- At the end, give a summary table: question, score, what was missing, and the topic I should revise.
+Start with the warm-up question.</textarea>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="copyPrompt" type="button">Copy prompt</button></div>
+</section>
+
+<!-- 08 -->
+<section id="bank">
+  <div class="sechead"><span class="label">08 · Review</span><h2>Full question bank with model answers</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 09 -->
+<section id="recap">
+  <div class="sechead"><span class="label">09 · Before you close the day</span><h2>Recap</h2></div>
+  <div class="recap">
+    <div><b>Mock</b>60 minutes: 20 admin, 30 Apex, 10 scenarios; out loud, recorded, no notes.</div>
+    <div><b>Self-rating</b>Confident / Shaky / Gap; gaps go back to the day's page.</div>
+    <div><b>Intro</b>Present → proof with a number → future; 90 seconds.</div>
+    <div><b>Sharing analogy</b>Badge (profile/perm sets) → door policy (OWD) → managers (roles) → keys (sharing rules, manual).</div>
+    <div><b>Order of execution</b>Before-save flows → before triggers → validation → duplicates → save → after triggers → … → after-save flows → roll-ups → commit.</div>
+    <div><b>Limits</b>100 SOQL, 150 DML, 50k rows, 10k DML rows, 10 s CPU, 6 MB heap, 100 callouts.</div>
+    <div><b>Answer style</b>Direct answer first, then an example, then a trade-off; stop at two minutes.</div>
+    <div><b>Next</b>Fix the gap list before Day 29.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 29)</span>
+    <p>Mock interview 2: LWC, integration, security and DevOps, plus three STAR stories and your resume walkthrough.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '').replace(/<\\\/script>/g, '</' + 'script>');
+  const lines = src.split('\n');
+  const indent = Math.min(...lines.filter(l => l.trim()).map(l => l.match(/^ */)[0].length));
+  const clean = lines.map(l => l.slice(indent)).join('\n');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const p = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = clean;
+  p.appendChild(code); fig.append(cap, p); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => copyText(clean, b));
+});
+
+function copyText(text, btn) {
+  const done = () => { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = o, 1500); };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallback());
+  } else fallback();
+  function fallback() {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { btn.textContent = 'Press Ctrl+C'; }
+    ta.remove();
+  }
+}
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+
+/* ---------- Question bank: [id, section, day, minutes, question, answer] ---------- */
+const DAY = {1:'Platform & objects',2:'Relationships, formulas & validation',3:'Object & field security',4:'Record sharing',5:'Flows',6:'Order of execution, data & reports',7:'Sales & Service Cloud',8:'Apex fundamentals',9:'SOQL & SOSL',10:'DML, transactions & limits',11:'Triggers & frameworks',12:'Future & Queueable',13:'Batch & Schedulable',14:'Apex testing',18:'Callouts & APIs',20:'Secure Apex & LWC',22:'Large data volumes',23:'Design patterns',26:'Scenario questions'};
+
+const Q = [
+ ["w1","Warm-up",0,2,"Tell me about yourself.",
+  `<p>Present (role, years, focus) → proof (one or two projects with a measurable result) → future (why this role). 80–100 seconds; match the job description. Use the template in section 02.</p>`],
+
+ ["a1","Admin",3,2.5,"Profiles vs permission sets vs permission set groups?",
+  `<p>Every user has exactly one profile (baseline: login hours, IP ranges, default apps and record types, plus permissions). Permission sets add permissions on top, and a user can have many. Permission set groups bundle permission sets by job role and can mute permissions. Best practice: a minimal profile and access granted through permission sets/groups.</p>`],
+ ["a2","Admin",4,2.5,"Explain OWD, role hierarchy, sharing rules and manual sharing.",
+  `<p>OWD sets the default record access (Private, Public Read Only, Public Read/Write). The role hierarchy opens access upward: managers see their subordinates' records (if "Grant Access Using Hierarchies" is on). Sharing rules open access to groups or roles based on owner or criteria. Manual sharing and teams share individual records. Sharing only ever adds access; start restrictive and open up.</p>`],
+ ["a3","Admin",2,2.5,"Lookup vs master-detail relationship?",
+  `<p>Master-detail: the child can't exist without the parent, deletes cascade, the child inherits sharing and owner from the parent, and the parent can have roll-up summary fields (max 2 master-details per object). Lookup: loosely coupled, optional (unless required), child has its own owner and sharing, no native roll-ups. You can convert lookup to master-detail when every child has a parent.</p>`],
+ ["a4","Admin",2,2.5,"Write a validation rule example and say how you'd bypass it for an integration user.",
+  `<p>Example: <code>AND(ISPICKVAL(StageName, "Closed Won"), ISBLANK(Amount))</code> with the error on Amount. Bypass: add <code>NOT($Permission.Bypass_Validation)</code> using a custom permission assigned through a permission set (or a hierarchy custom setting <code>$Setup.Automation_Settings__c.Bypass_Validation__c</code>). Never hardcode user Ids or profile names.</p>`],
+ ["a5","Admin",5,2.5,"Before-save vs after-save record-triggered flows?",
+  `<p>Before-save ("fast field updates") changes fields on the triggering record before it's saved, with no extra DML, so it's much faster; it can't create related records. After-save runs after the record is saved, has the Id, and can create/update related records, send notifications, call subflows and run asynchronous paths. Use before-save for same-record updates.</p>`],
+ ["a6","Admin",2,2.5,"How do you model a many-to-many relationship?",
+  `<p>A junction object with two master-detail relationships (e.g. Project_Assignment__c between Project and Employee). The first master-detail is the primary (controls look and owner); the junction gets sharing from both parents (it needs read access to both) and roll-ups can go to both parents.</p>`],
+ ["a7","Admin",2,2.5,"What are the limitations of roll-up summary fields?",
+  `<p>Only on the master side of a master-detail; COUNT, SUM, MIN, MAX; filter criteria can't use some field types (e.g. cross-object formulas or long text); a limited number per object (25 by default); recalculation can lock the parent during bulk loads. For lookups, use a flow, Apex or DLRS.</p>`],
+ ["a8","Admin",1,2.5,"Record types vs page layouts vs Lightning record pages?",
+  `<p>Record types give different business processes: picklist values, sales/support process and the page layout assignment per profile. Page layouts control fields, sections and related lists. Lightning record pages (App Builder) control the overall page composition, components and dynamic forms/visibility, assigned by app, record type and profile.</p>`],
+ ["a9","Admin",3,2.5,"Field-level security vs making a field read-only on the page layout?",
+  `<p>FLS is real security: it hides or locks the field everywhere (UI, reports, API, list views, search). Page layout settings only affect that layout in the UI; the field is still reachable through the API, reports or another layout. Always use FLS for sensitive data.</p>`],
+ ["a10","Admin",6,2.5,"Data Import Wizard vs Data Loader?",
+  `<p>Import Wizard: browser-based, up to 50,000 records, common standard objects and custom objects, duplicate matching, no export or delete. Data Loader: desktop/CLI, up to 5 million records (Bulk API), all objects, insert/update/upsert/delete/hard delete/export, can be scheduled from the command line. Use upsert with External IDs to avoid duplicates.</p>`],
+ ["a11","Admin",6,2.5,"Report formats and custom report types?",
+  `<p>Tabular (simple list), Summary (grouped rows, subtotals, charts), Matrix (rows and columns), Joined (several report blocks). Custom report types define the primary object and related objects with "with" or "with or without" relationships, and which fields are available; needed when standard types don't cover the relationship (e.g. Projects with or without Expenses).</p>`],
+ ["a12","Admin",7,2.5,"Walk through lead conversion and the opportunity lifecycle.",
+  `<p>Converting a qualified Lead creates an Account, a Contact and optionally an Opportunity (or links to existing ones); custom fields map through lead field mapping. The Opportunity moves through stages (each with a probability and forecast category) defined by the sales process for its record type; products come from a price book; Closed Won/Lost ends it; forecasting rolls up by forecast category.</p>`],
+ ["a13","Admin",7,2.5,"How are Cases routed and managed?",
+  `<p>Case creation via Email-to-Case, Web-to-Case, phone or chat; assignment rules route to users or queues; Omni-Channel pushes work to available agents by capacity and skills; escalation rules escalate overdue cases; entitlements and milestones track SLAs; auto-response rules send acknowledgements; Knowledge helps agents answer.</p>`],
+ ["a14","Admin",4,2.5,"Queues vs public groups?",
+  `<p>Queues own records waiting for someone to take them (Leads, Cases, custom objects); members can see and claim them. Public groups are sets of users, roles or other groups used for sharing rules, manual sharing and list view visibility; they don't own records.</p>`],
+ ["a15","Admin",2,2.5,"Formula field vs roll-up vs flow to calculate a value?",
+  `<p>Formula: calculated on read, always current, no storage, can reference parent fields but not children; can't be indexed if non-deterministic. Roll-up summary: aggregates children in master-detail. Flow/Apex: store a calculated value when you need children over a lookup, history, filtering/indexing, or logic formulas can't express; but it must be kept in sync.</p>`],
+ ["a16","Admin",5,2.5,"How do you debug a flow that fails in production?",
+  `<p>Read the flow error email (shows the failing element and values), open the failed interview in Setup → Paused and Failed Flow Interviews, reproduce in a sandbox with Debug (run as the user, with rollback), check the user's access and null values, and add fault paths that log errors and show friendly messages.</p>`],
+
+ ["p1","Apex",10,3,"List the key governor limits and explain why they exist.",
+  `<p>Per transaction (sync/async): 100/200 SOQL queries, 50,000 query rows, 150 DML statements, 10,000 DML rows, 10 s/60 s CPU, 6/12 MB heap, 100 callouts (120 s total), 50 future calls, 50 Queueables from sync. They exist because Salesforce is multitenant: no single org's code may monopolise shared resources. Design with bulk patterns and async processing.</p>`],
+ ["p2","Apex",6,3,"Walk through the order of execution.",
+  `<p>Load the record and new values (with system validation for UI saves) → before-save flows → before triggers → system and custom validation rules → duplicate rules → save (not committed) → after triggers → assignment and auto-response rules → workflow (field updates re-fire update triggers once) → escalation rules → processes and after-save flows → entitlements → roll-up summaries (parent goes through its own save) → criteria-based sharing → commit → post-commit work (emails, async jobs).</p>`],
+ ["p3","Apex",11,3,"Trigger context variables and before vs after triggers?",
+  `<p><code>Trigger.new</code>/<code>newMap</code>, <code>Trigger.old</code>/<code>oldMap</code>, <code>isInsert/isUpdate/isDelete/isUndelete</code>, <code>isBefore/isAfter</code>, <code>operationType</code>, <code>size</code>. Before: validate and change fields on the same records (no DML needed); Ids don't exist yet on insert. After: records have Ids and are read-only; create or update related records. <code>Trigger.new</code> isn't available in delete triggers.</p>`],
+ ["p4","Apex",11,3,"What is bulkification? Give an example.",
+  `<p>Writing code that handles up to 200 records per trigger chunk with a constant number of queries and DML: collect Ids in a loop, query once into a Map, process in memory, and DML once. Example: to set each Contact's region from its Account, gather AccountIds, query accounts once into a Map, then loop contacts and read from the map.</p>`],
+ ["p5","Apex",12,3,"Future vs Queueable vs Batch vs Schedulable?",
+  `<p>@future: simple fire-and-forget, primitive parameters, no chaining or job Id. Queueable: complex parameters, job Id, chaining, finalizers, callouts with Database.AllowsCallouts. Batch: processes up to 50 million records in chunks (default 200) with start/execute/finish. Schedulable: runs a class on a cron schedule, often to start a batch.</p>`],
+ ["p6","Apex",9,3,"SOQL vs SOSL, and relationship queries?",
+  `<p>SOQL queries one object (plus related) with precise filters and returns records; SOSL searches text across multiple objects using the search index, good for "find this word anywhere". Child-to-parent: <code>SELECT Account.Name FROM Contact</code>; parent-to-child subquery: <code>SELECT Name, (SELECT LastName FROM Contacts) FROM Account</code>; custom relationships use <code>__r</code>.</p>`],
+ ["p7","Apex",10,3,"insert vs Database.insert, and savepoints?",
+  `<p><code>insert</code> is all-or-nothing and throws on the first error. <code>Database.insert(records, false)</code> allows partial success and returns SaveResults to inspect per record. <code>Database.setSavepoint()</code> and <code>Database.rollback(sp)</code> undo DML back to a point within the transaction (useful when a later step fails).</p>`],
+ ["p8","Apex",10,3,"What is a mixed DML error and how do you fix it?",
+  `<p>DML on setup objects (User, Group, PermissionSetAssignment) and non-setup objects (Account) in the same transaction isn't allowed. Fix: do the setup DML in a separate transaction with @future or Queueable; in tests, separate them with <code>System.runAs</code>.</p>`],
+ ["p9","Apex",14,3,"What makes a good Apex test class?",
+  `<p>Own test data (factory, @testSetup, no SeeAllData), <code>Test.startTest/stopTest</code> to reset limits and run async work, real assertions on outcomes, positive, negative, bulk (200) and permission (runAs) cases, mocks for callouts (HttpCalloutMock). 75% org coverage is the minimum for deployment, but quality of assertions matters more.</p>`],
+ ["p10","Apex",20,3,"with sharing, without sharing, inherited sharing?",
+  `<p>with sharing enforces the running user's record access; without sharing ignores it; inherited sharing uses the caller's mode and defaults to with sharing as an entry point. A class with no keyword also uses the caller's mode but runs without sharing as an entry point. None of these enforce CRUD/FLS.</p>`],
+ ["p11","Apex",20,3,"WITH USER_MODE vs WITH SECURITY_ENFORCED?",
+  `<p>USER_MODE enforces CRUD, FLS in all clauses and record sharing, reports all inaccessible fields, and has DML equivalents (<code>insert as user</code>). SECURITY_ENFORCED only checks read access on SELECT and FROM fields, throws on the first, and doesn't enforce sharing. Prefer USER_MODE.</p>`],
+ ["p12","Apex",11,3,"How do you prevent trigger recursion?",
+  `<p>Act only on real changes (compare with oldMap), set fields in before triggers instead of updating records in after triggers, and use a static <code>Set&lt;Id&gt;</code> of processed records. A static Boolean is risky because it skips later 200-record chunks in the same transaction.</p>`],
+ ["p13","Apex",8,3,"List vs Set vs Map: when do you use each?",
+  `<p>List: ordered, allows duplicates, index access, DML input. Set: unique values, fast contains(), ideal for collecting Ids for a query filter. Map: key → value lookups, e.g. <code>new Map&lt;Id, Account&gt;(queryResult)</code> to look up parents by Id in O(1) instead of nested loops.</p>`],
+ ["p14","Apex",8,3,"How do you handle exceptions in Apex?",
+  `<p>try/catch/finally, catching specific exceptions (DmlException, QueryException, CalloutException) before generic Exception; custom exceptions extend Exception; don't swallow errors silently: log them (Error_Log__c via platform event) and show friendly messages (addError on records, AuraHandledException for LWC). Some errors (limit exceptions) can't be caught.</p>`],
+ ["p15","Apex",13,3,"Explain Batch Apex details: scope, Stateful, QueryLocator vs Iterable.",
+  `<p>Default scope 200, max 2,000; each execute is a separate transaction with fresh limits. Database.Stateful keeps instance variables between chunks (counters, errors). QueryLocator handles up to 50 million records from one SOQL query; an Iterable allows custom sources but is limited by normal query limits. Five batch jobs can run at once; more wait in the flex queue.</p>`],
+ ["p16","Apex",12,3,"Why can't you make a callout from a trigger, and what is 'uncommitted work pending'?",
+  `<p>Synchronous callouts would hold database locks while waiting for an external system, so triggers must call out asynchronously (Queueable with AllowsCallouts, @future(callout=true)). "Uncommitted work pending" appears when you call out after DML in the same transaction: do callouts first, or move them to async.</p>`],
+ ["p17","Apex",22,3,"What is a selective query and the non-selective query error?",
+  `<p>A query whose filter on an indexed field returns fewer rows than the threshold (standard index: under 30% of the first million plus 15% beyond, max 1M; custom: 10%/5%, max 333,333). In triggers on objects over 200,000 rows, non-selective queries throw "Non-selective query against large object type". Fix the filter: indexed fields, positive operators, no leading wildcards, Ids from Trigger.new.</p>`],
+ ["p18","Apex",23,3,"What trigger framework or design pattern do you use?",
+  `<p>One trigger per object delegating to a handler (switch on operationType), with a bypass mechanism, recursion control and logic in service/domain classes; queries in selectors. Explain one real benefit: rules reused by triggers, batches and LWC controllers, and unit tests that stub the selector.</p>`],
+
+ ["s1","Scenario",26,3.5,"A batch hits UNABLE_TO_LOCK_ROW. What do you do?",
+  `<p>Find what competes for the same records (other jobs, integrations, users) and reschedule; order the batch query by parent Id and reduce the scope size; use partial-success DML and retry locked rows later; look for data skew and automations that update the parent on each child change. Monitor failures after the change.</p>`],
+ ["s2","Scenario",26,3.5,"Design a nightly sync from an ERP.",
+  `<p>Clarify volume and latency. Middleware with Bulk API 2.0 upserts on External IDs, only deltas since the last successful run, parents before children sorted by parent, integration user with automation bypass and no role, post-load batch for derived fields, a run record with counts and failed-row reprocessing, alerts, and outbound changes via SystemModstamp queries or CDC.</p>`],
+ ["s3","Scenario",26,3.5,"Give a team read access to some records without changing OWD.",
+  `<p>Public group with the team members, criteria-based (or owner-based) sharing rule granting Read Only to that group; OWD stays Private. If logic is too complex for criteria, Apex managed sharing with a custom sharing reason. Avoid View All permission. Verify via Sharing Hierarchy and by logging in as a member.</p>`],
+ ["s4","Scenario",26,3.5,"Roll-up total on a lookup relationship.",
+  `<p>Prefer master-detail with a roll-up summary if the data model allows. Otherwise a bulk after insert/update/delete/undelete trigger collecting old and new parent Ids, one aggregate query, updating only changed parents; recalculate instead of incrementing; FOR UPDATE or async for busy parents; DLRS or a flow are declarative alternatives at small scale.</p>`],
+ ["s5","Scenario",26,3.5,"Prevent duplicate Contacts from UI and imports.",
+  `<p>Matching and Duplicate Rules for UI and forms; a unique dedupe key field (normalised email) set in a before trigger for imports and concurrency; check duplicates within the same batch; clean existing data; imports upsert on the key.</p>`],
+ ["s6","Scenario",26,3.5,"When an Opportunity reaches Negotiation, create three tasks: flow or trigger?",
+  `<p>A record-triggered after-save flow with an entry condition on the stage change, if admins maintain it and logic is simple. An Apex trigger handler if the object's automation is already in code, rules are complex, or volume is high. Either way: act only on the change, bulk-safe, and test with 200 records.</p>`]
+];
+
+/* ---------- Mock runner ---------- */
+const SECTIONS = [["Warm-up", 1], ["Admin", 8], ["Apex", 10], ["Scenario", 3]];
+let state = load('day28-state', { set: [], idx: -1, left: 3600, ratings: {}, running: false });
+state.running = false;
+let tick = null;
+
+const $ = id => document.getElementById(id);
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const byId = Object.fromEntries(Q.map(q => [q[0], q]));
+const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+
+function newMock() {
+  const set = [];
+  SECTIONS.forEach(([sec, n]) => set.push(...shuffle(Q.filter(q => q[1] === sec)).slice(0, n).map(q => q[0])));
+  state = { set, idx: 0, left: 3600, ratings: state.ratings || {}, running: true };
+  startTick();
+  render();
+}
+function startTick() {
+  clearInterval(tick);
+  tick = setInterval(() => {
+    if (!state.running) return;
+    state.left = Math.max(0, state.left - 1);
+    paintClock();
+    if (state.left === 0) { state.running = false; clearInterval(tick); $('pauseBtn').disabled = true; }
+    if (state.left % 10 === 0) store('day28-state', state);
+  }, 1000);
+}
+function paintClock() {
+  $('clock').textContent = fmt(state.left);
+  $('clock').className = 'clock' + (state.left < 300 ? ' low' : '');
+}
+function render() {
+  paintClock();
+  const has = state.set.length && state.idx >= 0;
+  $('pauseBtn').disabled = !has || state.left === 0;
+  $('pauseBtn').textContent = state.running ? 'Pause' : 'Resume';
+  $('prevBtn').disabled = !has || state.idx <= 0;
+  $('nextBtn').disabled = !has || state.idx >= state.set.length - 1;
+  $('startBtn').textContent = has ? 'Start a new mock' : 'Start new mock';
+  if (!has) { store('day28-state', state); renderGaps(); return; }
+
+  const q = byId[state.set[state.idx]];
+  const [id, sec, day, mins, text, ans] = q;
+  $('secLabel').textContent = sec + ' · ' + (state.idx + 1) + ' of ' + state.set.length;
+  $('prog').style.width = ((state.idx + 1) / state.set.length * 100) + '%';
+  const r = state.ratings[id];
+  $('stage').innerHTML = `
+    <p class="qtext">${text}</p>
+    <div class="qmeta"><span>Suggested time: ${mins} min</span>${day ? `<span>· Day ${day}: ${DAY[day]}</span>` : ''}</div>
+    <div class="row">
+      <button class="btn" id="showAns" type="button" aria-expanded="false">Reveal model answer</button>
+      <span style="flex:1"></span>
+      <button class="rate good" data-r="good" type="button" aria-pressed="${r === 'good'}">Confident</button>
+      <button class="rate shaky" data-r="shaky" type="button" aria-pressed="${r === 'shaky'}">Shaky</button>
+      <button class="rate gap" data-r="gap" type="button" aria-pressed="${r === 'gap'}">Gap</button>
+    </div>
+    <div class="answer a" id="ansBox" hidden>${ans}</div>`;
+  $('showAns').onclick = () => {
+    const box = $('ansBox'); box.hidden = !box.hidden;
+    $('showAns').textContent = box.hidden ? 'Reveal model answer' : 'Hide model answer';
+    $('showAns').setAttribute('aria-expanded', String(!box.hidden));
+  };
+  $('stage').querySelectorAll('.rate').forEach(b => b.onclick = () => {
+    state.ratings[id] = state.ratings[id] === b.dataset.r ? undefined : b.dataset.r;
+    if (!state.ratings[id]) delete state.ratings[id];
+    render();
+  });
+  store('day28-state', state);
+  renderGaps();
+}
+$('startBtn').onclick = () => newMock();   // ratings are kept across mocks; a new set replaces the current one
+$('pauseBtn').onclick = () => { state.running = !state.running; if (state.running) startTick(); render(); };
+$('prevBtn').onclick = () => { if (state.idx > 0) { state.idx--; render(); } };
+$('nextBtn').onclick = () => { if (state.idx < state.set.length - 1) { state.idx++; render(); } };
+
+/* ---------- Gap list ---------- */
+function gapLines() {
+  const groups = {};
+  Object.entries(state.ratings).forEach(([id, r]) => {
+    if (r === 'good' || !byId[id]) return;
+    const day = byId[id][2];
+    (groups[day] = groups[day] || []).push([r, byId[id][4]]);
+  });
+  return groups;
+}
+function renderGaps() {
+  const vals = Object.values(state.ratings);
+  $('nGood').textContent = vals.filter(v => v === 'good').length;
+  $('nShaky').textContent = vals.filter(v => v === 'shaky').length;
+  $('nGap').textContent = vals.filter(v => v === 'gap').length;
+  const groups = gapLines();
+  const days = Object.keys(groups).map(Number).sort((a, b) => a - b);
+  if (!days.length) {
+    $('gapList').innerHTML = '<p class="empty">Rate questions during the mock and they\'ll appear here, grouped by the day to revisit.</p>';
+    return;
+  }
+  $('gapList').innerHTML = days.map(d => `
+    <p style="margin:8px 0 2px"><b>${d ? 'Day ' + d + ': ' + DAY[d] : 'Openers'}</b></p>
+    <ul>${groups[d].map(([r, q]) => `<li><span class="lvl" style="margin-right:6px">${r === 'gap' ? 'Gap' : 'Shaky'}</span>${q}</li>`).join('')}</ul>`).join('');
+}
+$('copyGaps').onclick = () => {
+  const groups = gapLines();
+  const days = Object.keys(groups).map(Number).sort((a, b) => a - b);
+  const text = days.length
+    ? 'Mock interview 1 — gap list\n\n' + days.map(d => (d ? 'Day ' + d + ': ' + DAY[d] : 'Openers') + '\n' +
+        groups[d].map(([r, q]) => '  [' + (r === 'gap' ? 'GAP' : 'SHAKY') + '] ' + q).join('\n')).join('\n\n')
+    : 'No gaps rated yet.';
+  copyText(text, $('copyGaps'));
+};
+$('clearGaps').onclick = () => { state.ratings = {}; render(); };
+
+render();
+
+/* ---------- Flashcards ---------- */
+const OOE = [
+ "Load the record (or initialise a new one) and the new field values; system validation for UI saves",
+ "Before-save record-triggered flows",
+ "Before triggers",
+ "System validation again + custom validation rules",
+ "Duplicate rules",
+ "Record saved to the database (not committed)",
+ "After triggers",
+ "Assignment rules, auto-response rules",
+ "Workflow rules (field updates re-run before/after update triggers once)",
+ "Escalation rules",
+ "Processes and after-save record-triggered flows",
+ "Entitlement rules",
+ "Roll-up summary fields: the parent (then grandparent) goes through its own save",
+ "Criteria-based sharing evaluation",
+ "Commit",
+ "Post-commit: emails sent, async jobs and asynchronous flow paths start"
+];
+const LIMITS = [
+ ["SOQL queries", "100 sync / 200 async"], ["Rows returned by SOQL", "50,000"], ["DML statements", "150"],
+ ["Rows processed by DML", "10,000"], ["CPU time", "10 s sync / 60 s async"], ["Heap size", "6 MB sync / 12 MB async"],
+ ["Callouts", "100 per transaction, up to 120 s each and in total"], ["@future calls", "50 per transaction"],
+ ["Queueables enqueued", "50 from sync; 1 from a Queueable"], ["SOSL searches", "20"],
+ ["Batch QueryLocator", "up to 50 million records"], ["Batch scope", "default 200, max 2,000"],
+ ["Trigger chunk size", "200 records"], ["sendEmail calls", "10 per transaction"]
+];
+function flash(hostId, items) {
+  const host = $(hostId);
+  items.forEach(([front, back], i) => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.innerHTML = `<span class="front">${front}</span><span class="back">${back}</span>`;
+    b.setAttribute('aria-label', 'Flip card ' + (i + 1));
+    b.onclick = () => b.classList.toggle('on');
+    host.appendChild(b);
+  });
+}
+flash('ooe', OOE.map((s, i) => ['Step ' + (i + 1) + ' — what happens?', (i + 1) + '. ' + s]));
+flash('limits', LIMITS.map(([k, v]) => [k + '?', k + ': ' + v]));
+
+/* ---------- Claude prompt ---------- */
+$('copyPrompt').onclick = () => copyText($('claudePrompt').value, $('copyPrompt'));
+
+/* ---------- Full bank ---------- */
+function renderQA(hostId, list, prefix) {
+  const host = $(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+const bank = renderQA('qa', Q.map(([id, sec, day, m, q, a]) => [sec + (day ? ' · D' + day : ''), q, a]), 'q');
+$('openAll').onclick = () => bank.querySelectorAll('details').forEach(d => d.open = true);
+$('closeAll').onclick = () => bank.querySelectorAll('details').forEach(d => d.open = false);
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

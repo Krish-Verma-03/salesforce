@@ -1,0 +1,708 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 12: Async Apex I</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 12 contents</span>
+  <a href="#why"><span>01</span>Why async</a>
+  <a href="#future"><span>02</span>@future methods</a>
+  <a href="#queueable"><span>03</span>Queueable Apex</a>
+  <a href="#chaining"><span>04</span>Chaining &amp; options</a>
+  <a href="#finalizers"><span>05</span>Transaction Finalizers</a>
+  <a href="#compare"><span>06</span>future vs Queueable</a>
+  <a href="#monitor"><span>07</span>Monitoring &amp; testing</a>
+  <a href="#code"><span>08</span>Code examples</a>
+  <a href="#bugs"><span>09</span>Spot the bug</a>
+  <a href="#lab"><span>10</span>Hands-on lab</a>
+  <a href="#interview"><span>11</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>12</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 2 · Apex core</span>
+  <h1>Day 12: Async Apex I</h1>
+  <p class="lede">Some work shouldn't make the user wait, can't run inside a trigger, or needs more than the synchronous limits. That's what asynchronous Apex is for. Today covers the two lightweight tools, <code>@future</code> and Queueable, plus chaining and Transaction Finalizers. Tomorrow covers Batch and Scheduled Apex.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can explain when to use @future, Queueable, Batch or Schedulable.</div>
+    <div><b>You can build</b>A Queueable that makes callouts, chains itself, and retries with a Finalizer.</div>
+    <div><b>You can test</b>Async code with Test.startTest/stopTest and callout mocks.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="why">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>Why asynchronous Apex</h2></div>
+  <p>Async Apex runs <b>later, in its own transaction</b>, when Salesforce has resources available (usually within seconds, with no guaranteed time).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Reason</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><b>Callouts from triggers</b></td><td>Send a new Project to an external PMO system after insert</td></tr>
+      <tr><td><b>Higher limits</b></td><td>200 SOQL, 60 s CPU, 12 MB heap instead of 100, 10 s, 6 MB</td></tr>
+      <tr><td><b>Don't make the user wait</b></td><td>Recalculate 5,000 related records after a click</td></tr>
+      <tr><td><b>Separate transactions</b></td><td>Avoid MIXED_DML_OPERATION and "uncommitted work pending" (Day 10)</td></tr>
+      <tr><td><b>Large data volumes</b></td><td>Process millions of records in chunks (Batch, Day 13)</td></tr>
+      <tr><td><b>Run on a schedule</b></td><td>Nightly cleanup (Schedulable, Day 13)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>The four tools at a glance</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Tool</th><th>Best for</th><th>Day</th></tr></thead>
+    <tbody>
+      <tr><td><code>@future</code></td><td>Simple fire-and-forget work with primitive inputs: a quick callout or setup-object DML</td><td>Today</td></tr>
+      <tr><td><b>Queueable</b></td><td>Most async work: complex inputs, job Id for monitoring, chaining, finalizers</td><td>Today</td></tr>
+      <tr><td><b>Batch Apex</b></td><td>Millions of records in chunks of up to 2,000</td><td>13</td></tr>
+      <tr><td><b>Schedulable</b></td><td>Running something at a set time (often starts a Batch or Queueable)</td><td>13</td></tr>
+    </tbody>
+  </table></div>
+  <p>Declarative cousins: the <b>Run Asynchronously</b> path in record-triggered flows (Day 5) and <b>platform events</b> (Day 19) also run work in a separate transaction.</p>
+</section>
+
+<!-- 02 -->
+<section id="future">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>@future methods</h2></div>
+  <script type="text/plain" class="code" data-lang="java" data-title="Shape of a future method">
+public class ProjectSync {
+    @future(callout=true)                       // callout=true only if it makes HTTP callouts
+    public static void sendToPmo(Set<Id> projectIds) {   // static, void, primitive parameters
+        // query fresh data here: the records may have changed since the call
+    }
+}
+// Call it like any static method; it runs later
+// ProjectSync.sendToPmo(new Set<Id>{ p.Id });
+  </script>
+  <h3>Rules</h3>
+  <ul>
+    <li>Must be <b>static</b> and return <b>void</b>.</li>
+    <li>Parameters must be <b>primitives</b>, or collections of primitives (<code>Set&lt;Id&gt;</code>, <code>List&lt;String&gt;</code>). <b>No sObjects</b>: by the time the method runs, the record may have changed, so you pass Ids and query fresh data.</li>
+    <li>Add <code>callout=true</code> to make HTTP callouts.</li>
+    <li>Up to <b>50 future calls</b> per transaction.</li>
+    <li>A future method <b>can't call another future method</b>, and Batch Apex can't call future methods.</li>
+    <li>No job Id is returned, so you <b>can't easily monitor or chain</b> it, and execution order isn't guaranteed.</li>
+    <li>Use <code>System.isFuture()</code> to avoid calling a future from inside a future (for example, a trigger re-fired by the future's own update).</li>
+  </ul>
+</section>
+
+<!-- 03 -->
+<section id="queueable">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>Queueable Apex</h2></div>
+  <p>A Queueable is a class you put in the queue. Think of it as <code>@future</code> with the restrictions removed.</p>
+  <script type="text/plain" class="code" data-lang="java" data-title="Shape of a Queueable">
+public class ProjectSyncJob implements Queueable, Database.AllowsCallouts {  // AllowsCallouts only if needed
+    private List<Project__c> projects;            // member variables can be sObjects or custom types
+
+    public ProjectSyncJob(List<Project__c> projects) {
+        this.projects = projects;
+    }
+
+    public void execute(QueueableContext context) {
+        // runs later, in its own transaction, with async limits
+        System.debug('Job Id: ' + context.getJobId());
+    }
+}
+// Id jobId = System.enqueueJob(new ProjectSyncJob(projects));
+  </script>
+  <ul>
+    <li><b>State</b>: any serializable member variables, including sObjects, lists and your own classes.</li>
+    <li><b>Job Id</b>: <code>System.enqueueJob</code> returns an Id you can query in <code>AsyncApexJob</code> or abort.</li>
+    <li><b>Chaining</b>: a job can enqueue the next job from its <code>execute</code> method.</li>
+    <li><b>Callouts</b>: implement <code>Database.AllowsCallouts</code>.</li>
+    <li><b>Limits</b>: up to <b>50</b> jobs enqueued per synchronous transaction, but only <b>1</b> from an asynchronous one (such as a Queueable's own execute).</li>
+    <li>Passing sObjects is allowed, but they're a snapshot. For data that may change, pass Ids and re-query.</li>
+  </ul>
+</section>
+
+<!-- 04 -->
+<section id="chaining">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Chaining, delays and duplicate protection</h2></div>
+  <div class="flow"><span>Job 1 runs</span><i>▸ enqueues ▸</i><span>Job 2 runs</span><i>▸ enqueues ▸</i><span>Job 3 runs</span><i>▸ …</i><span class="end">Done</span></div>
+  <ul>
+    <li>Chain to run steps <b>in order</b> (step 2 needs step 1's result), or to process a long list in pieces, each with fresh limits.</li>
+    <li>Each job may enqueue <b>only one</b> child job.</li>
+    <li>Chain depth is unlimited in production orgs but limited (5 including the first) in Developer Edition and trial orgs. Set your own maximum with <code>AsyncOptions.MaximumQueueableStackDepth</code> and read the current depth with <code>AsyncInfo.getCurrentQueueableStackDepth()</code>.</li>
+    <li><b>Delay</b>: <code>System.enqueueJob(job, 5)</code> starts the job after at least 5 minutes (0–10). Useful for retries with back-off.</li>
+    <li><b>Duplicate protection</b>: <code>AsyncOptions.DuplicateSignature</code> (built with <code>QueueableDuplicateSignature.Builder</code>) stops the same job being queued twice, e.g. two users clicking "Sync" on the same record.</li>
+    <li>In <b>tests</b>, chaining a job from inside another job throws an error, so guard the enqueue with <code>!Test.isRunningTest()</code> or test each link separately.</li>
+  </ul>
+</section>
+
+<!-- 05 -->
+<section id="finalizers">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Transaction Finalizers</h2></div>
+  <p>A Finalizer is a class attached to a Queueable that runs <b>after the job finishes, whether it succeeded or failed</b>, even after an uncatchable error such as a governor limit. It's the only way to react when a Queueable dies from a LimitException.</p>
+  <ul>
+    <li>Implement <code>Finalizer</code> with <code>execute(FinalizerContext ctx)</code>; attach it inside the Queueable with <code>System.attachFinalizer(new MyFinalizer())</code>.</li>
+    <li><code>ctx.getResult()</code> returns <code>ParentJobResult.SUCCESS</code> or <code>UNHANDLED_EXCEPTION</code>; <code>ctx.getException()</code> gives the error.</li>
+    <li>One finalizer per job. It runs in its own transaction and can enqueue one job, for example a <b>retry</b> (up to 5 consecutive re-enqueues of a failed job).</li>
+    <li>Typical uses: log failures to an error object, notify an admin, retry callouts, or release a lock/flag the job set.</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section id="compare">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>@future vs Queueable</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>@future</th><th>Queueable</th></tr></thead>
+    <tbody>
+      <tr><td>Declared as</td><td>Annotation on a static method</td><td>Class implementing <code>Queueable</code></td></tr>
+      <tr><td>Parameters</td><td>Primitives and collections of primitives only</td><td>Any serializable type, including sObjects</td></tr>
+      <tr><td>Job Id / monitoring</td><td>No</td><td>Yes (<code>AsyncApexJob</code>)</td></tr>
+      <tr><td>Chaining</td><td>No (future can't call future)</td><td>Yes, one child per job</td></tr>
+      <tr><td>Callouts</td><td><code>@future(callout=true)</code></td><td><code>Database.AllowsCallouts</code></td></tr>
+      <tr><td>Failure handling</td><td>Check AsyncApexJob manually</td><td>Transaction Finalizers, retries</td></tr>
+      <tr><td>Delay / dedupe options</td><td>No</td><td>Yes (<code>enqueueJob(job, minutes)</code>, <code>AsyncOptions</code>)</td></tr>
+      <tr><td>Per-transaction limit</td><td>50</td><td>50 sync, 1 from async</td></tr>
+      <tr><td>Use today</td><td>Small, simple fire-and-forget tasks; legacy code</td><td>The default choice for new async work</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"I default to Queueable: it takes complex types, returns a job Id, can chain, and supports finalizers for retries. I'd only use @future for something tiny like a single setup-object DML. For millions of records I use Batch, and for timing I use Schedulable."</p>
+  </div>
+</section>
+
+<!-- 07 -->
+<section id="monitor">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>Monitoring and testing async Apex</h2></div>
+  <h3>Monitoring</h3>
+  <ul>
+    <li>Setup → <b>Apex Jobs</b> lists queued, processing, completed and failed jobs with errors.</li>
+    <li>Query <code>AsyncApexJob</code>: <code>Status</code> (Queued, Preparing, Processing, Completed, Failed, Aborted), <code>JobType</code> (Future, Queueable, BatchApex…), <code>NumberOfErrors</code>, <code>ExtendedStatus</code>.</li>
+    <li>Stop a job with <code>System.abortJob(jobId)</code>.</li>
+    <li>Async jobs share an <b>org-wide 24-hour limit</b> on executions (the greater of 250,000 or 200 × user licenses).</li>
+  </ul>
+  <h3>Testing</h3>
+  <ul>
+    <li>Async code queued between <code>Test.startTest()</code> and <code>Test.stopTest()</code> runs <b>synchronously when stopTest is called</b>. Put your assertions after stopTest.</li>
+    <li>Callouts in tests need a mock: <code>Test.setMock(HttpCalloutMock.class, new MyMock())</code> (Day 14 covers mocks in depth).</li>
+    <li>Chained jobs don't run in tests; test each step on its own.</li>
+  </ul>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Code examples</h2></div>
+
+  <h3>1. @future callout from a trigger handler</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="PmoSyncFuture.cls">
+public class PmoSyncFuture {
+
+    // Called from ProjectTriggerHandler.afterInsert: one call for the whole batch, not one per record
+    public static void queue(Set<Id> projectIds) {
+        if (projectIds.isEmpty() || System.isFuture() || System.isBatch()) return;
+        sendToPmo(projectIds);
+    }
+
+    @future(callout=true)
+    private static void sendToPmo(Set<Id> projectIds) {
+        // Fresh query: the records may have changed since the trigger ran
+        List<Project__c> projects = [SELECT Id, Name, Project_Title__c, Budget__c, Region__c
+                                     FROM Project__c WHERE Id IN :projectIds];
+
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint('callout:PMO_System/projects');      // Named Credential (Day 18)
+        req.setMethod('POST');
+        req.setHeader('Content-Type', 'application/json');
+        req.setBody(JSON.serialize(projects));
+
+        HttpResponse res = new Http().send(req);
+        if (res.getStatusCode() != 201) {
+            insert new Error_Log__c(Message__c = 'PMO sync failed: ' + res.getStatus() + ' ' + res.getBody(),
+                                    Flow_Name__c = 'PmoSyncFuture');
+        }
+    }
+}
+  </script>
+  <p class="explain">The callout comes first, then the DML (Day 10's ordering rule). <code>Error_Log__c</code> is from Day 5's lab.</p>
+
+  <h3>2. A Queueable with state, callouts and logging</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="PmoSyncJob.cls">
+public class PmoSyncJob implements Queueable, Database.AllowsCallouts {
+
+    private Set<Id> projectIds;
+    private Integer attempt;                      // 1 for the first run, higher for retries
+
+    public PmoSyncJob(Set<Id> projectIds) { this(projectIds, 1); }
+    public PmoSyncJob(Set<Id> projectIds, Integer attempt) {
+        this.projectIds = projectIds;
+        this.attempt = attempt;
+    }
+
+    public void execute(QueueableContext ctx) {
+        // One finalizer per job; it runs whatever happens, even after a limit exception
+        System.attachFinalizer(new PmoSyncFinalizer(projectIds, attempt));
+
+        List<Project__c> projects = [SELECT Id, Name, Project_Title__c, Budget__c
+                                     FROM Project__c WHERE Id IN :projectIds];
+
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint('callout:PMO_System/projects/bulk');
+        req.setMethod('POST');
+        req.setHeader('Content-Type', 'application/json');
+        req.setTimeout(60000);
+        req.setBody(JSON.serialize(projects));
+        HttpResponse res = new Http().send(req);
+
+        if (res.getStatusCode() >= 300) {
+            // Throwing makes the job "fail", so the finalizer can retry it
+            throw new CalloutException('PMO returned ' + res.getStatusCode() + ': ' + res.getBody());
+        }
+
+        // Callouts done, DML is fine now
+        List<Project__c> updates = new List<Project__c>();
+        for (Project__c p : projects) {
+            updates.add(new Project__c(Id = p.Id, Synced_To_PMO__c = true, Last_Sync__c = System.now()));
+        }
+        update updates;
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="Enqueue from the trigger handler">
+// In ProjectTriggerHandler.afterInsert (Day 11): ONE job for the whole chunk
+Set<Id> ids = new Map<Id, SObject>(newList).keySet();
+if (!ids.isEmpty() && Limits.getQueueableJobs() < Limits.getLimitQueueableJobs()) {
+    System.enqueueJob(new PmoSyncJob(ids));
+}
+  </script>
+  <p class="explain">Add <code>Synced_To_PMO__c</code> (checkbox) and <code>Last_Sync__c</code> (date/time) to Project for this example. Checking <code>Limits.getQueueableJobs()</code> protects against enqueuing too many jobs when the trigger runs for several chunks.</p>
+
+  <h3>3. Finalizer that logs and retries</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="PmoSyncFinalizer.cls">
+public class PmoSyncFinalizer implements Finalizer {
+
+    private Set<Id> projectIds;
+    private Integer attempt;
+    private static final Integer MAX_ATTEMPTS = 3;
+
+    public PmoSyncFinalizer(Set<Id> projectIds, Integer attempt) {
+        this.projectIds = projectIds;
+        this.attempt = attempt;
+    }
+
+    public void execute(FinalizerContext ctx) {
+        if (ctx.getResult() == ParentJobResult.SUCCESS) return;
+
+        Exception ex = ctx.getException();
+        insert new Error_Log__c(
+            Message__c = 'Attempt ' + attempt + ' failed for job ' + ctx.getAsyncApexJobId()
+                         + ': ' + (ex == null ? 'unknown' : ex.getMessage()),
+            Flow_Name__c = 'PmoSyncJob');
+
+        if (attempt < MAX_ATTEMPTS) {
+            // Retry after a delay that grows with each attempt (back-off): 1, 2 minutes...
+            System.enqueueJob(new PmoSyncJob(projectIds, attempt + 1), attempt);
+        }
+    }
+}
+  </script>
+  <p class="explain">The job carries its attempt number, and the finalizer re-enqueues a new <code>PmoSyncJob</code> with the next number and a growing delay. Each job can attach only one finalizer. A finalizer still runs when the job hits a governor limit, which a try/catch can't handle.</p>
+
+  <h3>4. Self-chaining to process a long list in pieces</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ExpenseRecalcChain.cls">
+public class ExpenseRecalcChain implements Queueable {
+
+    private List<Id> remaining;
+    private static final Integer CHUNK = 500;
+
+    public ExpenseRecalcChain(List<Id> projectIds) {
+        this.remaining = projectIds;
+    }
+
+    public void execute(QueueableContext ctx) {
+        // Take the next chunk
+        List<Id> current = new List<Id>();
+        while (!remaining.isEmpty() && current.size() < CHUNK) {
+            current.add(remaining.remove(0));
+        }
+
+        // Fresh limits for each link in the chain
+        ProjectRiskService.flagAtRisk([SELECT Id, OwnerId, Budget__c, Health_Status__c
+                                       FROM Project__c WHERE Id IN :current]);   // Day 10 service
+
+        // Enqueue the next link (only one child allowed per job)
+        if (!remaining.isEmpty() && !Test.isRunningTest()) {
+            AsyncOptions opts = new AsyncOptions();
+            opts.MaximumQueueableStackDepth = 50;          // safety cap on chain length
+            System.enqueueJob(new ExpenseRecalcChain(remaining), opts);
+        }
+    }
+}
+// Start: System.enqueueJob(new ExpenseRecalcChain(new List<Id>(projectIdSet)));
+  </script>
+  <p class="explain">For tens of thousands of records Batch Apex (Day 13) is usually the better tool; chaining shines when steps must run in order or when work arrives in modest, uneven amounts.</p>
+
+  <h3>5. Delays and duplicate protection</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="EnqueueOptions.apex">
+Id projectId = [SELECT Id FROM Project__c LIMIT 1].Id;
+
+// Start no sooner than 2 minutes from now (0-10 allowed)
+System.enqueueJob(new PmoSyncJob(new Set<Id>{ projectId }), 2);
+
+// Don't queue a second sync for the same project while one is pending
+AsyncOptions opts = new AsyncOptions();
+opts.DuplicateSignature = QueueableDuplicateSignature.Builder()
+    .addString('PmoSync')
+    .addId(projectId)
+    .build();
+try {
+    System.enqueueJob(new PmoSyncJob(new Set<Id>{ projectId }), opts);
+} catch (DuplicateMessageException e) {
+    System.debug('A sync for this project is already queued.');
+}
+  </script>
+
+  <h3>6. Monitoring and aborting jobs</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="MonitorJobs.apex">
+Id jobId = System.enqueueJob(new PmoSyncJob(new Set<Id>()));
+
+AsyncApexJob job = [SELECT Id, Status, JobType, NumberOfErrors, ExtendedStatus,
+                           ApexClass.Name, CreatedDate, CompletedDate
+                    FROM AsyncApexJob WHERE Id = :jobId];
+System.debug(job.ApexClass.Name + ' is ' + job.Status);
+
+// Recent failures across the org
+for (AsyncApexJob j : [SELECT ApexClass.Name, JobType, Status, ExtendedStatus, CompletedDate
+                       FROM AsyncApexJob
+                       WHERE Status = 'Failed' AND CreatedDate = LAST_N_DAYS:1
+                       ORDER BY CreatedDate DESC LIMIT 20]) {
+    System.debug(j.ApexClass.Name + ' (' + j.JobType + '): ' + j.ExtendedStatus);
+}
+
+// Stop a queued job
+System.abortJob(jobId);
+  </script>
+
+  <h3>7. Testing future and Queueable code with a callout mock</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="PmoSyncTest.cls">
+@isTest
+private class PmoSyncTest {
+
+    // Fake HTTP response so no real callout happens in tests
+    private class PmoMock implements HttpCalloutMock {
+        private Integer status;
+        PmoMock(Integer status) { this.status = status; }
+        public HttpResponse respond(HttpRequest req) {
+            HttpResponse res = new HttpResponse();
+            res.setStatusCode(status);
+            res.setBody('{"ok":' + (status < 300) + '}');
+            return res;
+        }
+    }
+
+    @isTest
+    static void queueableMarksProjectsSynced() {
+        Project__c p = new Project__c(Project_Title__c = 'Sync me');
+        TriggerHandler.bypass('ProjectTriggerHandler');      // keep the trigger from enqueuing its own job
+        insert p;
+        TriggerHandler.clearBypass('ProjectTriggerHandler');
+
+        Test.setMock(HttpCalloutMock.class, new PmoMock(201));
+        Test.startTest();
+        System.enqueueJob(new PmoSyncJob(new Set<Id>{ p.Id }));
+        Test.stopTest();                                       // the job runs here
+
+        Assert.isTrue([SELECT Synced_To_PMO__c FROM Project__c WHERE Id = :p.Id].Synced_To_PMO__c);
+    }
+
+    @isTest
+    static void futureLogsFailure() {
+        Project__c p = new Project__c(Project_Title__c = 'Fail me');
+        TriggerHandler.bypass('ProjectTriggerHandler');
+        insert p;
+
+        Test.setMock(HttpCalloutMock.class, new PmoMock(500));
+        Test.startTest();
+        PmoSyncFuture.queue(new Set<Id>{ p.Id });
+        Test.stopTest();
+
+        Assert.areEqual(1, [SELECT COUNT() FROM Error_Log__c WHERE Flow_Name__c = 'PmoSyncFuture']);
+    }
+}
+  </script>
+  <p class="explain">The test uses the static bypass from Day 11's framework so the trigger doesn't queue a second job. Finalizers also run after <code>Test.stopTest()</code>; testing the retry path is a good stretch exercise.</p>
+</section>
+
+<!-- 09 -->
+<section id="bugs">
+  <div class="sechead"><span class="label">09 · Interview drill</span><h2>Spot the bug</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAllB" type="button">Show all answers</button>
+    <button class="btn" id="closeAllB" type="button">Hide all answers</button>
+  </div>
+  <div id="bugList"></div>
+</section>
+
+<!-- 10 -->
+<section id="lab">
+  <div class="sechead"><span class="label">10 · Hands-on (about 2 hours)</span><h2>Lab: sync projects to an external system</h2></div>
+  <ol class="steps">
+    <li><b>Endpoint.</b> Create a free request-inspection endpoint (e.g. a public "webhook tester" site) and a Named Credential <code>PMO_System</code> pointing to it (or a Remote Site Setting while you learn; Day 18 covers Named Credentials).</li>
+    <li><b>Fields.</b> Add <code>Synced_To_PMO__c</code> and <code>Last_Sync__c</code> to Project.</li>
+    <li><b>@future.</b> Deploy <code>PmoSyncFuture</code>, call it from Execute Anonymous, and watch the request arrive at the endpoint. Then try passing a <code>List&lt;Project__c&gt;</code> parameter and read the compile error.</li>
+    <li><b>Queueable.</b> Deploy <code>PmoSyncJob</code> and <code>PmoSyncFinalizer</code>. Enqueue it from the Project trigger handler's afterInsert. Insert 3 projects in one DML and confirm only one job appears in Apex Jobs.</li>
+    <li><b>Monitor.</b> Run the AsyncApexJob queries from example 6 and find your job's status.</li>
+    <li><b>Fail on purpose.</b> Point the Named Credential at a URL that returns 404 or 500. Watch the finalizer write Error_Log__c records and queue retries with delays.</li>
+    <li><b>Limit failure.</b> Add a loop with 201 queries to a test Queueable and confirm the finalizer still runs and logs the LimitException.</li>
+    <li><b>Chain.</b> Deploy <code>ExpenseRecalcChain</code>, start it with 1,500 project Ids, and watch three links run in sequence in Apex Jobs.</li>
+    <li><b>Duplicates.</b> Run example 5 twice quickly and see the DuplicateMessageException.</li>
+    <li><b>Tests.</b> Deploy <code>PmoSyncTest</code>, add a test for the finalizer's retry path, and reach 90% coverage on the async classes.</li>
+  </ol>
+</section>
+
+<!-- 11 -->
+<section id="interview">
+  <div class="sechead"><span class="label">11 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 12 -->
+<section id="recap">
+  <div class="sechead"><span class="label">12 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Passing sObjects to an @future method.</li>
+    <li>Calling a future from a future or from a batch.</li>
+    <li>Enqueuing one job per record inside a trigger loop.</li>
+    <li>Making a callout from a Queueable without <code>Database.AllowsCallouts</code>.</li>
+    <li>Assuming async jobs run in the order they were queued.</li>
+    <li>Chaining Queueables in tests.</li>
+    <li>Asserting before <code>Test.stopTest()</code>.</li>
+    <li>Not handling failures: no logging, no finalizer, no retries.</li>
+    <li>Using a snapshot of sObjects in a delayed job when the data may have changed.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>Why async</b>Callouts from triggers, higher limits, separate transactions, no waiting.</div>
+    <div><b>@future</b>Static void, primitive params, callout=true, 50 per transaction, no chaining, no job Id.</div>
+    <div><b>Queueable</b>Class with execute(), any serializable state, job Id, chaining, AllowsCallouts.</div>
+    <div><b>Chaining</b>One child per job; delays 0–10 min; AsyncOptions for depth and duplicates.</div>
+    <div><b>Finalizers</b>Run after success or failure, even limit errors; log and retry.</div>
+    <div><b>Choose</b>Queueable by default; future for tiny tasks; Batch for volume; Schedulable for timing.</div>
+    <div><b>Monitor</b>Apex Jobs page, AsyncApexJob, System.abortJob.</div>
+    <div><b>Test</b>Async runs at Test.stopTest(); mock callouts; test chain links separately.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 13)</span>
+    <p>Async Apex II: Batch Apex (start, execute, finish, Database.Stateful), Schedulable and cron expressions, the Apex Flex Queue, and choosing the right async tool.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const p = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  p.appendChild(code); fig.append(cap, p); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+
+const BUGS = [
+ ["Easy", `<code>@future public static void sync(List&lt;Account&gt; accounts) { … }</code>`,
+  `<p><b>Compile error</b>: future methods can't take sObjects. Pass <code>Set&lt;Id&gt;</code> and query the records inside the method so you work with current data.</p>`],
+ ["Easy", `In an after insert trigger: <code>for (Project__c p : Trigger.new) { System.enqueueJob(new SyncJob(p.Id)); }</code>`,
+  `<p><b>One job per record</b>: a 200-record load hits the 50-job limit. Enqueue <b>one</b> job with all the Ids after the loop.</p>`],
+ ["Easy", `A Queueable makes an HTTP callout and fails with "Callout not allowed from this future method".`,
+  `<p>The class must implement <b><code>Database.AllowsCallouts</code></b> alongside <code>Queueable</code>.</p>`],
+ ["Medium", `A future method updates Accounts, which fires the Account trigger, which calls the same future method again.`,
+  `<p>Fails with "Future method cannot be called from a future or batch method". Guard with <b><code>if (System.isFuture() || System.isBatch()) return;</code></b> before calling, or use change detection so the second update doesn't need sync.</p>`],
+ ["Medium", `Two @future methods are called one after another: the first creates an Invoice, the second sends it. Sometimes the second finds nothing.`,
+  `<p><b>Execution order of async jobs isn't guaranteed</b>. Use a Queueable that does step 1 and then enqueues step 2 (chaining) so the order is enforced.</p>`],
+ ["Medium", `<code>Test.startTest(); System.enqueueJob(new SyncJob(ids)); Assert.isTrue(rec.Synced__c); Test.stopTest();</code>`,
+  `<p>The assertion runs <b>before the job executes</b>. Async work runs at <code>Test.stopTest()</code>; re-query and assert after it.</p>`],
+ ["Medium", `A Queueable's execute calls <code>System.enqueueJob(new NextJob())</code> twice to run two follow-ups in parallel.`,
+  `<p>From an async context you can enqueue <b>only one</b> job. Chain them: job A enqueues job B, B enqueues C.</p>`],
+ ["Hard", `A Queueable occasionally dies with "Too many SOQL queries", and nobody notices because the try/catch inside execute never logs it.`,
+  `<p><b>LimitException can't be caught</b>. Attach a <b>Transaction Finalizer</b>, which runs even after limit failures, to log the error and optionally retry. Then fix the queries.</p>`],
+ ["Hard", `A job built with <code>new SyncJob(accountList)</code> is enqueued with a 10-minute delay, and sends outdated phone numbers.`,
+  `<p>The sObjects are a <b>snapshot</b> taken when enqueued. Pass Ids and re-query inside execute so the job uses current data.</p>`]
+];
+const bhost = renderQA('bugList', BUGS, 'b');
+document.getElementById('openAllB').onclick = () => bhost.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAllB').onclick = () => bhost.querySelectorAll('details').forEach(d => d.open = false);
+
+const QA = [
+ ["Basic","What is asynchronous Apex and why use it?",
+  `<p>Apex that runs later in its own transaction. Use it for callouts from triggers, work that needs higher limits (200 SOQL, 60 s CPU, 12 MB heap), long processing the user shouldn't wait for, separating setup and non-setup DML, and scheduled or high-volume processing.</p>`],
+ ["Basic","What are the rules for @future methods?",
+  `<p>Static, void, primitive parameters (or collections of primitives), <code>callout=true</code> for callouts, up to 50 per transaction, no calling a future from a future or batch, no job Id, and no guaranteed order.</p>`],
+ ["Basic","Why can't future methods take sObjects?",
+  `<p>Because they run later, and the record could change in between. Passing Ids forces you to query current data when the method runs.</p>`],
+ ["Basic","How do you start a Queueable job?",
+  `<p><code>Id jobId = System.enqueueJob(new MyJob(params));</code>. The class implements <code>Queueable</code> with <code>execute(QueueableContext ctx)</code>. Add <code>Database.AllowsCallouts</code> for callouts.</p>`],
+ ["Intermediate","@future vs Queueable?",
+  `<p>Queueable accepts complex types including sObjects, returns a job Id you can monitor or abort, supports chaining, finalizers, delays and duplicate signatures. @future is simpler but limited to primitives, can't chain and can't be monitored by Id. Queueable is the default for new work.</p>`],
+ ["Intermediate","What is Queueable chaining and what are its limits?",
+  `<p>Enqueuing the next job from inside a job's execute method, so steps run in order and each link gets fresh limits. Each job can enqueue only one child. Chain depth is unlimited in production but capped in Developer and trial orgs; set your own cap with AsyncOptions.MaximumQueueableStackDepth. Chaining isn't allowed in tests.</p>`],
+ ["Intermediate","How many Queueable jobs can you enqueue?",
+  `<p>Up to 50 per synchronous transaction, and 1 from an asynchronous transaction such as a Queueable, Batch execute or future. Check with <code>Limits.getQueueableJobs()</code>.</p>`],
+ ["Intermediate","How do you test async Apex?",
+  `<p>Enqueue or call the async code between <code>Test.startTest()</code> and <code>Test.stopTest()</code>; it runs synchronously at stopTest, so assert afterwards. Use <code>Test.setMock</code> for callouts, and test chained links separately because chaining isn't allowed in tests.</p>`],
+ ["Intermediate","How do you monitor async jobs?",
+  `<p>Setup → Apex Jobs, or query <code>AsyncApexJob</code> by Id for Status, NumberOfErrors and ExtendedStatus. Abort with <code>System.abortJob</code>. Add logging (an error object) and finalizers so failures are visible to admins.</p>`],
+ ["Advanced","What are Transaction Finalizers?",
+  `<p>A class implementing <code>Finalizer</code>, attached in a Queueable with <code>System.attachFinalizer</code>. It runs after the job ends, successfully or not, even after uncatchable limit errors. <code>FinalizerContext</code> gives the result, exception and job Id. Typical use: log failures and re-enqueue the job for retry (up to 5 consecutive times).</p>`],
+ ["Advanced","How do you stop the same job from being queued twice?",
+  `<p>Build an <code>AsyncOptions.DuplicateSignature</code> with <code>QueueableDuplicateSignature.Builder()</code> from identifying values (job name, record Id) and enqueue with those options; a duplicate throws DuplicateMessageException. Older approaches use a flag field or a custom object as a lock.</p>`],
+ ["Advanced","How do you make a callout from a trigger?",
+  `<p>You can't do it synchronously. In the after trigger, collect the record Ids and enqueue one Queueable with Database.AllowsCallouts (or call one @future(callout=true)). In the job, query fresh data, make the callout first, then do DML, and log or retry failures.</p>`],
+ ["Scenario","A button must recalculate 3,000 related records, and users complain the page hangs. What do you change?",
+  `<p>Move the work to a Queueable: the button's Apex enqueues the job and returns immediately with a message; the job processes records with async limits (chaining if needed), and notifies the user when done via a custom notification or platform event. For much larger volumes, use Batch Apex.</p>`],
+ ["Scenario","An integration callout fails intermittently because the partner API times out. Design a reliable sync.",
+  `<p>Queueable with AllowsCallouts and a sensible timeout; mark records as pending; on non-2xx responses throw so a finalizer logs and re-enqueues with an increasing delay (enqueueJob with minutes) up to a maximum number of attempts; use a duplicate signature to avoid parallel syncs for the same record; and a scheduled job picks up anything still pending. Make the receiving API call idempotent (External ID upsert).</p>`]
+];
+const host = renderQA('qa', QA, 'q');
+document.getElementById('openAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+document.getElementById('closeAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

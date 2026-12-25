@@ -1,0 +1,871 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 17: LWC Communication</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 17 contents</span>
+  <a href="#patterns"><span>01</span>Communication patterns</a>
+  <a href="#events"><span>02</span>Custom events</a>
+  <a href="#propagation"><span>03</span>Bubbles &amp; composed</a>
+  <a href="#lms"><span>04</span>Lightning Message Service</a>
+  <a href="#nav"><span>05</span>Navigation, toasts &amp; modals</a>
+  <a href="#jest"><span>06</span>Jest testing</a>
+  <a href="#aura"><span>07</span>Aura &amp; Visualforce</a>
+  <a href="#code"><span>08</span>Code examples</a>
+  <a href="#bugs"><span>09</span>Spot the bug</a>
+  <a href="#lab"><span>10</span>Hands-on lab</a>
+  <a href="#interview"><span>11</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>12</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 3 · LWC, integration &amp; secure code</span>
+  <h1>Day 17: LWC Communication &amp; Ecosystem</h1>
+  <p class="lede">Real pages are made of several components that need to talk: a list tells a detail panel which project was clicked, a header tells a chart to filter. Today covers every way components communicate, plus navigation, toasts, modals, Jest tests, and where Aura and Visualforce still fit. "How do sibling components communicate?" is one of the most common LWC interview questions.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can pick the right communication pattern for any two components.</div>
+    <div><b>You can build</b>Events with the right propagation, an LMS channel, navigation and a modal.</div>
+    <div><b>You can test</b>Components with Jest, including events and mocked wires.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="patterns">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>Communication patterns at a glance</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Relationship</th><th>Pattern</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><b>Parent → child</b></td><td><code>@api</code> property (data) or <code>@api</code> method (action)</td><td>Board passes <code>project</code> to a tile; calls <code>tile.highlight()</code></td></tr>
+      <tr><td><b>Child → parent</b></td><td><code>CustomEvent</code> dispatched by the child, handled in the parent's template</td><td>Tile fires <code>select</code> with the project Id</td></tr>
+      <tr><td><b>Siblings with a common parent</b></td><td>Event up to the parent, property down to the other child</td><td>List selects → parent stores selectedId → detail receives it</td></tr>
+      <tr><td><b>Unrelated components on the same page</b> (different DOM trees, or LWC/Aura/Visualforce)</td><td><b>Lightning Message Service</b> (LMS)</td><td>A list on the left region and a map in the utility bar</td></tr>
+      <tr><td><b>Different users, browser tabs or the server</b></td><td>Platform events / Change Data Capture with <code>lightning/empApi</code> (Day 19)</td><td>"A new case was assigned to you" banner</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout tip"><span class="label">About pubsub</span>
+    <p>Older code uses a <code>pubsub</code> module copied from Salesforce's samples. It only works inside one page and isn't supported by Salesforce. Use LMS in new code.</p>
+  </div>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"Data goes down through @api properties and actions go up through custom events. Siblings talk through their common parent. Components without a common LWC parent, or across LWC, Aura and Visualforce, use Lightning Message Service. Across users or sessions I'd use platform events."</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="events">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>Custom events (child → parent)</h2></div>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="The pattern">
+// CHILD: create and dispatch
+this.dispatchEvent(new CustomEvent('select', {
+    detail: { projectId: this.project.Id }        // the payload
+}));
+
+// PARENT template: listen with "on" + event name
+// <c-project-tile onselect={handleSelect}></c-project-tile>
+
+// PARENT JS: read the payload
+handleSelect(event) {
+    this.selectedId = event.detail.projectId;
+}
+  </script>
+  <ul>
+    <li><b>Event names</b>: lowercase, no spaces or hyphens (use underscores if needed), and don't start with "on". The handler attribute adds "on": event <code>select</code> → <code>onselect</code>.</li>
+    <li><b>detail</b> carries the data. Send primitives or a fresh copy of objects: listeners shouldn't be able to change the child's internal state.</li>
+    <li>You can also listen in JavaScript: <code>this.template.addEventListener('select', handler)</code> or on the host with <code>this.addEventListener</code>.</li>
+    <li><code>event.stopPropagation()</code> stops a bubbling event going further up.</li>
+  </ul>
+</section>
+
+<!-- 03 -->
+<section id="propagation">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>Event propagation: bubbles and composed</h2></div>
+  <p>Because each component has its own shadow DOM, two flags decide how far an event travels.</p>
+  <div class="tbl"><table>
+    <thead><tr><th><code>bubbles</code></th><th><code>composed</code></th><th>Travels to</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td>false</td><td>false</td><td>Only the child's host element: the parent's <code>on…</code> handler on that tag</td><td><b>Default and recommended.</b> Clear, private contract</td></tr>
+      <tr><td>true</td><td>false</td><td>Up through the elements of the parent's template, but not out of the parent's shadow</td><td>A container listening for events from many children in its own template</td></tr>
+      <tr><td>true</td><td>true</td><td>Up through every shadow boundary to the document</td><td>Rarely. The event becomes part of every ancestor's API and can clash with others</td></tr>
+      <tr><td>false</td><td>true</td><td>Crosses into the next shadow host only</td><td>Unusual; avoid</td></tr>
+    </tbody>
+  </table></div>
+  <p>When an event crosses a shadow boundary, <code>event.target</code> is <b>retargeted</b> to the host element of the component it came from, so outer components don't see inner implementation details.</p>
+</section>
+
+<!-- 04 -->
+<section id="lms">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Lightning Message Service (LMS)</h2></div>
+  <p>LMS sends messages on a named <b>message channel</b> between components anywhere on a Lightning page, including utility bar items, and across <b>LWC, Aura and Visualforce</b>.</p>
+  <div class="flow"><span>Publisher: publish(context, channel, payload)</span><i>▸ message channel ▸</i><span class="end">Subscribers: subscribe(context, channel, handler)</span></div>
+  <ul>
+    <li>Define the channel as metadata: <code>messageChannels/ProjectSelected.messageChannel-meta.xml</code>.</li>
+    <li>Import it with <code>@salesforce/messageChannel/ProjectSelected__c</code>, and get a context with <code>@wire(MessageContext)</code>.</li>
+    <li>Subscribers must <b>unsubscribe</b> in <code>disconnectedCallback</code>.</li>
+    <li><b>Scope</b>: by default, subscribers only hear messages while they're in the <b>active area</b> (the current tab or page). Pass <code>{ scope: APPLICATION_SCOPE }</code> to receive messages from the whole app, including background console tabs.</li>
+    <li>LMS works within one browser tab. It doesn't reach other browser tabs or other users; use platform events for that.</li>
+  </ul>
+</section>
+
+<!-- 05 -->
+<section id="nav">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Navigation, toasts, modals and confirmations</h2></div>
+  <h3>NavigationMixin</h3>
+  <p>Extend <code>NavigationMixin(LightningElement)</code> and call <code>this[NavigationMixin.Navigate](pageReference)</code>. Never build Lightning URLs by hand; page references keep working across Lightning Experience, mobile and Experience Cloud.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Page reference type</th><th>Opens</th></tr></thead>
+    <tbody>
+      <tr><td><code>standard__recordPage</code></td><td>A record (<code>actionName: 'view' | 'edit'</code>)</td></tr>
+      <tr><td><code>standard__objectPage</code></td><td>Object home, list view or new record (<code>actionName: 'home' | 'list' | 'new'</code>)</td></tr>
+      <tr><td><code>standard__recordRelationshipPage</code></td><td>A related list</td></tr>
+      <tr><td><code>standard__navItemPage</code></td><td>A custom tab (Lightning page or LWC tab)</td></tr>
+      <tr><td><code>standard__namedPage</code></td><td>Standard pages like Home or Chatter</td></tr>
+      <tr><td><code>standard__webPage</code></td><td>An external URL</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><code>NavigationMixin.GenerateUrl</code> returns a Promise with the URL (for links or opening in a new tab).</li>
+    <li><code>@wire(CurrentPageReference)</code> reads the current page's attributes and state; custom URL parameters must be prefixed <code>c__</code>.</li>
+  </ul>
+  <h3>Feedback</h3>
+  <ul>
+    <li><b>Toasts</b>: <code>ShowToastEvent</code> with <code>variant</code> success, error, warning or info, and <code>mode</code> dismissible, pester or sticky.</li>
+    <li><b>Modals</b>: extend <code>LightningModal</code>, open with <code>await MyModal.open({...})</code>, return a value with <code>this.close(result)</code>.</li>
+    <li><b>Confirm / alert / prompt</b>: <code>LightningConfirm.open()</code>, <code>LightningAlert.open()</code>, <code>LightningPrompt.open()</code> instead of browser dialogs, which are blocked in cross-origin frames.</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section id="jest">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Testing LWC with Jest</h2></div>
+  <ul>
+    <li>LWC unit tests run locally with <b>Jest</b> and <code>@salesforce/sfdx-lwc-jest</code>, outside Salesforce. Projects created with the CLI include the setup: run <code>npm install</code>, then <code>npm run test:unit</code>.</li>
+    <li>Tests live in <code>__tests__/componentName.test.js</code> inside the component folder (excluded from deployment by <code>.forceignore</code>).</li>
+    <li>Pattern: <code>createElement('c-project-tile', { is: ProjectTile })</code>, set <code>@api</code> properties, <code>document.body.appendChild(element)</code>, then query <code>element.shadowRoot</code> and assert.</li>
+    <li>Rendering updates are asynchronous: <code>await Promise.resolve()</code> (or a <code>flushPromises</code> helper) before checking the DOM after a change.</li>
+    <li>Base components and wire adapters are stubbed. Emit fake data with <code>getRecord.emit(mock)</code>, or mock Apex with <code>jest.mock(...)</code> and <code>createApexTestWireAdapter</code>.</li>
+    <li>Clean up in <code>afterEach</code>: remove elements from <code>document.body</code> and <code>jest.clearAllMocks()</code>.</li>
+    <li>Jest tests don't count toward Apex coverage; they protect UI behaviour in CI pipelines (Day 24).</li>
+  </ul>
+</section>
+
+<!-- 07 -->
+<section id="aura">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>Where Aura and Visualforce still fit</h2></div>
+  <h3>Aura</h3>
+  <ul>
+    <li>An Aura component can <b>contain</b> an LWC and handle its events: <code>&lt;c:projectList onselect="{!c.handleSelect}"/&gt;</code>, reading <code>event.getParam('projectId')</code>.</li>
+    <li>LWC can't contain Aura components.</li>
+    <li>Reasons you still meet Aura: existing code, and a few features historically only available in Aura (some standard action overrides, certain older interfaces). Many former gaps now have LWC equivalents: <code>LightningModal</code>, the workspace and utility bar APIs, and screen quick actions.</li>
+    <li>Aura's own events (component and application events) are replaced in LWC by custom events and LMS.</li>
+  </ul>
+  <h3>Visualforce</h3>
+  <ul>
+    <li>Server-rendered pages from before Lightning: <code>&lt;apex:page standardController="Project__c" extensions="ProjectExt"&gt;</code> with merge fields like <code>{!Project__c.Name}</code>.</li>
+    <li><b>Standard controller</b> (built-in save/edit/view for one object), <b>extension</b> (adds Apex to a standard controller), or <b>custom controller</b> (all logic yours).</li>
+    <li><b>View state</b> holds page state between requests and is limited to <b>170 KB</b>; mark large variables <code>transient</code>.</li>
+    <li>Still useful for <b>PDF generation</b> (<code>renderAs="pdf"</code>), Visualforce email templates and legacy pages. Show LWCs inside Visualforce with <b>Lightning Out</b>.</li>
+    <li>In Lightning Experience, Visualforce pages run in an iframe; communicate with LWC through LMS.</li>
+  </ul>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Code examples</h2></div>
+
+  <h3>1. Child → parent → sibling: a master-detail pattern</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectTile.js (child)">
+import { LightningElement, api } from 'lwc';
+
+export default class ProjectTile extends LightningElement {
+    @api project;           // data down from the parent
+    @api selected = false;
+
+    get tileClass() {
+        return this.selected ? 'slds-box slds-theme_info' : 'slds-box';
+    }
+
+    handleClick() {
+        // Action up to the parent. Send only what the parent needs (a primitive).
+        this.dispatchEvent(new CustomEvent('select', {
+            detail: { projectId: this.project.Id }
+        }));
+    }
+}
+// projectTile.html:
+// <template>
+//   <div class={tileClass} onclick={handleClick} role="button" tabindex="0">
+//     <strong>{project.Name}</strong> {project.Project_Title__c}
+//   </div>
+// </template>
+  </script>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectWorkspace.js (parent)">
+import { LightningElement, wire } from 'lwc';
+import getProjects from '@salesforce/apex/ProjectController.getProjects';   // Day 16
+
+export default class ProjectWorkspace extends LightningElement {
+    selectedId;
+    projects = [];
+
+    @wire(getProjects, { searchKey: '', status: null })
+    wired({ data }) {
+        if (data) this.projects = data;
+    }
+
+    // Add a computed flag per tile for the selected styling
+    get tiles() {
+        return this.projects.map(p => ({ project: p, selected: p.Id === this.selectedId }));
+    }
+
+    handleSelect(event) {
+        this.selectedId = event.detail.projectId;   // stored in the parent...
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="projectWorkspace.html">
+<template>
+    <div class="slds-grid slds-gutters">
+        <div class="slds-col slds-size_1-of-3">
+            <template for:each={tiles} for:item="t">
+                <c-project-tile key={t.project.Id} project={t.project}
+                    selected={t.selected} onselect={handleSelect}></c-project-tile>
+            </template>
+        </div>
+        <div class="slds-col slds-size_2-of-3">
+            <!-- ...and passed down to the sibling -->
+            <c-project-status-panel record-id={selectedId}></c-project-status-panel>
+        </div>
+    </div>
+</template>
+  </script>
+  <p class="explain"><code>projectStatusPanel</code> is Day 16's LDS panel: because its <code>recordId</code> is reactive in the wire, changing it here reloads the panel automatically.</p>
+
+  <h3>2. Bubbling inside a container</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="expenseRow.js and expenseList.js">
+// expenseRow.js: bubbles inside the parent's template, but not beyond it
+approve() {
+    this.dispatchEvent(new CustomEvent('approve', {
+        detail: { expenseId: this.expense.Id },
+        bubbles: true,          // reaches the <div> container in the parent's template
+        composed: false         // but stays inside the parent's shadow DOM
+    }));
+}
+
+// expenseList.html: ONE listener on the container instead of one per row
+// <div onapprove={handleApprove}>
+//     <template for:each={expenses} for:item="e">
+//         <c-expense-row key={e.Id} expense={e}></c-expense-row>
+//     </template>
+// </div>
+
+// expenseList.js
+handleApprove(event) {
+    event.stopPropagation();                         // handled here; go no further
+    this.approveIds = [...this.approveIds, event.detail.expenseId];
+}
+  </script>
+
+  <h3>3. Lightning Message Service between unrelated components</h3>
+  <script type="text/plain" class="code" data-lang="xml" data-title="messageChannels/ProjectSelected.messageChannel-meta.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningMessageChannel xmlns="http://soap.sforce.com/2006/04/metadata">
+    <masterLabel>ProjectSelected</masterLabel>
+    <isExposed>true</isExposed>
+    <description>Sent when a user selects a project anywhere in the app.</description>
+    <lightningMessageFields>
+        <fieldName>recordId</fieldName>
+        <description>Id of the selected project</description>
+    </lightningMessageFields>
+    <lightningMessageFields>
+        <fieldName>source</fieldName>
+        <description>Name of the publishing component</description>
+    </lightningMessageFields>
+</LightningMessageChannel>
+  </script>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectPicker.js (publisher)">
+import { LightningElement, wire } from 'lwc';
+import { publish, MessageContext } from 'lightning/messageService';
+import PROJECT_SELECTED from '@salesforce/messageChannel/ProjectSelected__c';
+
+export default class ProjectPicker extends LightningElement {
+    @wire(MessageContext) messageContext;
+
+    handlePick(event) {
+        publish(this.messageContext, PROJECT_SELECTED, {
+            recordId: event.detail.projectId,
+            source: 'projectPicker'
+        });
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectMiniView.js (subscriber, e.g. in the utility bar)">
+import { LightningElement, wire } from 'lwc';
+import { subscribe, unsubscribe, APPLICATION_SCOPE, MessageContext } from 'lightning/messageService';
+import PROJECT_SELECTED from '@salesforce/messageChannel/ProjectSelected__c';
+
+export default class ProjectMiniView extends LightningElement {
+    @wire(MessageContext) messageContext;
+    subscription = null;
+    recordId;
+
+    connectedCallback() {
+        if (!this.subscription) {
+            this.subscription = subscribe(
+                this.messageContext,
+                PROJECT_SELECTED,
+                (message) => this.handleMessage(message),
+                { scope: APPLICATION_SCOPE }       // hear messages from anywhere in the app
+            );
+        }
+    }
+
+    disconnectedCallback() {
+        unsubscribe(this.subscription);            // always clean up
+        this.subscription = null;
+    }
+
+    handleMessage(message) {
+        this.recordId = message.recordId;
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="xml" data-title="Visualforce subscriber (same channel)">
+<apex:page>
+    <div id="selected">No project selected</div>
+    <script>
+        const channel = "{!$MessageChannel.ProjectSelected__c}";
+        sforce.one.subscribe(channel, function (message) {
+            document.getElementById('selected').textContent = 'Selected: ' + message.recordId;
+        }, { scope: 'APPLICATION' });
+    <\/script>
+</apex:page>
+  </script>
+
+  <h3>4. Navigation, URL state, toasts and confirm</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectActions.js">
+import { LightningElement, api, wire } from 'lwc';
+import { NavigationMixin, CurrentPageReference } from 'lightning/navigation';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import LightningConfirm from 'lightning/confirm';
+
+export default class ProjectActions extends NavigationMixin(LightningElement) {
+    @api recordId;
+    reportUrl;
+    tabFromUrl;
+
+    // Read custom URL parameters like ?c__tab=expenses
+    @wire(CurrentPageReference)
+    setPageRef(pageRef) {
+        this.tabFromUrl = pageRef?.state?.c__tab;
+    }
+
+    openProject() {
+        this[NavigationMixin.Navigate]({
+            type: 'standard__recordPage',
+            attributes: { recordId: this.recordId, objectApiName: 'Project__c', actionName: 'view' }
+        });
+    }
+
+    newExpense() {
+        this[NavigationMixin.Navigate]({
+            type: 'standard__objectPage',
+            attributes: { objectApiName: 'Expense__c', actionName: 'new' },
+            state: { defaultFieldValues: 'Project__c=' + this.recordId }   // prefill the lookup
+        });
+    }
+
+    openExpensesList() {
+        this[NavigationMixin.Navigate]({
+            type: 'standard__recordRelationshipPage',
+            attributes: { recordId: this.recordId, objectApiName: 'Project__c',
+                          relationshipApiName: 'Expenses__r', actionName: 'view' }
+        });
+    }
+
+    async connectedCallback() {
+        // A real URL for an <a href>, e.g. to open in a new tab
+        this.reportUrl = await this[NavigationMixin.GenerateUrl]({
+            type: 'standard__objectPage',
+            attributes: { objectApiName: 'Project__c', actionName: 'list' },
+            state: { filterName: 'Recent' }
+        });
+    }
+
+    async archive() {
+        const ok = await LightningConfirm.open({
+            message: 'Archive this project? It will disappear from active lists.',
+            label: 'Archive project',
+            variant: 'header',
+            theme: 'warning'
+        });
+        if (!ok) return;
+        // ... call Apex, then:
+        this.dispatchEvent(new ShowToastEvent({
+            title: 'Archived', message: 'The project was archived.', variant: 'success', mode: 'dismissible'
+        }));
+    }
+}
+  </script>
+
+  <h3>5. A modal with LightningModal</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="rejectReasonModal.js">
+import { api } from 'lwc';
+import LightningModal from 'lightning/modal';
+
+export default class RejectReasonModal extends LightningModal {
+    @api expenseName;          // passed in via open({...})
+    reason = '';
+
+    handleChange(event) { this.reason = event.target.value; }
+    handleCancel()      { this.close(null); }
+    handleReject()      { this.close(this.reason); }   // value returned to the caller
+}
+// rejectReasonModal.html:
+// <template>
+//   <lightning-modal-header label="Reject expense"></lightning-modal-header>
+//   <lightning-modal-body>
+//     <p>Why are you rejecting {expenseName}?</p>
+//     <lightning-textarea label="Reason" onchange={handleChange}></lightning-textarea>
+//   </lightning-modal-body>
+//   <lightning-modal-footer>
+//     <lightning-button label="Cancel" onclick={handleCancel}></lightning-button>
+//     <lightning-button variant="destructive" label="Reject" onclick={handleReject}></lightning-button>
+//   </lightning-modal-footer>
+// </template>
+
+// In the caller:
+// import RejectReasonModal from 'c/rejectReasonModal';
+// const reason = await RejectReasonModal.open({ size: 'small', description: 'Reject expense', expenseName: e.Name });
+// if (reason) { /* save */ }
+  </script>
+
+  <h3>6. Jest tests: rendering, events and wires</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectTile/__tests__/projectTile.test.js">
+import { createElement } from 'lwc';
+import ProjectTile from 'c/projectTile';
+
+const PROJECT = { Id: 'a01000000000001', Name: 'PRJ-0001', Project_Title__c: 'CRM Revamp' };
+
+describe('c-project-tile', () => {
+    afterEach(() => {
+        while (document.body.firstChild) document.body.removeChild(document.body.firstChild);
+        jest.clearAllMocks();
+    });
+
+    it('renders the project name and title', () => {
+        const el = createElement('c-project-tile', { is: ProjectTile });
+        el.project = PROJECT;
+        document.body.appendChild(el);
+
+        const box = el.shadowRoot.querySelector('div');
+        expect(box.textContent).toContain('PRJ-0001');
+        expect(box.textContent).toContain('CRM Revamp');
+    });
+
+    it('fires select with the project id when clicked', () => {
+        const el = createElement('c-project-tile', { is: ProjectTile });
+        el.project = PROJECT;
+        document.body.appendChild(el);
+
+        const handler = jest.fn();
+        el.addEventListener('select', handler);
+        el.shadowRoot.querySelector('div').click();
+
+        expect(handler).toHaveBeenCalledTimes(1);
+        expect(handler.mock.calls[0][0].detail).toEqual({ projectId: PROJECT.Id });
+    });
+
+    it('applies the selected style when selected changes', async () => {
+        const el = createElement('c-project-tile', { is: ProjectTile });
+        el.project = PROJECT;
+        document.body.appendChild(el);
+
+        el.selected = true;
+        await Promise.resolve();                       // wait for re-render
+        expect(el.shadowRoot.querySelector('div').className).toContain('slds-theme_info');
+    });
+});
+  </script>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectWorkspace/__tests__/projectWorkspace.test.js">
+import { createElement } from 'lwc';
+import ProjectWorkspace from 'c/projectWorkspace';
+import getProjects from '@salesforce/apex/ProjectController.getProjects';
+
+// Replace the Apex method with a test wire adapter we can emit data from
+jest.mock(
+    '@salesforce/apex/ProjectController.getProjects',
+    () => {
+        const { createApexTestWireAdapter } = require('@salesforce/sfdx-lwc-jest');
+        return { default: createApexTestWireAdapter(jest.fn()) };
+    },
+    { virtual: true }
+);
+
+const MOCK = [
+    { Id: 'a01A', Name: 'PRJ-0001', Project_Title__c: 'CRM Revamp' },
+    { Id: 'a01B', Name: 'PRJ-0002', Project_Title__c: 'Data Migration' }
+];
+
+describe('c-project-workspace', () => {
+    afterEach(() => {
+        while (document.body.firstChild) document.body.removeChild(document.body.firstChild);
+    });
+
+    it('renders one tile per project and passes the selection down', async () => {
+        const el = createElement('c-project-workspace', { is: ProjectWorkspace });
+        document.body.appendChild(el);
+
+        getProjects.emit(MOCK);                        // simulate wired Apex data
+        await Promise.resolve();
+
+        const tiles = el.shadowRoot.querySelectorAll('c-project-tile');
+        expect(tiles.length).toBe(2);
+
+        tiles[1].dispatchEvent(new CustomEvent('select', { detail: { projectId: 'a01B' } }));
+        await Promise.resolve();
+
+        const panel = el.shadowRoot.querySelector('c-project-status-panel');
+        expect(panel.recordId).toBe('a01B');
+    });
+});
+  </script>
+  <script type="text/plain" class="code" data-lang="bash" data-title="Running Jest">
+npm install                      # once per project
+npm run test:unit                # all LWC tests
+npm run test:unit -- --watch     # re-run on save
+npm run test:unit:coverage       # coverage report
+  </script>
+
+  <h3>7. Hosting an LWC in Aura</h3>
+  <script type="text/plain" class="code" data-lang="xml" data-title="projectWrapper.cmp (Aura) and controller">
+<aura:component implements="flexipage:availableForAllPageTypes">
+    <aura:attribute name="lastSelected" type="String"/>
+    <!-- LWC inside Aura: kebab-case becomes camelCase with the c: namespace -->
+    <c:projectTile project="{!v.project}" onselect="{!c.handleSelect}"/>
+    <p>Last selected: {!v.lastSelected}</p>
+</aura:component>
+
+<!-- projectWrapperController.js
+({
+    handleSelect : function(component, event) {
+        // properties of the LWC event's detail become Aura event params
+        component.set('v.lastSelected', event.getParam('projectId'));
+    }
+})
+-->
+  </script>
+
+  <h3>8. Visualforce: standard controller, extension and PDF</h3>
+  <script type="text/plain" class="code" data-lang="xml" data-title="ProjectSummaryPdf.page">
+<apex:page standardController="Project__c" extensions="ProjectSummaryExt"
+           renderAs="pdf" applyBodyTag="false">
+    <body>
+        <h1>Project {!Project__c.Name}: {!Project__c.Project_Title__c}</h1>
+        <p>Status: {!Project__c.Status__c} · Budget: {!Project__c.Budget__c}</p>
+        <table border="1" cellpadding="4">
+            <tr><th>Expense</th><th>Amount</th></tr>
+            <apex:repeat value="{!expenses}" var="e">
+                <tr><td>{!e.Name}</td><td>{!e.Amount__c}</td></tr>
+            </apex:repeat>
+        </table>
+    </body>
+</apex:page>
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectSummaryExt.cls">
+public with sharing class ProjectSummaryExt {
+    public List<Expense__c> expenses { get; private set; }
+
+    // Extensions receive the standard controller in their constructor
+    public ProjectSummaryExt(ApexPages.StandardController sc) {
+        Id projectId = sc.getId();
+        expenses = [SELECT Name, Amount__c FROM Expense__c
+                    WHERE Project__c = :projectId WITH USER_MODE ORDER BY Amount__c DESC];
+    }
+}
+// Open as /apex/ProjectSummaryPdf?id=<projectId>, or from an LWC with
+// NavigationMixin standard__webPage to that URL.
+  </script>
+</section>
+
+<!-- 09 -->
+<section id="bugs">
+  <div class="sechead"><span class="label">09 · Interview drill</span><h2>Spot the bug</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAllB" type="button">Show all answers</button>
+    <button class="btn" id="closeAllB" type="button">Hide all answers</button>
+  </div>
+  <div id="bugList"></div>
+</section>
+
+<!-- 10 -->
+<section id="lab">
+  <div class="sechead"><span class="label">10 · Hands-on (about 2 hours)</span><h2>Lab: a connected Project workspace</h2></div>
+  <ol class="steps">
+    <li><b>Master-detail.</b> Build <code>projectTile</code> and <code>projectWorkspace</code> on an App page with Day 16's status panel as the sibling. Click tiles and watch the panel reload.</li>
+    <li><b>Event names.</b> Rename the event to <code>onSelect</code> or <code>projectSelected</code> and see what breaks. Change it back.</li>
+    <li><b>Bubbling.</b> Build <code>expenseRow</code> and <code>expenseList</code> with one container listener. Then set <code>bubbles: false</code> and see the handler stop firing.</li>
+    <li><b>LMS.</b> Deploy the <code>ProjectSelected</code> channel, publish from the workspace, and add <code>projectMiniView</code> as a utility bar item. Select projects and watch the utility bar update.</li>
+    <li><b>Scope.</b> Remove <code>APPLICATION_SCOPE</code>, open the mini view in a console sub-tab, and see which messages it misses.</li>
+    <li><b>Visualforce.</b> Create the Visualforce subscriber page, add it to a Lightning page with the Visualforce component, and confirm it receives LMS messages.</li>
+    <li><b>Navigation.</b> Build <code>projectActions</code> on the Project record page: open record, new expense with the lookup prefilled, related list, and a list view link from GenerateUrl.</li>
+    <li><b>Modal.</b> Build <code>rejectReasonModal</code> and use it from <code>expenseList</code> to collect a reason before rejecting.</li>
+    <li><b>Jest.</b> Run <code>npm install</code>, add the two test files, and run <code>npm run test:unit</code>. Add a test for <code>expenseRow</code>'s bubbling event.</li>
+    <li><b>PDF.</b> Deploy the Visualforce PDF page and extension, and add a button in <code>projectActions</code> that opens it.</li>
+  </ol>
+</section>
+
+<!-- 11 -->
+<section id="interview">
+  <div class="sechead"><span class="label">11 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 12 -->
+<section id="recap">
+  <div class="sechead"><span class="label">12 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Event names with uppercase letters or an "on" prefix.</li>
+    <li>Setting <code>bubbles: true, composed: true</code> by default.</li>
+    <li>Passing mutable objects in <code>detail</code>.</li>
+    <li>Using LMS where a simple parent event would do, or events where components share no parent.</li>
+    <li>Forgetting to unsubscribe from LMS.</li>
+    <li>Expecting LMS to reach other browser tabs or users.</li>
+    <li>Building Lightning URLs by hand instead of NavigationMixin.</li>
+    <li>Using <code>window.confirm</code> instead of LightningConfirm.</li>
+    <li>Jest tests without cleanup, or asserting before awaiting a re-render.</li>
+    <li>Saying LWC can contain Aura components.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>Down</b>@api properties for data, @api methods for actions.</div>
+    <div><b>Up</b>CustomEvent('name', { detail }); listen with onname in the parent.</div>
+    <div><b>Siblings</b>Event up to the shared parent, property down to the other child.</div>
+    <div><b>Propagation</b>Default no bubbling; bubbles inside a template if needed; composed rarely.</div>
+    <div><b>LMS</b>Message channel metadata; publish/subscribe with MessageContext; unsubscribe; APPLICATION_SCOPE.</div>
+    <div><b>Navigation</b>NavigationMixin page references, GenerateUrl, CurrentPageReference with c__ state.</div>
+    <div><b>UI feedback</b>ShowToastEvent, LightningModal, LightningConfirm/Alert/Prompt.</div>
+    <div><b>Jest &amp; legacy</b>createElement, emit wire data, await re-render; Aura can host LWC; VF for PDFs.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 18)</span>
+    <p>Integration I: REST and SOAP callouts, Named and External Credentials, Apex REST services, Connected Apps and OAuth flows.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/<\\\/script>/g, '</' + 'script>').replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const p = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  p.appendChild(code); fig.append(cap, p); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+function wire(openId, closeId, host) {
+  document.getElementById(openId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+  document.getElementById(closeId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+}
+
+const BUGS = [
+ ["Easy", `Child: <code>new CustomEvent('projectSelected', …)</code>; parent: <code>onprojectselected={handle}</code>. The handler never runs.`,
+  `<p>Event names must be <b>lowercase</b> (no uppercase or hyphens). Use <code>projectselected</code> or <code>project_selected</code>, and listen with <code>onprojectselected</code>.</p>`],
+ ["Easy", `Child dispatches <code>new CustomEvent('onselect')</code>; parent listens with <code>ononselect</code>.`,
+  `<p>Don't start event names with <b>"on"</b>. Name it <code>select</code>; the parent uses <code>onselect</code>.</p>`],
+ ["Easy", `<code>export default class ProjectActions extends LightningElement</code> and <code>this[NavigationMixin.Navigate](...)</code> throws.`,
+  `<p>The class must extend <b><code>NavigationMixin(LightningElement)</code></b> to get the Navigate method.</p>`],
+ ["Medium", `A utility bar component subscribes to LMS in connectedCallback and never unsubscribes; users report duplicate updates after reopening it.`,
+  `<p>Each time it's recreated it adds another subscription. <b>Unsubscribe in disconnectedCallback</b> and guard against subscribing twice.</p>`],
+ ["Medium", `Two components inside the same parent template use LMS to talk to each other.`,
+  `<p>Overkill. They share a parent: send an <b>event up and a property down</b>. LMS is for components without a common LWC parent or across Aura/Visualforce.</p>`],
+ ["Medium", `<code>this.dispatchEvent(new CustomEvent('change', { detail: this.formData }))</code>; the parent modifies <code>event.detail</code> and the child's form changes unexpectedly.`,
+  `<p>The child sent a <b>reference</b> to its own object. Send a copy (<code>{ ...this.formData }</code>) or primitives.</p>`],
+ ["Medium", `Every event in the codebase uses <code>bubbles: true, composed: true</code> "to be safe".`,
+  `<p>Composed events cross every shadow boundary and become part of every ancestor's API, causing clashes and leaking internals. Use the <b>default</b> (no bubbling) unless a container needs bubbling inside its own template.</p>`],
+ ["Hard", `A team expects an LMS message published in one browser tab to update a component in another tab.`,
+  `<p>LMS works <b>within one browser tab</b>. Across tabs, sessions or users, publish a platform event (or use Change Data Capture) and subscribe with <code>lightning/empApi</code> (Day 19).</p>`],
+ ["Hard", `Jest test: sets <code>el.selected = true</code> then immediately checks the CSS class, and the test fails.`,
+  `<p>Re-rendering is <b>asynchronous</b>. <code>await Promise.resolve()</code> before asserting the DOM.</p>`]
+];
+wire('openAllB', 'closeAllB', renderQA('bugList', BUGS, 'b'));
+
+const QA = [
+ ["Basic","How does a parent pass data to a child, and a child send data to a parent?",
+  `<p>Parent to child: set an @api property on the child's tag, or call an @api method on it. Child to parent: the child dispatches a CustomEvent with data in detail, and the parent handles it with an on&lt;eventname&gt; attribute in its template.</p>`],
+ ["Basic","How do sibling components communicate?",
+  `<p>If they share a parent: the first sibling fires an event, the parent stores the value and passes it to the other sibling as an @api property. If they don't share an LWC parent (different page regions, utility bar, Aura or Visualforce), use Lightning Message Service.</p>`],
+ ["Basic","What are the naming rules for custom events?",
+  `<p>Lowercase, no spaces or hyphens (underscores allowed), and not starting with "on". The listener attribute adds the "on" prefix.</p>`],
+ ["Basic","How do you navigate to a record page from LWC?",
+  `<p>Extend NavigationMixin(LightningElement) and call <code>this[NavigationMixin.Navigate]({ type: 'standard__recordPage', attributes: { recordId, objectApiName, actionName: 'view' } })</code>. Use GenerateUrl when you need the URL string.</p>`],
+ ["Intermediate","Explain bubbles and composed.",
+  `<p>bubbles lets an event travel up the DOM tree; composed lets it cross shadow boundaries. Default false/false reaches only the listener on the child's host element. bubbles true, composed false travels within the parent's template. Both true goes all the way to the document. Prefer the default and avoid composed unless necessary.</p>`],
+ ["Intermediate","What is Lightning Message Service and how do you use it?",
+  `<p>A publish/subscribe service on named message channels, working across LWC, Aura and Visualforce on the same page. Create a LightningMessageChannel metadata file, import it with @salesforce/messageChannel, get a MessageContext via @wire, publish(context, channel, payload) and subscribe(context, channel, handler, options), unsubscribing in disconnectedCallback.</p>`],
+ ["Intermediate","What does APPLICATION_SCOPE do in LMS?",
+  `<p>By default subscribers only receive messages while in the active area (current tab or page). Subscribing with APPLICATION_SCOPE delivers messages from anywhere in the Lightning app, including to components in background console tabs or the utility bar.</p>`],
+ ["Intermediate","How do you show a confirmation dialog or modal in LWC?",
+  `<p>LightningConfirm.open() (and LightningAlert/LightningPrompt) for simple dialogs, which return a promise. For custom content, a component extending LightningModal opened with MyModal.open({...}) that returns a value through this.close(result).</p>`],
+ ["Intermediate","How do you unit test an LWC?",
+  `<p>With Jest via @salesforce/sfdx-lwc-jest: create the element with createElement, set @api properties, append it to document.body, then query shadowRoot and assert. Await Promise.resolve() after changes. Mock Apex with jest.mock and createApexTestWireAdapter, emit LDS data with adapter.emit(), listen for events with addEventListener and jest.fn(), and clean up in afterEach.</p>`],
+ ["Advanced","Can LWC and Aura be used together?",
+  `<p>Yes, one way: Aura components can contain LWCs, pass attributes and handle their events (detail properties become Aura event params). LWC can't contain Aura. Across them, LMS is the shared communication channel.</p>`],
+ ["Advanced","When would you still use Visualforce?",
+  `<p>For PDF generation with renderAs="pdf", Visualforce email templates, maintaining legacy pages, and some site or embedding scenarios. Know standard controllers, extensions, custom controllers, merge fields and the 170 KB view state limit. LWCs can be shown inside Visualforce with Lightning Out, and LMS connects them.</p>`],
+ ["Advanced","How do you pass parameters in a URL to an LWC on a Lightning page?",
+  `<p>Navigate with state containing namespaced keys (<code>c__tab: 'expenses'</code>) and read them with @wire(CurrentPageReference) as pageRef.state.c__tab. Keys without the c__ prefix are dropped.</p>`],
+ ["Scenario","A list in the main region and a summary in the utility bar must stay in sync on selection. Design it.",
+  `<p>They don't share a parent, so use LMS: a ProjectSelected message channel, the list publishes on selection, the utility bar component subscribes with APPLICATION_SCOPE in connectedCallback and unsubscribes in disconnectedCallback. The summary uses getRecord with the received Id so it updates via LDS.</p>`]
+];
+wire('openAll', 'closeAll', renderQA('qa', QA, 'q'));
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

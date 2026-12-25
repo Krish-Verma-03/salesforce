@@ -1,0 +1,788 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 19: Integration II</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 19 contents</span>
+  <a href="#why"><span>01</span>Why events</a>
+  <a href="#pe"><span>02</span>Platform Events</a>
+  <a href="#cdc"><span>03</span>Change Data Capture</a>
+  <a href="#streaming"><span>04</span>Subscribers: Pub/Sub, empApi</a>
+  <a href="#bulk"><span>05</span>Bulk &amp; Composite APIs</a>
+  <a href="#obm"><span>06</span>Outbound Messages</a>
+  <a href="#patterns"><span>07</span>Patterns &amp; Connect</a>
+  <a href="#code"><span>08</span>Code examples</a>
+  <a href="#bugs"><span>09</span>Spot the bug</a>
+  <a href="#lab"><span>10</span>Hands-on lab</a>
+  <a href="#interview"><span>11</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>12</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 3 · LWC, integration &amp; secure code</span>
+  <h1>Day 19: Integration II</h1>
+  <p class="lede">Yesterday was point-to-point: one system calls another and waits. Today is about loosely coupled and high-volume integration: Platform Events and Change Data Capture on the event bus, the APIs that subscribe to them, Bulk API 2.0 and Composite for volume, Outbound Messages, the standard integration patterns, and Salesforce Connect for data you never copy.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can publish a Platform Event from Apex and subscribe with a trigger and a flow.</div>
+    <div><b>You can explain</b>Platform Events vs CDC, publish behaviour, retries, replay and checkpoints.</div>
+    <div><b>You can design</b>A nightly multi-million-record sync and choose the right pattern for any scenario.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="why">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>Why event-driven integration</h2></div>
+  <p>With a direct callout, Salesforce must know every target system, and if one is down the transaction fails. With events, the publisher puts a message on the <b>event bus</b> and moves on; any number of subscribers read it in their own time. Publisher and subscribers don't know about each other.</p>
+  <div class="flow"><span>Publisher: Apex, Flow, API</span><i>▸</i><span>Event bus (stored ~72 h, ordered by ReplayId)</span><i>▸</i><span class="end">Subscribers: Apex trigger, Flow, Pub/Sub API, LWC empApi</span></div>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Platform Events</th><th>Change Data Capture</th><th>Outbound Messages</th><th>PushTopic / Generic Streaming</th></tr></thead>
+    <tbody>
+      <tr><td>Fired by</td><td>Your code or flow, <b>explicitly</b></td><td>Salesforce, <b>automatically</b> on create, update, delete, undelete</td><td>Flow or workflow action</td><td>SOQL-defined changes</td></tr>
+      <tr><td>Payload</td><td>Custom fields you design</td><td>Changed record fields + header</td><td>Selected fields, SOAP XML</td><td>Query fields</td></tr>
+      <tr><td>Means</td><td>"Something <b>happened in the business</b>"</td><td>"Some <b>data changed</b>"</td><td>"Notify this one endpoint"</td><td>Legacy</td></tr>
+      <tr><td>Replay</td><td>72 h</td><td>72 h</td><td>Retries up to 24 h</td><td>24 h</td></tr>
+      <tr><td>Status</td><td>Recommended</td><td>Recommended for sync</td><td>Legacy but supported</td><td>Avoid for new work</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 02 -->
+<section id="pe">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>Platform Events in depth</h2></div>
+  <p>A Platform Event is defined in Setup → Platform Events with API name ending <code>__e</code>. It has custom fields (text, number, checkbox, date, but no lookups or picklists) and standard fields <code>ReplayId</code>, <code>EventUuid</code>, <code>CreatedDate</code>, <code>CreatedById</code>.</p>
+  <h3>Publishing</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>From</th><th>How</th></tr></thead>
+    <tbody>
+      <tr><td>Apex</td><td><code>EventBus.publish(event or list)</code>, returns <code>Database.SaveResult</code>(s). Counts as a DML statement</td></tr>
+      <tr><td>Flow</td><td>Create Records element on the event object</td></tr>
+      <tr><td>External</td><td>REST/SOAP API (insert like a record), or Pub/Sub API</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Publish behaviour (set on the event definition)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Option</th><th>Delivered when</th><th>Use for</th></tr></thead>
+    <tbody>
+      <tr><td><b>Publish After Commit</b></td><td>Only if the publishing transaction commits; dropped on rollback</td><td>Business events about saved data ("Project Approved")</td></tr>
+      <tr><td><b>Publish Immediately</b></td><td>Right away, even if the transaction later rolls back</td><td>Logging and error events that must survive a failure</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn"><span class="label">Classic trap</span>
+    <p>"Order Created" published immediately, then the order insert fails validation and rolls back. The ERP creates an order that never existed in Salesforce. Business events use Publish After Commit.</p>
+  </div>
+  <h3>Subscribing</h3>
+  <ul>
+    <li><b>Apex trigger</b>: <code>after insert</code> only. It runs <b>asynchronously</b>, in its own transaction, separate from the publisher, as the <b>Automated Process</b> user by default.</li>
+    <li>Batches of up to <b>2,000</b> events per execution. Use <code>PlatformEventSubscriberConfig</code> metadata to set a smaller batch size or a different running user.</li>
+    <li><b>Retry</b>: throw <code>EventBus.RetryableException</code> to have the same batch redelivered, up to <b>9 retries</b>; after that the subscription goes into an error state.</li>
+    <li><b>Checkpoint</b>: <code>EventBus.TriggerContext.currentContext().setResumeCheckpoint(replayId)</code> so a failed batch resumes after the last good event.</li>
+    <li><b>Platform event-triggered flow</b>: no code; a Start element of type Platform Event.</li>
+    <li>External: <b>Pub/Sub API</b> or CometD; UI: <code>lightning/empApi</code>.</li>
+    <li>Suspend, resume and inspect subscriptions in Setup → Platform Events → your event → Subscriptions.</li>
+  </ul>
+  <h3>Rules worth remembering</h3>
+  <ul>
+    <li>Events can't be queried with SOQL, updated or deleted.</li>
+    <li>Delivery is at least once and ordered per publisher, so subscribers must be <b>idempotent</b>.</li>
+    <li>Hourly publishing and daily delivery <b>allocations</b> depend on edition and add-ons.</li>
+    <li>In tests, events are delivered at <code>Test.stopTest()</code> or <code>Test.getEventBus().deliver()</code>.</li>
+    <li>Common internal use: decouple heavy work from a user's transaction, or get around mixed DML (setup and non-setup objects).</li>
+  </ul>
+</section>
+
+<!-- 03 -->
+<section id="cdc">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>Change Data Capture</h2></div>
+  <p>Turn on CDC for objects in Setup → Change Data Capture. Salesforce then publishes a <b>change event</b> for every create, update, delete and undelete: <code>AccountChangeEvent</code>, <code>Project__ChangeEvent</code>. No code is needed to publish.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>ChangeEventHeader field</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>changeType</code></td><td>CREATE, UPDATE, DELETE, UNDELETE, or GAP_* / GAP_OVERFLOW</td></tr>
+      <tr><td><code>recordIds</code></td><td>Records affected (one event can cover several with identical changes)</td></tr>
+      <tr><td><code>changedFields</code></td><td>Fields that changed on an update; other fields arrive as null</td></tr>
+      <tr><td><code>entityName</code>, <code>commitTimestamp</code>, <code>commitUser</code>, <code>transactionKey</code>, <code>sequenceNumber</code></td><td>What, when, who, and which transaction</td></tr>
+      <tr><td><code>changeOrigin</code></td><td>Which client made the change; used to ignore your own integration's writes (avoid echo loops)</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Gap events</b>: when Salesforce can't produce a full event (for example some internal or very large changes), you get only the record Ids. The subscriber must <b>re-query</b> the record.</li>
+    <li><b>Overflow events</b>: a single transaction changing more than 100,000 records sends overflow events instead of one per record.</li>
+    <li>Subscribe with an Apex <b>change event trigger</b> (<code>after insert</code>), Pub/Sub API, or CometD channels like <code>/data/Project__ChangeEvent</code>.</li>
+    <li><b>Filtered channels</b> reduce traffic (e.g. only Projects in APAC) and allocation use.</li>
+    <li>Tests: <code>Test.enableChangeDataCapture()</code>, then DML, then <code>Test.getEventBus().deliver()</code>.</li>
+  </ul>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"CDC is for replicating data changes to another system without writing publish code. Platform Events are for business events whose payload I design. If an ERP needs every Project change, CDC; if it should act only when a project is approved, a Platform Event."</p>
+  </div>
+</section>
+
+<!-- 04 -->
+<section id="streaming">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Subscribing from outside and from the UI</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Option</th><th>Details</th></tr></thead>
+    <tbody>
+      <tr><td><b>Pub/Sub API</b></td><td>The modern API, using <b>gRPC</b> over HTTP/2 with <b>Avro</b>-encoded payloads. Publish and subscribe in one API, with pull-based flow control (the client asks for N events), and managed subscriptions. Used by middleware such as MuleSoft</td></tr>
+      <tr><td><b>Streaming API (CometD)</b></td><td>Long polling with the Bayeux protocol. Channels <code>/event/Name__e</code>, <code>/data/ObjectChangeEvent</code>. Older but still in use</td></tr>
+      <tr><td><b>Replay</b></td><td><code>-1</code> = only new events, <code>-2</code> = all stored events (up to 72 h), or a specific <code>ReplayId</code> to resume after the last one you processed</td></tr>
+      <tr><td><b>lightning/empApi</b></td><td>LWC module that subscribes in the browser for real-time UI updates (a status banner, a refreshed list)</td></tr>
+      <tr><td><b>Event Relay</b></td><td>Sends Platform Events and change events to Amazon EventBridge without middleware</td></tr>
+    </tbody>
+  </table></div>
+  <p>External subscribers should store the last processed <b>ReplayId</b> so they can resume after downtime without losing or reprocessing events.</p>
+</section>
+
+<!-- 05 -->
+<section id="bulk">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>Bulk API 2.0 and Composite API</h2></div>
+  <h3>Bulk API 2.0: for large volumes</h3>
+  <div class="flow"><span>1 · Create job (object, operation, externalIdFieldName)</span><i>▸</i><span>2 · Upload CSV</span><i>▸</i><span>3 · Close: UploadComplete</span><i>▸</i><span>4 · Poll status</span><i>▸</i><span class="end">5 · Download successful / failed / unprocessed results</span></div>
+  <ul>
+    <li>Operations: insert, update, <b>upsert</b> (on an External ID), delete, hardDelete.</li>
+    <li>Salesforce splits the data into internal chunks of 10,000 records and processes them in <b>parallel</b>, asynchronously.</li>
+    <li>Each upload can be up to <b>150 MB</b>; daily record limits are very large (check your org's limits).</li>
+    <li>Query jobs (<code>/jobs/query</code>) extract millions of records and page results with a locator.</li>
+    <li>Bulk API 1.0 had manual batches, serial/parallel mode and PK chunking; 2.0 handles chunking for you. Data Loader can use Bulk API.</li>
+    <li>Parallel loads can hit <b>record lock</b> errors when many child records share a parent: <b>sort the file by parent Id</b> so the same parent's children land in the same chunk.</li>
+    <li>Triggers, flows and validation rules still run, in chunks of 200.</li>
+  </ul>
+  <h3>Composite family: fewer round trips</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Resource</th><th>Does</th><th>Limit</th></tr></thead>
+    <tbody>
+      <tr><td><code>/composite</code></td><td>Sequence of subrequests; later ones reference earlier results with <code>@{ref.id}</code>; optional allOrNone</td><td>25 subrequests</td></tr>
+      <tr><td><code>/composite/sobjects</code></td><td>Create, update, upsert or delete many records of any types</td><td>200 records</td></tr>
+      <tr><td><code>/composite/tree</code></td><td>Insert parent with nested children</td><td>200 records</td></tr>
+      <tr><td><code>/composite/graph</code></td><td>Several composite graphs, each all-or-nothing</td><td>500 nodes per graph</td></tr>
+      <tr><td><code>/composite/batch</code></td><td>Independent subrequests (no references)</td><td>25 subrequests</td></tr>
+    </tbody>
+  </table></div>
+  <p>One composite call counts as <b>one API request</b> toward the daily limit.</p>
+</section>
+
+<!-- 06 -->
+<section id="obm">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Outbound Messages</h2></div>
+  <ul>
+    <li>A declarative action (from a record-triggered flow or legacy workflow) that sends a <b>SOAP</b> message with chosen fields to one endpoint URL.</li>
+    <li><b>Reliable</b>: retried with back-off for up to <b>24 hours</b> until the listener returns an acknowledgement (<code>Ack=true</code>).</li>
+    <li>Messages can arrive more than once or out of order: the listener must be idempotent.</li>
+    <li>The message includes a session Id, so the receiver can call back into Salesforce for more data.</li>
+    <li>Monitor and retry in Setup → Outbound Messages (delivery status queue).</li>
+    <li>Good for a simple "notify this SOAP endpoint" with no code; for new designs prefer Platform Events or CDC.</li>
+  </ul>
+</section>
+
+<!-- 07 -->
+<section id="patterns">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>Integration patterns and Salesforce Connect</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Pattern</th><th>What happens</th><th>Salesforce tools</th></tr></thead>
+    <tbody>
+      <tr><td><b>Request and Reply</b></td><td>Salesforce calls and <b>waits</b> for the answer</td><td>Synchronous Apex callout, Continuation, External Services in Flow</td></tr>
+      <tr><td><b>Fire and Forget</b></td><td>Salesforce sends and doesn't wait for the business result</td><td>Platform Events, Queueable callout, Outbound Message</td></tr>
+      <tr><td><b>Batch Data Synchronization</b></td><td>Periodic bulk sync of many records</td><td>Bulk API 2.0 via ETL/middleware, Batch Apex, CDC for deltas</td></tr>
+      <tr><td><b>Remote Call-In</b></td><td>External system calls Salesforce</td><td>REST, SOAP, Composite, Bulk, Apex REST</td></tr>
+      <tr><td><b>UI Update Based on Data Changes</b></td><td>The screen updates when data changes elsewhere</td><td>Platform Events or CDC + empApi</td></tr>
+      <tr><td><b>Data Virtualization</b></td><td>Show external data without storing it</td><td>Salesforce Connect (external objects)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout tip"><span class="label">Architect's default</span>
+    <p>Asynchronous unless the business needs the answer immediately. Synchronous integration couples Salesforce to the other system's uptime.</p>
+  </div>
+  <h3>Salesforce Connect</h3>
+  <ul>
+    <li><b>External objects</b> (<code>__x</code>) show data that stays in the other system and is fetched live when someone views it.</li>
+    <li>Adapters: <b>OData 2.0 / 4.0</b>, <b>cross-org</b> (another Salesforce org), or <b>custom</b> (Apex Connector Framework).</li>
+    <li>Relationships: <b>external lookup</b> (external parent, matched on External ID) and <b>indirect lookup</b> (external child to a Salesforce parent via a unique External ID field).</li>
+    <li>Use for large or frequently changing data you only need to view (order history, invoices); no storage used, always current.</li>
+    <li>Limits: no triggers or flows on external objects, slower than local data, depends on the external system being available, and each view can make a call.</li>
+  </ul>
+  <h3>Middleware</h3>
+  <p>With many systems, an ESB or iPaaS (MuleSoft, Boomi, Informatica) handles transformation, routing, retries and monitoring, so Salesforce publishes once and the middleware fans out. MuleSoft's API-led approach uses system, process and experience API layers.</p>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Code examples</h2></div>
+  <p class="explain">Create a Platform Event <code>Project_Status_Change__e</code> (Publish After Commit) with text fields <code>Project_Id__c</code>, <code>Old_Status__c</code>, <code>New_Status__c</code>, and <code>Error_Event__e</code> (Publish Immediately) with <code>Source__c</code> and long text <code>Message__c</code>.</p>
+
+  <h3>1. Publish from Apex and check the results</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectEventPublisher.cls">
+public with sharing class ProjectEventPublisher {
+
+    // Called from the Project trigger handler's afterUpdate (Day 11)
+    public static void publishStatusChanges(List<Project__c> newList, Map<Id, Project__c> oldMap) {
+        List<Project_Status_Change__e> events = new List<Project_Status_Change__e>();
+        for (Project__c p : newList) {
+            String oldStatus = oldMap.get(p.Id).Status__c;
+            if (p.Status__c != oldStatus) {
+                events.add(new Project_Status_Change__e(
+                    Project_Id__c = p.Id,
+                    Old_Status__c = oldStatus,
+                    New_Status__c = p.Status__c
+                ));
+            }
+        }
+        if (events.isEmpty()) return;
+
+        // One publish call for the whole batch (counts as one DML statement)
+        List<Database.SaveResult> results = EventBus.publish(events);
+        for (Integer i = 0; i < results.size(); i++) {
+            if (!results[i].isSuccess()) {
+                for (Database.Error err : results[i].getErrors()) {
+                    System.debug(LoggingLevel.ERROR, 'Publish failed for ' + events[i].Project_Id__c
+                        + ': ' + err.getStatusCode() + ' ' + err.getMessage());
+                }
+            }
+        }
+    }
+}
+  </script>
+
+  <h3>2. Subscribe with an Apex trigger: checkpoint and retry</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectStatusChangeTrigger.trigger">
+trigger ProjectStatusChangeTrigger on Project_Status_Change__e (after insert) {
+    ProjectStatusChangeHandler.handle(Trigger.new);
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectStatusChangeHandler.cls">
+public without sharing class ProjectStatusChangeHandler {
+
+    public static void handle(List<Project_Status_Change__e> events) {
+        List<Task> tasks = new List<Task>();
+        Set<Id> completedIds = new Set<Id>();
+        String lastReplayId;
+
+        for (Project_Status_Change__e e : events) {
+            if (e.New_Status__c == 'Completed') {
+                completedIds.add((Id) e.Project_Id__c);
+            }
+            lastReplayId = e.ReplayId;
+        }
+        if (completedIds.isEmpty()) return;
+
+        // Idempotent: skip projects that already have the close-out task (events can repeat)
+        Set<Id> alreadyDone = new Set<Id>();
+        for (Task t : [SELECT WhatId FROM Task
+                       WHERE WhatId IN :completedIds AND Subject = 'Project close-out review']) {
+            alreadyDone.add(t.WhatId);
+        }
+        for (Project__c p : [SELECT Id, OwnerId FROM Project__c WHERE Id IN :completedIds]) {
+            if (!alreadyDone.contains(p.Id)) {
+                tasks.add(new Task(WhatId = p.Id, OwnerId = p.OwnerId,
+                                   Subject = 'Project close-out review', ActivityDate = Date.today().addDays(7)));
+            }
+        }
+
+        try {
+            insert tasks;
+            // Everything up to here is done; a later failure resumes after this event
+            EventBus.TriggerContext.currentContext().setResumeCheckpoint(lastReplayId);
+        } catch (DmlException ex) {
+            if (ex.getDmlType(0) == StatusCode.UNABLE_TO_LOCK_ROW
+                    && EventBus.TriggerContext.currentContext().retries < 4) {
+                // Transient: redeliver the same batch, with back-off handled by the platform
+                throw new EventBus.RetryableException('Lock contention, retrying: ' + ex.getMessage());
+            }
+            // Permanent or too many retries: log it and move on (don't block the subscription)
+            EventBus.publish(new Error_Event__e(Source__c = 'ProjectStatusChangeHandler',
+                                                Message__c = ex.getMessage().left(32000)));
+        }
+    }
+}
+  </script>
+  <p class="explain">The trigger runs as the Automated Process user, so tasks are created by that user. To run as an integration user with a smaller batch, deploy the config below.</p>
+  <script type="text/plain" class="code" data-lang="xml" data-title="ProjectStatusChangeConfig.platformEventSubscriberConfig-meta.xml">
+<?xml version="1.0" encoding="UTF-8"?>
+<PlatformEventSubscriberConfig xmlns="http://soap.sforce.com/2006/04/metadata">
+    <masterLabel>ProjectStatusChangeConfig</masterLabel>
+    <platformEventConsumer>ProjectStatusChangeTrigger</platformEventConsumer>
+    <batchSize>200</batchSize>
+    <user>integration.user@yourcompany.com</user>
+</PlatformEventSubscriberConfig>
+  </script>
+
+  <h3>3. An error logger that survives rollbacks</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ErrorEventLogger.cls">
+public without sharing class ErrorEventLogger {
+    // Error_Event__e uses "Publish Immediately": the event is sent even if this transaction rolls back
+    public static void log(String source, Exception e) {
+        EventBus.publish(new Error_Event__e(
+            Source__c  = source,
+            Message__c = (e.getTypeName() + ': ' + e.getMessage() + '\n' + e.getStackTraceString()).left(32000)
+        ));
+    }
+}
+
+// Subscriber writes the permanent log record in its own transaction
+trigger ErrorEventTrigger on Error_Event__e (after insert) {
+    List<Error_Log__c> logs = new List<Error_Log__c>();
+    for (Error_Event__e e : Trigger.new) {
+        logs.add(new Error_Log__c(Source__c = e.Source__c, Message__c = e.Message__c));
+    }
+    insert logs;
+}
+
+// Usage
+// try { ... } catch (Exception e) { ErrorEventLogger.log('ProjectService.approve', e); throw e; }
+  </script>
+
+  <h3>4. Testing publishers and subscribers</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectStatusChangeTest.cls">
+@isTest
+private class ProjectStatusChangeTest {
+
+    @isTest
+    static void completedEventCreatesOneTask() {
+        Project__c p = new Project__c(Name = 'P-1', Project_Title__c = 'Portal', Status__c = 'In Progress');
+        insert p;
+
+        Test.startTest();
+        Database.SaveResult sr = EventBus.publish(new Project_Status_Change__e(
+            Project_Id__c = p.Id, Old_Status__c = 'In Progress', New_Status__c = 'Completed'));
+        Assert.isTrue(sr.isSuccess());
+        Test.stopTest();                                  // events are delivered here
+
+        Assert.areEqual(1, [SELECT COUNT() FROM Task WHERE WhatId = :p.Id]);
+    }
+
+    @isTest
+    static void duplicateEventIsIgnored() {
+        Project__c p = new Project__c(Name = 'P-2', Project_Title__c = 'Mobile', Status__c = 'In Progress');
+        insert p;
+        Project_Status_Change__e e = new Project_Status_Change__e(
+            Project_Id__c = p.Id, Old_Status__c = 'In Progress', New_Status__c = 'Completed');
+
+        Test.startTest();
+        EventBus.publish(e);
+        Test.getEventBus().deliver();                     // deliver now, mid-test
+        EventBus.publish(e.clone());
+        Test.stopTest();
+
+        Assert.areEqual(1, [SELECT COUNT() FROM Task WHERE WhatId = :p.Id], 'Handler must be idempotent');
+    }
+}
+  </script>
+
+  <h3>5. A Change Data Capture trigger</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectChangeEventTrigger.trigger">
+// Enable CDC for Project__c first: Setup → Change Data Capture
+trigger ProjectChangeEventTrigger on Project__ChangeEvent (after insert) {
+    Set<String> budgetChanged = new Set<String>();
+    Set<String> needsRequery  = new Set<String>();
+
+    for (Project__ChangeEvent evt : Trigger.new) {
+        EventBus.ChangeEventHeader h = evt.ChangeEventHeader;
+
+        if (h.changetype.startsWith('GAP')) {             // no field data: fetch the current record
+            needsRequery.addAll(h.recordids);
+            continue;
+        }
+        if (h.changetype == 'UPDATE' && h.changedfields.contains('Budget__c')) {
+            budgetChanged.addAll(h.recordids);            // one event can cover several records
+        }
+        // On UPDATE, unchanged fields are null: evt.Budget__c is only set if it changed
+    }
+
+    if (!budgetChanged.isEmpty() || !needsRequery.isEmpty()) {
+        Set<String> ids = new Set<String>(budgetChanged);
+        ids.addAll(needsRequery);
+        System.enqueueJob(new PmoBudgetSyncJob(ids));     // callout out of the trigger (Day 12)
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectChangeEventTest.cls">
+@isTest
+private class ProjectChangeEventTest {
+    @isTest
+    static void budgetChangeIsCaptured() {
+        Test.enableChangeDataCapture();                   // CDC events are off in tests by default
+        Project__c p = new Project__c(Name = 'P-3', Project_Title__c = 'ERP', Budget__c = 1000);
+        insert p;
+        Test.getEventBus().deliver();                     // deliver the CREATE event
+
+        Test.startTest();
+        p.Budget__c = 2000;
+        update p;
+        Test.getEventBus().deliver();                     // deliver the UPDATE event
+        Test.stopTest();
+
+        Assert.areEqual(1, [SELECT COUNT() FROM AsyncApexJob
+                            WHERE ApexClass.Name = 'PmoBudgetSyncJob'], 'Only the UPDATE should enqueue a sync');
+    }
+}
+  </script>
+  <p class="explain"><code>PmoBudgetSyncJob</code> is a Queueable with <code>Database.AllowsCallouts</code> taking a <code>Set&lt;String&gt;</code> of Ids, built like Day 12's PmoSyncJob.</p>
+
+  <h3>6. Real-time UI with lightning/empApi</h3>
+  <script type="text/plain" class="code" data-lang="javascript" data-title="projectStatusBanner.js">
+import { LightningElement, api } from 'lwc';
+import { subscribe, unsubscribe, onError } from 'lightning/empApi';
+
+export default class ProjectStatusBanner extends LightningElement {
+    @api recordId;
+    message;
+    subscription;
+    channel = '/event/Project_Status_Change__e';
+
+    connectedCallback() {
+        onError(error => console.error('empApi error', JSON.stringify(error)));
+        // -1 = only new events from now on
+        subscribe(this.channel, -1, (msg) => {
+            const e = msg.data.payload;
+            if (e.Project_Id__c === this.recordId) {
+                this.message = `Status changed from ${e.Old_Status__c} to ${e.New_Status__c}`;
+            }
+        }).then(sub => { this.subscription = sub; });
+    }
+
+    disconnectedCallback() {
+        if (this.subscription) unsubscribe(this.subscription);   // avoid leaking subscriptions
+    }
+}
+  </script>
+
+  <h3>7. Bulk API 2.0: a nightly upsert</h3>
+  <script type="text/plain" class="code" data-lang="bash" data-title="Bulk API 2.0 ingest job (curl)">
+API="$INSTANCE/services/data/v62.0"
+
+# 1. Create the job: upsert Projects on the External ID
+JOB=$(curl -s -X POST "$API/jobs/ingest" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"object":"Project__c","operation":"upsert","externalIdFieldName":"ERP_Project_Code__c",
+       "contentType":"CSV","lineEnding":"LF"}' | jq -r .id)
+
+# 2. Upload the CSV (up to 150 MB per job; sort child files by parent to avoid lock errors)
+curl -s -X PUT "$API/jobs/ingest/$JOB/batches" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: text/csv" \
+  --data-binary @projects.csv
+# projects.csv:
+# ERP_Project_Code__c,Project_Title__c,Budget__c,Region__c
+# ERP-1001,CRM Revamp,1500000,APAC
+
+# 3. Close the job so processing starts
+curl -s -X PATCH "$API/jobs/ingest/$JOB" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"state":"UploadComplete"}'
+
+# 4. Poll until state is JobComplete or Failed
+curl -s "$API/jobs/ingest/$JOB" -H "Authorization: Bearer $TOKEN" | jq '{state, numberRecordsProcessed, numberRecordsFailed}'
+
+# 5. Download results
+curl -s "$API/jobs/ingest/$JOB/failedResults/" -H "Authorization: Bearer $TOKEN" > failed.csv
+curl -s "$API/jobs/ingest/$JOB/successfulResults/" -H "Authorization: Bearer $TOKEN" > ok.csv
+  </script>
+
+  <h3>8. Composite: a project and its first expense in one request</h3>
+  <script type="text/plain" class="code" data-lang="bash" data-title="Composite API with references (curl)">
+curl -s -X POST "$INSTANCE/services/data/v62.0/composite" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{
+    "allOrNone": true,
+    "compositeRequest": [
+      { "method": "PATCH",
+        "url": "/services/data/v62.0/sobjects/Project__c/ERP_Project_Code__c/ERP-2001",
+        "referenceId": "proj",
+        "body": { "Project_Title__c": "Data Platform", "Budget__c": 800000 } },
+      { "method": "GET",
+        "url": "/services/data/v62.0/sobjects/Project__c/ERP_Project_Code__c/ERP-2001?fields=Id",
+        "referenceId": "projRec" },
+      { "method": "POST",
+        "url": "/services/data/v62.0/sobjects/Expense__c",
+        "referenceId": "exp",
+        "body": { "Name": "Kick-off", "Amount__c": 25000, "Project__c": "@{projRec.Id}" } }
+    ]
+  }'
+# Counts as ONE API request; allOrNone rolls back every step if any fails
+  </script>
+</section>
+
+<!-- 09 -->
+<section id="bugs">
+  <div class="sechead"><span class="label">09 · Interview drill</span><h2>Spot the bug</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAllB" type="button">Show all answers</button>
+    <button class="btn" id="closeAllB" type="button">Hide all answers</button>
+  </div>
+  <div id="bugList"></div>
+</section>
+
+<!-- 10 -->
+<section id="lab">
+  <div class="sechead"><span class="label">10 · Hands-on (about 2–3 hours)</span><h2>Lab: events from end to end</h2></div>
+  <ol class="steps">
+    <li><b>Define events.</b> Create <code>Project_Status_Change__e</code> (Publish After Commit) and <code>Error_Event__e</code> (Publish Immediately) with the fields above.</li>
+    <li><b>Publish from Apex.</b> Deploy <code>ProjectEventPublisher</code> and call it from your Day 11 Project trigger handler's after update.</li>
+    <li><b>Apex subscriber.</b> Deploy the trigger and handler. Change a Project to Completed and confirm the task appears, created by Automated Process.</li>
+    <li><b>Flow subscriber.</b> Build a platform event-triggered flow on the same event that posts to the project's Chatter feed or sends a custom notification when the new status is On Hold. Both subscribers receive the same event.</li>
+    <li><b>Publish behaviour.</b> In Execute Anonymous, publish a status event and then throw an exception. No task appears. Do the same with an <code>Error_Event__e</code>: the log record is still created.</li>
+    <li><b>Subscription view.</b> In Setup, open the event's Subscriptions; note the last processed ReplayId; suspend and resume the trigger.</li>
+    <li><b>Tests.</b> Deploy <code>ProjectStatusChangeTest</code> and confirm it passes.</li>
+    <li><b>CDC.</b> Enable CDC on Project__c, deploy a simple change event trigger that writes <code>changedfields</code> to a debug log, update a budget and read the log.</li>
+    <li><b>UI.</b> Put <code>projectStatusBanner</code> on the Project record page, open it in two tabs, change the status in one and watch the other.</li>
+    <li><b>Bulk.</b> With Workbench or curl, run a Bulk API 2.0 upsert of 20 Projects with two bad rows; download and read <code>failedResults</code>.</li>
+  </ol>
+</section>
+
+<!-- 11 -->
+<section id="interview">
+  <div class="sechead"><span class="label">11 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 12 -->
+<section id="recap">
+  <div class="sechead"><span class="label">12 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Business events set to Publish Immediately.</li>
+    <li>Expecting a Platform Event trigger to run as the user who published.</li>
+    <li>Writing a <code>before insert</code> trigger on an event.</li>
+    <li>Subscribers that aren't idempotent.</li>
+    <li>Retrying forever with RetryableException.</li>
+    <li>Ignoring CDC gap events and echo loops from your own integration.</li>
+    <li>Thinking events can be queried with SOQL.</li>
+    <li>Loading millions of records one REST call at a time.</li>
+    <li>Parallel bulk loads that aren't sorted by parent.</li>
+    <li>Choosing Salesforce Connect when you need triggers or reporting on that data.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>Platform Events</b>Custom business events; EventBus.publish returns SaveResults; subscribers: Apex, Flow, Pub/Sub, empApi.</div>
+    <div><b>Publish behaviour</b>After Commit for business events; Immediately for logs that must survive rollback.</div>
+    <div><b>Event triggers</b>After insert, async, Automated Process user, up to 2,000 per batch, RetryableException up to 9, checkpoints.</div>
+    <div><b>CDC</b>Automatic change events; header with changeType, changedFields, recordIds; handle gaps; 72 h replay.</div>
+    <div><b>Pub/Sub API</b>gRPC + Avro, publish and subscribe, flow control; store the ReplayId.</div>
+    <div><b>Bulk API 2.0</b>Create, upload CSV, close, poll, results; parallel; sort by parent; upsert on External ID.</div>
+    <div><b>Composite</b>25 subrequests with references, 200 records for collections and tree; one API call.</div>
+    <div><b>Patterns</b>Request-reply, fire-and-forget, batch sync, remote call-in, UI update, virtualization (Salesforce Connect).</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 20)</span>
+    <p>Secure Apex and LWC: with/without/inherited sharing, user mode and stripInaccessible, Apex managed sharing, and XSS, CSRF and Lightning Web Security.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const p = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  p.appendChild(code); fig.append(cap, p); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+function wire(openId, closeId, host) {
+  document.getElementById(openId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+  document.getElementById(closeId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+}
+
+const BUGS = [
+ ["Easy", `<code>trigger OrderEvt on Order_Event__e (before insert) { ... }</code>`,
+  `<p>Platform Event triggers support <b>after insert only</b>. This doesn't compile.</p>`],
+ ["Easy", `<code>List&lt;Project_Status_Change__e&gt; recent = [SELECT Project_Id__c FROM Project_Status_Change__e];</code>`,
+  `<p>Platform Events <b>can't be queried</b> with SOQL. If you need history, have a subscriber write records to a custom object, or replay from an external subscriber.</p>`],
+ ["Easy", `<code>EventBus.publish(evt);</code> with no check of the returned SaveResult.`,
+  `<p>Publishing can fail (validation of field values, allocation limits). Check <code>isSuccess()</code> and log the errors.</p>`],
+ ["Medium", `An "Order Created" event is configured as Publish Immediately. Sometimes the ERP receives orders that don't exist in Salesforce.`,
+  `<p>The order insert rolled back but the event was already sent. Use <b>Publish After Commit</b> for business events.</p>`],
+ ["Medium", `A Platform Event trigger sets <code>OwnerId = UserInfo.getUserId()</code> on new records, expecting the user who changed the project.`,
+  `<p>The subscriber runs as the <b>Automated Process</b> user (or the user set in PlatformEventSubscriberConfig), not the publisher. Put the user Id in an event field, or use <code>CreatedById</code> of the event.</p>`],
+ ["Medium", `A test publishes an event and immediately asserts that the subscriber created a Task, without <code>Test.stopTest()</code> or <code>Test.getEventBus().deliver()</code>.`,
+  `<p>Events in tests are delivered only at <b>stopTest()</b> or <b>deliver()</b>. The assertion runs before the subscriber.</p>`],
+ ["Medium", `A subscriber always throws <code>EventBus.RetryableException</code> when the ERP is down.`,
+  `<p>After <b>9 retries</b> the subscription moves to an error state and stops processing. Limit retries using <code>currentContext().retries</code>, then log or park the events for later reprocessing.</p>`],
+ ["Hard", `A middleware listens to Project CDC events and writes updates from the ERP back to Salesforce. Every update triggers another update, forever.`,
+  `<p>An <b>echo loop</b>: the integration reacts to its own changes. Ignore events whose <code>changeOrigin</code> or <code>commitUser</code> is the integration, or compare values before writing.</p>`],
+ ["Hard", `A nightly job loads 5 million Expense__c rows with Bulk API in parallel and gets many UNABLE_TO_LOCK_ROW errors.`,
+  `<p>Child rows for the same parent Project land in different parallel chunks and lock the parent (roll-ups, sharing). <b>Sort the file by parent Id</b>, reduce automation during the load, and retry failed rows.</p>`],
+ ["Hard", `A CDC subscriber reads <code>evt.Status__c</code> on every UPDATE event and blanks the status in the ERP when it's null.`,
+  `<p>On updates, <b>unchanged fields are null</b>. Use <code>changedFields</code> to know what changed, and re-query for gap events.</p>`]
+];
+wire('openAllB', 'closeAllB', renderQA('bugList', BUGS, 'b'));
+
+const QA = [
+ ["Basic","What is a Platform Event?",
+  `<p>A custom event message (<code>__e</code>) on Salesforce's event bus for decoupled, event-driven integration. It's published from Apex with EventBus.publish, from Flow, or via the APIs, and subscribed by Apex triggers (after insert), platform event-triggered flows, Pub/Sub API or CometD clients, and LWC empApi. Events are kept for 72 hours and can be replayed by ReplayId.</p>`],
+ ["Basic","Platform Events vs Change Data Capture?",
+  `<p>Platform Events are explicit business events with a payload you design ("Project Approved"). CDC is automatic: Salesforce publishes change events for every create, update, delete and undelete on enabled objects, with a header listing changed fields. Use CDC to replicate data; use Platform Events to signal business intent.</p>`],
+ ["Intermediate","Publish After Commit vs Publish Immediately?",
+  `<p>After Commit delivers the event only if the publishing transaction commits, so subscribers never act on rolled-back data; use it for business events. Immediately delivers even if the transaction rolls back; use it for logging and error events that must be kept.</p>`],
+ ["Intermediate","How does a Platform Event trigger differ from a normal trigger?",
+  `<p>After insert only; it runs asynchronously in its own transaction, as the Automated Process user unless configured with PlatformEventSubscriberConfig; it gets batches of up to 2,000 events; it can throw EventBus.RetryableException to have the batch redelivered (up to 9 times) and set a resume checkpoint. Exceptions don't affect the publisher.</p>`],
+ ["Intermediate","How do you test Platform Events and CDC?",
+  `<p>Publish inside Test.startTest(); events are delivered at Test.stopTest(), or explicitly with Test.getEventBus().deliver(). For CDC, call Test.enableChangeDataCapture() first, perform DML, then deliver. Then assert the subscriber's effects.</p>`],
+ ["Intermediate","What is the Pub/Sub API?",
+  `<p>The current API for external systems to publish and subscribe to Platform Events and change events. It uses gRPC over HTTP/2 with Avro payloads and pull-based flow control, so clients request batches at their own pace and can replay from a stored ReplayId. It replaces CometD for most new integrations.</p>`],
+ ["Intermediate","How does Bulk API 2.0 work?",
+  `<p>Create an ingest job with the object, operation and External ID field; upload CSV data; mark it UploadComplete; Salesforce chunks and processes it in parallel asynchronously; poll the job status, then download successful, failed and unprocessed results. Query jobs extract large data sets with paged results.</p>`],
+ ["Intermediate","What is the Composite API?",
+  `<p>A family of REST resources that combine operations in one request: /composite (up to 25 subrequests that can reference earlier results, with allOrNone), /composite/sobjects (200 records), /composite/tree (parent with children), and /composite/graph. It reduces round trips and API usage.</p>`],
+ ["Advanced","What are Outbound Messages and when would you still use them?",
+  `<p>A declarative action that sends a SOAP message with selected fields to an endpoint, retried for up to 24 hours until acknowledged. Messages can be duplicated or out of order. They're useful for a simple no-code notification to a SOAP listener; for new event-driven designs, Platform Events or CDC are preferred.</p>`],
+ ["Advanced","What is Salesforce Connect and what are its trade-offs?",
+  `<p>It exposes external data as external objects (<code>__x</code>) through OData, cross-org or custom Apex adapters, fetched live without storing it. Good for large, read-mostly data like order history. Trade-offs: no triggers or flows on that data, limited reporting, performance depends on the external system, and each view can make a call.</p>`],
+ ["Advanced","Name the main integration patterns.",
+  `<p>Remote Process Invocation request-reply (callout and wait), fire-and-forget (Platform Events, Queueable, Outbound Message), batch data synchronization (Bulk API, ETL, CDC deltas), remote call-in (external system calls Salesforce APIs), UI update based on data changes (events + empApi), and data virtualization (Salesforce Connect).</p>`],
+ ["Scenario","How do you integrate 5 million records nightly?",
+  `<p>Use middleware or an ETL tool with <b>Bulk API 2.0</b>, never per-record REST calls. Send only <b>deltas</b> where possible (a modified-date filter, or CDC during the day). <b>Upsert on an External ID</b> so reruns are safe. Load parents before children and <b>sort children by parent</b> to avoid lock errors. Reduce automation during the load (bypass flags in custom settings, defer sharing calculation if appropriate). Run outside business hours, process failed results and retry, and monitor job status and API usage.</p>`],
+ ["Scenario","When a Project is approved, the ERP, a data warehouse and a Slack bot all need to know. Design it.",
+  `<p>Publish a Project_Approved__e Platform Event (Publish After Commit) from the trigger handler or a flow. Each consumer subscribes independently: middleware via the Pub/Sub API forwards to the ERP and warehouse; the Slack bot subscribes too. Subscribers are idempotent, store their last ReplayId, and Salesforce doesn't wait on any of them or need to change when a new consumer is added.</p>`],
+ ["Scenario","A sales rep must see an account's invoices, which live in SAP and change hourly. Copy them or not?",
+  `<p>If reps only view them, use Salesforce Connect with an OData adapter: always current, no storage. If you need reports, automation or offline access on invoices, copy them with a scheduled Bulk API sync or CDC-style deltas from SAP's side. Consider volume, latency and SAP's availability.</p>`]
+];
+wire('openAll', 'closeAll', renderQA('qa', QA, 'q'));
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

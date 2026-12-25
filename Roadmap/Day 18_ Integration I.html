@@ -1,0 +1,880 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 18: Integration I</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 18 contents</span>
+  <a href="#map"><span>01</span>Integration map</a>
+  <a href="#restsoap"><span>02</span>REST vs SOAP</a>
+  <a href="#callouts"><span>03</span>Callouts from Apex</a>
+  <a href="#creds"><span>04</span>Named &amp; External Credentials</a>
+  <a href="#json"><span>05</span>JSON in Apex</a>
+  <a href="#inbound"><span>06</span>Inbound APIs &amp; Apex REST</a>
+  <a href="#oauth"><span>07</span>Connected Apps &amp; OAuth</a>
+  <a href="#code"><span>08</span>Code examples</a>
+  <a href="#bugs"><span>09</span>Spot the bug</a>
+  <a href="#lab"><span>10</span>Hands-on lab</a>
+  <a href="#interview"><span>11</span>Interview Q&amp;A</a>
+  <a href="#recap"><span>12</span>Traps &amp; recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 3 · LWC, integration &amp; secure code</span>
+  <h1>Day 18: Integration I</h1>
+  <p class="lede">Integration questions separate mid-level from senior candidates. Today covers both directions: Salesforce calling other systems (callouts, Named and External Credentials, JSON) and other systems calling Salesforce (standard APIs, custom Apex REST, Connected Apps and OAuth flows). Day 19 adds events and bulk patterns.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You can write a secure, testable callout with no hardcoded credentials.</div>
+    <div><b>You can expose</b>A bulk-friendly Apex REST endpoint with proper status codes.</div>
+    <div><b>You can explain</b>Which OAuth flow fits which integration, and how Named Credentials work.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="map">
+  <div class="sechead"><span class="label">01 · Concepts</span><h2>The integration map</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Direction</th><th>Need</th><th>Tool</th><th>Day</th></tr></thead>
+    <tbody>
+      <tr><td>Salesforce → external</td><td>Call an API and use the answer</td><td>Apex HTTP callout with a Named Credential</td><td>18</td></tr>
+      <tr><td>Salesforce → external</td><td>Slow API called from the UI</td><td>Continuation</td><td>18</td></tr>
+      <tr><td>Salesforce → external</td><td>Notify on change, user doesn't wait</td><td>Queueable callout, platform events, CDC</td><td>12, 19</td></tr>
+      <tr><td>External → Salesforce</td><td>Simple create/read/update/delete</td><td>Standard REST API, Composite, sObject Collections</td><td>18</td></tr>
+      <tr><td>External → Salesforce</td><td>Custom logic in one call</td><td>Custom Apex REST (<code>@RestResource</code>)</td><td>18</td></tr>
+      <tr><td>External → Salesforce</td><td>Large volumes</td><td>Bulk API 2.0</td><td>19</td></tr>
+      <tr><td>Both</td><td>View external data without copying it</td><td>Salesforce Connect / external objects</td><td>19</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 02 -->
+<section id="restsoap">
+  <div class="sechead"><span class="label">02 · Concepts</span><h2>REST vs SOAP</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>REST</th><th>SOAP</th></tr></thead>
+    <tbody>
+      <tr><td>Style</td><td>Resources (URLs) + HTTP verbs (GET, POST, PUT, PATCH, DELETE)</td><td>Operations described in a WSDL contract</td></tr>
+      <tr><td>Format</td><td>Usually JSON (also XML)</td><td>XML envelopes only</td></tr>
+      <tr><td>Contract</td><td>Documentation / OpenAPI spec</td><td>Strict WSDL; types are enforced</td></tr>
+      <tr><td>Weight</td><td>Lightweight, easy for web and mobile</td><td>Heavier, verbose</td></tr>
+      <tr><td>In Apex (outbound)</td><td><code>HttpRequest</code> / <code>Http</code></td><td>Generate classes with <b>WSDL2Apex</b></td></tr>
+      <tr><td>In Apex (inbound)</td><td><code>@RestResource</code> classes</td><td><code>webservice static</code> methods; Salesforce generates the WSDL</td></tr>
+      <tr><td>Used for</td><td>Most modern integrations</td><td>Legacy enterprise systems, banking, some ERPs</td></tr>
+    </tbody>
+  </table></div>
+  <h3>HTTP status codes to know</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Code</th><th>Meaning</th><th>Code</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td class="n">200</td><td>OK</td><td class="n">400</td><td>Bad request (your payload is wrong)</td></tr>
+      <tr><td class="n">201</td><td>Created</td><td class="n">401</td><td>Not authenticated (token missing/expired)</td></tr>
+      <tr><td class="n">204</td><td>No content (success, empty body)</td><td class="n">403</td><td>Authenticated but not allowed</td></tr>
+      <tr><td class="n">300s</td><td>Redirects</td><td class="n">404</td><td>Not found</td></tr>
+      <tr><td class="n"> </td><td> </td><td class="n">409 / 429</td><td>Conflict / too many requests (rate limited)</td></tr>
+      <tr><td class="n"> </td><td> </td><td class="n">500 / 503</td><td>Server error / unavailable: usually worth retrying</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 03 -->
+<section id="callouts">
+  <div class="sechead"><span class="label">03 · Concepts</span><h2>Callouts from Apex</h2></div>
+  <div class="flow"><span>HttpRequest: endpoint, method, headers, body, timeout</span><i>▸</i><span>new Http().send(req)</span><i>▸</i><span class="end">HttpResponse: status code, headers, body</span></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Limit / rule</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Callouts per transaction</td><td class="n">100</td></tr>
+      <tr><td>Timeout per callout</td><td>Default 10 s, max <b>120 s</b> (<code>setTimeout</code> in ms)</td></tr>
+      <tr><td>Total callout time per transaction</td><td class="n">120 s</td></tr>
+      <tr><td>Request/response size</td><td>Heap limit: 6 MB sync, 12 MB async</td></tr>
+      <tr><td>Endpoint allowed?</td><td>Needs a <b>Named Credential</b> or a Remote Site Setting</td></tr>
+      <tr><td>After DML in the same transaction</td><td>Not allowed: "You have uncommitted work pending" (Day 10)</td></tr>
+      <tr><td>From triggers</td><td>Only asynchronously (Queueable / @future, Day 12)</td></tr>
+      <tr><td>Long synchronous requests</td><td>Requests over 5 s count toward a limit of 10 concurrent long-running requests per org; use a <b>Continuation</b> for slow UI callouts</td></tr>
+      <tr><td>In tests</td><td>Must be mocked (<code>HttpCalloutMock</code>, Day 14)</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Good callout habits</h3>
+  <ul>
+    <li>Wrap each external system in its own <b>client class</b> (e.g. <code>ErpClient</code>): one place for URLs, headers, parsing, errors and logging.</li>
+    <li>Always <b>check the status code</b>; treat 4xx as "fix the request" and 5xx/timeouts as "retry later".</li>
+    <li>Send an <b>idempotency key</b> (e.g. the record Id) so retries don't create duplicates on the other side.</li>
+    <li>Log requests and responses (without secrets) to an integration log object.</li>
+    <li>Prefer <b>bulk endpoints</b>: one call with 200 records beats 200 calls.</li>
+    <li>For browser-side calls from LWC (rare), the domain must be added to <b>CSP Trusted Sites</b>.</li>
+  </ul>
+</section>
+
+<!-- 04 -->
+<section id="creds">
+  <div class="sechead"><span class="label">04 · Concepts</span><h2>Named Credentials and External Credentials</h2></div>
+  <p>A <b>Named Credential</b> stores an endpoint URL and how to authenticate, so code says <code>callout:ERP_API/orders</code> and never contains URLs, usernames, passwords or tokens.</p>
+  <div class="tbl"><table>
+    <thead><tr><th></th><th>Legacy Named Credential</th><th>Current model: External Credential + Named Credential</th></tr></thead>
+    <tbody>
+      <tr><td>Structure</td><td>URL and authentication in one record</td><td><b>External Credential</b> holds the auth protocol, principals and secrets; <b>Named Credential</b> holds the URL and links to it</td></tr>
+      <tr><td>Who can use it</td><td>Any code running in the org</td><td>Users need a <b>permission set</b> mapped to the External Credential's principal</td></tr>
+      <tr><td>Auth protocols</td><td>Password, OAuth, JWT, AWS Signature V4</td><td>OAuth 2.0 (browser flow, client credentials, JWT bearer), JWT, AWS Signature V4, custom headers, no auth</td></tr>
+      <tr><td>Status</td><td>Deprecated but still works</td><td>Recommended</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Named principal</b>: one shared identity (an integration account) for everyone. <b>Per-user principal</b>: each user authenticates with the external system and is audited individually.</li>
+    <li>Benefits: no secrets in code, no Remote Site Setting needed, automatic token refresh, secrets aren't deployed with metadata so each sandbox has its own.</li>
+    <li>Custom headers and parameters can reference credential values: <code>{!$Credential.ERP_Ext_Cred.apiKey}</code>.</li>
+    <li>The most common failure: the running user (often the Automated Process or integration user) <b>lacks the permission set</b> that grants access to the principal.</li>
+    <li>For OAuth to external providers (Google, Microsoft, custom), an <b>Auth. Provider</b> works with the External Credential.</li>
+  </ul>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"I never hardcode endpoints or secrets. I create an External Credential with the authentication protocol and a named principal, grant it through a permission set to the integration user, and a Named Credential with the URL. Apex calls callout:Name/path, and each environment keeps its own secrets."</p>
+  </div>
+</section>
+
+<!-- 05 -->
+<section id="json">
+  <div class="sechead"><span class="label">05 · Concepts</span><h2>JSON in Apex</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Method</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td><code>JSON.serialize(obj)</code> / <code>serialize(obj, true)</code></td><td>Apex → JSON; <code>true</code> leaves out null fields</td></tr>
+      <tr><td><code>JSON.deserialize(json, Wrapper.class)</code></td><td>JSON → typed Apex classes. Best for known structures; extra fields are ignored</td></tr>
+      <tr><td><code>JSON.deserializeStrict(...)</code></td><td>Fails if the JSON has fields your class doesn't</td></tr>
+      <tr><td><code>JSON.deserializeUntyped(json)</code></td><td>JSON → <code>Map&lt;String, Object&gt;</code> / <code>List&lt;Object&gt;</code> for dynamic or partial payloads</td></tr>
+      <tr><td><code>JSONParser</code> / <code>JSONGenerator</code></td><td>Streaming read/write for very large or unusual payloads</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Field names that are Apex reserved words (<code>date</code>, <code>type</code>, <code>number</code>) can't be wrapper properties: rename them in the JSON string before deserializing, or read them with <code>deserializeUntyped</code>.</li>
+    <li>Tools like JSON2Apex generate wrapper classes from a sample payload.</li>
+    <li>XML: <code>Dom.Document</code> / <code>Dom.XmlNode</code>, or <code>XmlStreamReader</code> / <code>XmlStreamWriter</code>.</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section id="inbound">
+  <div class="sechead"><span class="label">06 · Concepts</span><h2>Inbound: standard APIs and custom Apex REST</h2></div>
+  <h3>Standard APIs (no code)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>API</th><th>Good for</th></tr></thead>
+    <tbody>
+      <tr><td><b>REST API</b> (<code>/services/data/vXX.X/…</code>)</td><td>CRUD on records, SOQL queries, describe; JSON</td></tr>
+      <tr><td><b>Composite / sObject Collections / Tree / Graph</b></td><td>Several operations or up to 200 records per request, with references between steps</td></tr>
+      <tr><td><b>SOAP API</b> (Enterprise or Partner WSDL)</td><td>Strongly typed (Enterprise, org-specific) or generic (Partner, any org) enterprise integrations</td></tr>
+      <tr><td><b>Bulk API 2.0</b></td><td>Thousands to millions of records as CSV jobs (Day 19)</td></tr>
+      <tr><td><b>Pub/Sub API</b></td><td>Publishing and subscribing to events externally (Day 19)</td></tr>
+      <tr><td><b>Metadata / Tooling API</b></td><td>Deployments and developer tools (Day 24)</td></tr>
+    </tbody>
+  </table></div>
+  <p>Every inbound call uses an <b>access token</b> from OAuth and counts toward the org's <b>daily API request limit</b>. Design integrations to send records in bulk.</p>
+  <h3>Custom Apex REST</h3>
+  <ul>
+    <li>A <code>global</code> class with <code>@RestResource(urlMapping='/v1/projects/*')</code>, exposed at <code>/services/apexrest/v1/projects/</code>.</li>
+    <li><code>global static</code> methods with <b>one per HTTP verb</b>: <code>@HttpGet</code>, <code>@HttpPost</code>, <code>@HttpPut</code>, <code>@HttpPatch</code>, <code>@HttpDelete</code>.</li>
+    <li>Read input from <code>RestContext.request</code> (URI, params, headers, <code>requestBody</code>); set <code>RestContext.response.statusCode</code>, headers and body.</li>
+    <li>Runs as the authenticated user with normal governor limits; use <code>with sharing</code> and user mode.</li>
+    <li>Version in the URL (<code>/v1/</code>, <code>/v2/</code>), accept lists, return per-record results and correct status codes.</li>
+    <li>Use it when one call must run business logic: validate, upsert parent and children, and return a custom response. For plain CRUD, the standard API is enough.</li>
+  </ul>
+</section>
+
+<!-- 07 -->
+<section id="oauth">
+  <div class="sechead"><span class="label">07 · Concepts</span><h2>Connected Apps and OAuth flows</h2></div>
+  <p>A <b>Connected App</b> registers an external application with Salesforce: it gets a <b>consumer key</b> (client id) and <b>secret</b>, allowed <b>OAuth scopes</b> (e.g. <code>api</code>, <code>refresh_token</code>, <code>openid</code>), a callback URL, and policies (who may use it, IP restrictions, refresh token expiry). Salesforce has also introduced <b>External Client Apps</b> as the newer, packaging-friendly way to define the same thing.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>OAuth flow</th><th>Who / when</th><th>How it works</th></tr></thead>
+    <tbody>
+      <tr><td><b>Web Server</b> (authorization code, with PKCE)</td><td>A web app acting for a logged-in user</td><td>User logs in on Salesforce, app gets a code, exchanges it (with the secret) for access + refresh tokens</td></tr>
+      <tr><td><b>JWT Bearer</b></td><td>Server-to-server, no user present (CI/CD, middleware)</td><td>App signs a JWT with a private key; Salesforce verifies with the uploaded certificate; user must be pre-authorised; no refresh token needed</td></tr>
+      <tr><td><b>Client Credentials</b></td><td>Server-to-server with a simple setup</td><td>App sends client id + secret; Salesforce runs as the "run as" user configured on the app</td></tr>
+      <tr><td><b>Device</b></td><td>Devices or CLIs with limited input</td><td>User enters a code on another device</td></tr>
+      <tr><td><b>Refresh Token</b></td><td>Keep a session alive</td><td>Exchange a refresh token for a new access token</td></tr>
+      <tr><td><b>User-Agent</b> (implicit)</td><td>Older browser/mobile apps</td><td>Token returned in the URL; replaced by Web Server + PKCE</td></tr>
+      <tr><td><b>Username-Password</b></td><td>Legacy only</td><td>Sends credentials directly; insecure, and blocked by default in newer orgs. Avoid</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Calls then send <code>Authorization: Bearer &lt;access_token&gt;</code> to the <code>instance_url</code>.</li>
+    <li>Use a dedicated <b>integration user</b> (the API-only "Salesforce Integration" user license is designed for this) with only the permissions the integration needs.</li>
+    <li>SSO is related but different: SAML or OpenID Connect lets <i>people</i> log in with a company identity provider.</li>
+  </ul>
+  <div class="callout say"><span class="label">Say it in an interview</span>
+    <p>"For a server-to-server integration I'd use JWT Bearer or Client Credentials with a dedicated, minimally permissioned integration user. For a web app acting on behalf of users, the Web Server flow with PKCE. I'd never use the Username-Password flow."</p>
+  </div>
+</section>
+
+<!-- 08 -->
+<section id="code">
+  <div class="sechead"><span class="label">08 · Developer</span><h2>Code examples</h2></div>
+
+  <h3>1. A typed GET callout through a Named Credential</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ExchangeRateClient.cls">
+public with sharing class ExchangeRateClient {
+
+    // Wrapper matching the JSON: {"base":"USD","date":"2026-11-09","rates":{"INR":83.2,"EUR":0.92}}
+    public class RatesResponse {
+        public String base;
+        public String rateDate;                     // "date" is reserved: renamed below
+        public Map<String, Decimal> rates;
+    }
+
+    public class ExchangeRateException extends Exception {}
+
+    public static Decimal getRate(String fromCurrency, String toCurrency) {
+        HttpRequest req = new HttpRequest();
+        // Named Credential "Exchange_Rates" holds the base URL and auth; no secrets here
+        req.setEndpoint('callout:Exchange_Rates/latest?base='
+            + EncodingUtil.urlEncode(fromCurrency, 'UTF-8')
+            + '&symbols=' + EncodingUtil.urlEncode(toCurrency, 'UTF-8'));
+        req.setMethod('GET');
+        req.setHeader('Accept', 'application/json');
+        req.setTimeout(20000);                      // 20 s
+
+        HttpResponse res;
+        try {
+            res = new Http().send(req);
+        } catch (CalloutException e) {               // timeout, DNS, TLS problems
+            throw new ExchangeRateException('Exchange rate service unreachable: ' + e.getMessage(), e);
+        }
+
+        if (res.getStatusCode() != 200) {
+            throw new ExchangeRateException('Exchange rate service returned ' + res.getStatusCode()
+                + ': ' + res.getBody().left(500));
+        }
+
+        String body = res.getBody().replace('"date":', '"rateDate":');   // reserved word fix
+        RatesResponse parsed = (RatesResponse) JSON.deserialize(body, RatesResponse.class);
+        Decimal rate = parsed.rates?.get(toCurrency);
+        if (rate == null) throw new ExchangeRateException('No rate for ' + toCurrency);
+        return rate;
+    }
+}
+  </script>
+
+  <h3>2. A POST client with idempotency, logging and an interface for tests</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="PmoClient.cls">
+public with sharing class PmoClient {
+
+    public class PmoProject {
+        public String externalRef;      // our Salesforce Id: idempotency key on their side
+        public String title;
+        public Decimal budget;
+        public String region;
+    }
+
+    public class PmoResult {
+        public Boolean success;
+        public Integer statusCode;
+        public String pmoId;
+        public String message;
+    }
+
+    // Bulk endpoint: one callout for many projects
+    public static List<PmoResult> sendProjects(List<Project__c> projects) {
+        List<PmoProject> payload = new List<PmoProject>();
+        for (Project__c p : projects) {
+            PmoProject dto = new PmoProject();
+            dto.externalRef = p.Id;
+            dto.title = p.Project_Title__c;
+            dto.budget = p.Budget__c;
+            dto.region = p.Region__c;
+            payload.add(dto);
+        }
+
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint('callout:PMO_System/v2/projects/bulk');
+        req.setMethod('POST');
+        req.setHeader('Content-Type', 'application/json');
+        req.setHeader('Idempotency-Key', EncodingUtil.convertToHex(
+            Crypto.generateDigest('SHA-256', Blob.valueOf(JSON.serialize(payload)))));
+        req.setBody(JSON.serialize(payload, true));            // omit null fields
+        req.setTimeout(60000);
+
+        HttpResponse res = new Http().send(req);
+        IntegrationLog.add('PMO', req, res);                   // buffered; insert after callouts
+
+        if (res.getStatusCode() == 200 || res.getStatusCode() == 207) {   // 207 = multi-status
+            return (List<PmoResult>) JSON.deserialize(res.getBody(), List<PmoResult>.class);
+        }
+        if (res.getStatusCode() >= 500 || res.getStatusCode() == 429) {
+            throw new CalloutException('Retryable PMO error ' + res.getStatusCode());   // caller retries (Day 12)
+        }
+        throw new IllegalArgumentException('PMO rejected the request: ' + res.getBody().left(500));
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="IntegrationLog.cls">
+public without sharing class IntegrationLog {
+    private static List<Integration_Log__c> buffer = new List<Integration_Log__c>();
+
+    // Collect during callouts (no DML allowed before callouts finish)...
+    public static void add(String systemName, HttpRequest req, HttpResponse res) {
+        buffer.add(new Integration_Log__c(
+            System__c      = systemName,
+            Endpoint__c    = req.getEndpoint().left(255),
+            Method__c      = req.getMethod(),
+            Status_Code__c = res.getStatusCode(),
+            Request__c     = req.getBody()?.left(32000),       // never log Authorization headers
+            Response__c    = res.getBody()?.left(32000)
+        ));
+    }
+
+    // ...then save once, after the last callout
+    public static void flush() {
+        if (!buffer.isEmpty()) {
+            Database.insert(buffer, false);
+            buffer.clear();
+        }
+    }
+}
+  </script>
+  <p class="explain">Create an <code>Integration_Log__c</code> object with those fields. Buffering matters: inserting a log between two callouts would cause "uncommitted work pending" on the second one.</p>
+
+  <h3>3. Testing the callout</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ExchangeRateClientTest.cls">
+@isTest
+private class ExchangeRateClientTest {
+
+    private class RatesMock implements HttpCalloutMock {
+        Integer status; String body;
+        RatesMock(Integer status, String body) { this.status = status; this.body = body; }
+        public HttpResponse respond(HttpRequest req) {
+            Assert.isTrue(req.getEndpoint().startsWith('callout:Exchange_Rates/latest'));
+            Assert.areEqual('GET', req.getMethod());
+            HttpResponse res = new HttpResponse();
+            res.setStatusCode(status);
+            res.setBody(body);
+            return res;
+        }
+    }
+
+    @isTest
+    static void parsesRate() {
+        Test.setMock(HttpCalloutMock.class, new RatesMock(200,
+            '{"base":"USD","date":"2026-11-09","rates":{"INR":83.25}}'));
+        Assert.areEqual(83.25, ExchangeRateClient.getRate('USD', 'INR'));
+    }
+
+    @isTest
+    static void throwsOnServerError() {
+        Test.setMock(HttpCalloutMock.class, new RatesMock(503, 'Service Unavailable'));
+        try {
+            ExchangeRateClient.getRate('USD', 'INR');
+            Assert.fail('Expected an exception');
+        } catch (ExchangeRateClient.ExchangeRateException e) {
+            Assert.isTrue(e.getMessage().contains('503'));
+        }
+    }
+}
+  </script>
+
+  <h3>4. A custom Apex REST endpoint</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectRestService.cls">
+@RestResource(urlMapping='/v1/projects/*')
+global with sharing class ProjectRestService {
+
+    global class ProjectInput {
+        public String erpCode;          // External ID
+        public String title;
+        public Decimal budget;
+        public String region;
+    }
+
+    global class ProjectOutput {
+        public String erpCode;
+        public Id recordId;
+        public Boolean created;
+        public Boolean success;
+        public String message;
+    }
+
+    // GET /services/apexrest/v1/projects/ERP-1001
+    @HttpGet
+    global static void getProject() {
+        RestResponse res = RestContext.response;
+        String erpCode = RestContext.request.requestURI.substringAfterLast('/');
+        List<Project__c> found = [SELECT Id, Name, Project_Title__c, Status__c, Budget__c
+                                  FROM Project__c WHERE ERP_Project_Code__c = :erpCode
+                                  WITH USER_MODE LIMIT 1];
+        res.addHeader('Content-Type', 'application/json');
+        if (found.isEmpty()) {
+            res.statusCode = 404;
+            res.responseBody = Blob.valueOf('{"message":"Project ' + erpCode.escapeJava() + ' not found"}');
+            return;
+        }
+        res.statusCode = 200;
+        res.responseBody = Blob.valueOf(JSON.serialize(found[0]));
+    }
+
+    // POST /services/apexrest/v1/projects/  body: [ {...}, {...} ]  (bulk upsert)
+    @HttpPost
+    global static void upsertProjects() {
+        RestResponse res = RestContext.response;
+        res.addHeader('Content-Type', 'application/json');
+
+        List<ProjectInput> inputs;
+        try {
+            inputs = (List<ProjectInput>) JSON.deserialize(
+                RestContext.request.requestBody.toString(), List<ProjectInput>.class);
+        } catch (JSONException e) {
+            res.statusCode = 400;
+            res.responseBody = Blob.valueOf('{"message":"Invalid JSON: ' + e.getMessage().escapeJava() + '"}');
+            return;
+        }
+        if (inputs == null || inputs.isEmpty() || inputs.size() > 200) {
+            res.statusCode = 400;
+            res.responseBody = Blob.valueOf('{"message":"Send between 1 and 200 projects"}');
+            return;
+        }
+
+        List<Project__c> records = new List<Project__c>();
+        for (ProjectInput i : inputs) {
+            records.add(new Project__c(ERP_Project_Code__c = i.erpCode, Project_Title__c = i.title,
+                                       Budget__c = i.budget, Region__c = i.region));
+        }
+        Database.UpsertResult[] results = Database.upsert(records, Project__c.ERP_Project_Code__c,
+                                                          false, AccessLevel.USER_MODE);
+
+        List<ProjectOutput> out = new List<ProjectOutput>();
+        Boolean anyFailed = false;
+        for (Integer i = 0; i < results.size(); i++) {
+            ProjectOutput o = new ProjectOutput();
+            o.erpCode = inputs[i].erpCode;
+            o.success = results[i].isSuccess();
+            o.recordId = results[i].getId();
+            o.created = results[i].isCreated();
+            o.message = o.success ? null : results[i].getErrors()[0].getMessage();
+            anyFailed |= !o.success;
+            out.add(o);
+        }
+        res.statusCode = anyFailed ? 207 : 200;      // 207: some rows failed, see each result
+        res.responseBody = Blob.valueOf(JSON.serialize(out));
+    }
+}
+  </script>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectRestServiceTest.cls">
+@isTest
+private class ProjectRestServiceTest {
+
+    @isTest
+    static void upsertsAndReportsPerRecord() {
+        RestRequest req = new RestRequest();
+        req.requestURI = '/services/apexrest/v1/projects/';
+        req.httpMethod = 'POST';
+        req.requestBody = Blob.valueOf('[{"erpCode":"ERP-9001","title":"Portal","budget":50000,"region":"APAC"},'
+                                     + ' {"erpCode":"ERP-9002","title":null}]');
+        RestContext.request = req;
+        RestContext.response = new RestResponse();
+
+        Test.startTest();
+        ProjectRestService.upsertProjects();
+        Test.stopTest();
+
+        Assert.areEqual(207, RestContext.response.statusCode, 'Second row is missing the required title');
+        List<Object> body = (List<Object>) JSON.deserializeUntyped(RestContext.response.responseBody.toString());
+        Assert.areEqual(true, ((Map<String, Object>) body[0]).get('success'));
+        Assert.areEqual(false, ((Map<String, Object>) body[1]).get('success'));
+    }
+
+    @isTest
+    static void returns404ForUnknownCode() {
+        RestRequest req = new RestRequest();
+        req.requestURI = '/services/apexrest/v1/projects/NOPE';
+        req.httpMethod = 'GET';
+        RestContext.request = req;
+        RestContext.response = new RestResponse();
+
+        ProjectRestService.getProject();
+        Assert.areEqual(404, RestContext.response.statusCode);
+    }
+}
+  </script>
+  <p class="explain">The 207 test assumes <code>Project_Title__c</code> is required (Day 1 lab). Adjust to your org's validation.</p>
+
+  <h3>5. Calling Salesforce from outside: OAuth and the REST API</h3>
+  <script type="text/plain" class="code" data-lang="bash" data-title="Client Credentials flow + REST API calls (curl)">
+# 1. Get an access token (Connected App with Client Credentials enabled and a run-as user)
+curl -s https://YOURDOMAIN.my.salesforce.com/services/oauth2/token \
+  -d grant_type=client_credentials \
+  -d client_id=$CONSUMER_KEY \
+  -d client_secret=$CONSUMER_SECRET
+# -> {"access_token":"00D...","instance_url":"https://YOURDOMAIN.my.salesforce.com","token_type":"Bearer",...}
+
+# 2. Run a SOQL query through the standard REST API
+curl -s "$INSTANCE/services/data/v62.0/query?q=SELECT+Id,Name+FROM+Project__c+LIMIT+5" \
+  -H "Authorization: Bearer $TOKEN"
+
+# 3. Upsert one record by External ID
+curl -s -X PATCH "$INSTANCE/services/data/v62.0/sobjects/Project__c/ERP_Project_Code__c/ERP-1001" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"Project_Title__c":"CRM Revamp","Budget__c":1500000}'
+
+# 4. Up to 200 records in one call (sObject Collections)
+curl -s -X POST "$INSTANCE/services/data/v62.0/composite/sobjects" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"allOrNone":false,"records":[
+        {"attributes":{"type":"Expense__c"},"Name":"Laptop","Amount__c":90000,
+         "Project__r":{"ERP_Project_Code__c":"ERP-1001"}}]}'
+
+# 5. Your custom Apex REST endpoint
+curl -s -X POST "$INSTANCE/services/apexrest/v1/projects/" \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '[{"erpCode":"ERP-1003","title":"Service Console","budget":250000,"region":"EMEA"}]'
+  </script>
+
+  <h3>6. Dynamic JSON with deserializeUntyped</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="UntypedJson.apex">
+String body = '{"order":{"id":"SO-77","type":"rush","lines":[{"sku":"A1","qty":2},{"sku":"B9","qty":1}]}}';
+
+Map<String, Object> root  = (Map<String, Object>) JSON.deserializeUntyped(body);
+Map<String, Object> order = (Map<String, Object>) root.get('order');
+System.debug('Order ' + order.get('id') + ' type ' + order.get('type'));   // "type" is fine here
+
+Integer totalQty = 0;
+for (Object o : (List<Object>) order.get('lines')) {
+    Map<String, Object> line = (Map<String, Object>) o;
+    totalQty += (Integer) line.get('qty');
+}
+System.debug('Total quantity: ' + totalQty);   // 3
+
+// Building JSON with a Map (handy for small payloads)
+String json = JSON.serialize(new Map<String, Object>{
+    'projectId' => 'a01XXXXXXXXXXXX', 'status' => 'Approved', 'approvedOn' => Date.today()
+});
+  </script>
+
+  <h3>7. A Continuation for a slow API called from LWC</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="CreditCheckController.cls">
+public with sharing class CreditCheckController {
+
+    // The server thread is released while waiting, so it doesn't count as a long-running request
+    @AuraEnabled(continuation=true cacheable=true)
+    public static Object startCheck(String accountNumber) {
+        Continuation con = new Continuation(60);                 // timeout in seconds (max 120)
+        con.continuationMethod = 'processResponse';
+        HttpRequest req = new HttpRequest();
+        req.setEndpoint('callout:Credit_API/score/' + EncodingUtil.urlEncode(accountNumber, 'UTF-8'));
+        req.setMethod('GET');
+        con.state = con.addHttpRequest(req);                     // up to 3 requests per Continuation
+        return con;
+    }
+
+    @AuraEnabled(cacheable=true)
+    public static Object processResponse(List<String> labels, Object state) {
+        HttpResponse res = Continuation.getResponse(labels[0]);
+        if (res.getStatusCode() != 200) {
+            throw new AuraHandledException('Credit check failed (' + res.getStatusCode() + ')');
+        }
+        return res.getBody();
+    }
+}
+// LWC: import startCheck from '@salesforce/apexContinuation/CreditCheckController.startCheck';
+//      const result = await startCheck({ accountNumber: this.accNo });
+  </script>
+
+  <h3>8. A SOAP web service (inbound) in brief</h3>
+  <script type="text/plain" class="code" data-lang="java" data-title="ProjectSoapService.cls">
+// Salesforce generates a WSDL for this class (Setup → Apex Classes → Generate WSDL)
+global with sharing class ProjectSoapService {
+    global class ProjectInfo {
+        webservice String name;
+        webservice String status;
+    }
+
+    webservice static ProjectInfo getStatus(String erpCode) {
+        Project__c p = [SELECT Name, Status__c FROM Project__c
+                        WHERE ERP_Project_Code__c = :erpCode WITH USER_MODE LIMIT 1];
+        ProjectInfo info = new ProjectInfo();
+        info.name = p.Name;
+        info.status = p.Status__c;
+        return info;
+    }
+}
+// Outbound SOAP: Setup → Apex Classes → Generate from WSDL (WSDL2Apex) creates stub classes;
+// test them with WebServiceMock and Test.setMock(WebServiceMock.class, ...).
+  </script>
+</section>
+
+<!-- 09 -->
+<section id="bugs">
+  <div class="sechead"><span class="label">09 · Interview drill</span><h2>Spot the bug</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAllB" type="button">Show all answers</button>
+    <button class="btn" id="closeAllB" type="button">Hide all answers</button>
+  </div>
+  <div id="bugList"></div>
+</section>
+
+<!-- 10 -->
+<section id="lab">
+  <div class="sechead"><span class="label">10 · Hands-on (about 2–3 hours)</span><h2>Lab: integrate in both directions</h2></div>
+  <ol class="steps">
+    <li><b>Outbound credential.</b> Pick a free public JSON API (an exchange-rate or placeholder-data API). Create an External Credential (No Authentication or Custom with an API key header), a principal, a Named Credential <code>Exchange_Rates</code>, and a permission set granting the principal; assign it to yourself.</li>
+    <li><b>Callout.</b> Adapt <code>ExchangeRateClient</code> to the API's real JSON, call it from Execute Anonymous, then remove the permission set and read the error.</li>
+    <li><b>Tests.</b> Deploy <code>ExchangeRateClientTest</code> and add a timeout test (mock throws CalloutException).</li>
+    <li><b>Logging.</b> Create <code>Integration_Log__c</code>, deploy <code>IntegrationLog</code> and <code>PmoClient</code>, and call it from Day 12's Queueable with a webhook-tester endpoint. Confirm logs are written after the callout.</li>
+    <li><b>Uncommitted work.</b> Insert a log before the callout instead of buffering, and read the error.</li>
+    <li><b>Inbound endpoint.</b> Deploy <code>ProjectRestService</code> and its test.</li>
+    <li><b>Integration user.</b> Create a user with the "Salesforce Integration" license (or a minimal profile), and a permission set with API Enabled and Project access.</li>
+    <li><b>Connected App.</b> Create a Connected App (or External Client App) with the <code>api</code> scope, enable the Client Credentials flow with the integration user as run-as user, and note the consumer key and secret.</li>
+    <li><b>Call Salesforce.</b> With curl or Postman, run the five calls in example 5. Check API usage under Setup → System Overview.</li>
+    <li><b>Workbench.</b> Use Workbench's REST Explorer to call <code>/services/apexrest/v1/projects/ERP-1001</code> and compare with the standard <code>sobjects</code> endpoint.</li>
+  </ol>
+</section>
+
+<!-- 11 -->
+<section id="interview">
+  <div class="sechead"><span class="label">11 · Interview prep</span><h2>Interview questions with model answers</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 12 -->
+<section id="recap">
+  <div class="sechead"><span class="label">12 · Before you close the day</span><h2>Common traps and a one-minute recap</h2></div>
+  <h3>Traps interviewers set</h3>
+  <ul>
+    <li>Hardcoded URLs, usernames, passwords or API keys in Apex.</li>
+    <li>Not checking the HTTP status code.</li>
+    <li>DML (even logging) before a callout in the same transaction.</li>
+    <li>Synchronous callouts from triggers.</li>
+    <li>One API call per record instead of bulk endpoints.</li>
+    <li>Using the Username-Password OAuth flow.</li>
+    <li>Integration users with System Administrator rights.</li>
+    <li>Apex REST classes that aren't <code>global</code>, or two methods for the same verb.</li>
+    <li>Forgetting the permission set for an External Credential principal.</li>
+    <li>Raising timeouts for slow UI callouts instead of using a Continuation.</li>
+  </ul>
+  <h3>One-minute recap</h3>
+  <div class="recap">
+    <div><b>REST vs SOAP</b>REST: URLs + verbs + JSON, light. SOAP: WSDL contract + XML, strict.</div>
+    <div><b>Callouts</b>HttpRequest/Http/HttpResponse; 100 per transaction, 120 s; check status; callout before DML.</div>
+    <div><b>Credentials</b>External Credential (auth, principals, permission set) + Named Credential (URL). callout:Name/path.</div>
+    <div><b>JSON</b>Typed deserialize with wrappers; deserializeUntyped for dynamic; reserved words need renaming.</div>
+    <div><b>Inbound</b>Standard REST/Composite/Bulk APIs; custom @RestResource for logic; bulk and versioned.</div>
+    <div><b>OAuth</b>Web Server + PKCE for users; JWT Bearer or Client Credentials for servers; never Username-Password.</div>
+    <div><b>Connected App</b>Consumer key/secret, scopes, policies, run-as user; External Client Apps as the newer option.</div>
+    <div><b>Slow UI calls</b>Continuation frees the thread; avoids the long-running request limit.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 19)</span>
+    <p>Integration II: platform events, Change Data Capture, Pub/Sub API, Bulk API 2.0, Composite API, outbound messages, integration patterns and Salesforce Connect.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('script.code').forEach((s, i) => {
+  const src = s.textContent.replace(/^\n/, '').replace(/\n\s*$/, '');
+  const fig = document.createElement('figure'); fig.className = 'code';
+  const cap = document.createElement('figcaption');
+  const t = document.createElement('span'); t.textContent = s.dataset.title;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copy'; b.id = 'copy' + i;
+  cap.append(t, b);
+  const p = document.createElement('pre'); const code = document.createElement('code');
+  code.className = 'language-' + s.dataset.lang; code.textContent = src;
+  p.appendChild(code); fig.append(cap, p); s.replaceWith(fig);
+  try { if (window.hljs) hljs.highlightElement(code); } catch (e) {}
+  b.addEventListener('click', () => {
+    navigator.clipboard.writeText(src).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); })
+      .catch(() => { const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = 'Press Ctrl+C'; });
+  });
+});
+
+function renderQA(hostId, list, prefix) {
+  const host = document.getElementById(hostId);
+  list.forEach(([lvl, q, a], i) => {
+    const d = document.createElement('details'); d.className = 'qa'; d.id = prefix + (i + 1);
+    d.innerHTML = `<summary><span class="n">${prefix.toUpperCase()}${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${lvl}</span></summary><div class="a">${a}</div>`;
+    host.appendChild(d);
+  });
+  return host;
+}
+function wire(openId, closeId, host) {
+  document.getElementById(openId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+  document.getElementById(closeId).onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+}
+
+const BUGS = [
+ ["Easy", `<code>req.setEndpoint('https://api.erp.com/orders'); req.setHeader('Authorization', 'Basic ' + EncodingUtil.base64Encode(Blob.valueOf('admin:Pa55w0rd')));</code>`,
+  `<p><b>Hardcoded endpoint and credentials</b>: visible in code, deployed everywhere, impossible to rotate per environment. Use a Named Credential with an External Credential: <code>req.setEndpoint('callout:ERP_API/orders')</code>.</p>`],
+ ["Easy", `<code>HttpResponse res = new Http().send(req); List&lt;Order&gt; orders = (List&lt;Order&gt;) JSON.deserialize(res.getBody(), List&lt;Order&gt;.class);</code>`,
+  `<p>No <b>status code check</b>: an error page or error JSON will throw a confusing JSONException. Check <code>res.getStatusCode()</code> and handle 4xx/5xx explicitly.</p>`],
+ ["Easy", `A callout fails with "Unauthorized endpoint, please check Setup->Security->Remote site settings".`,
+  `<p>The endpoint isn't registered. Call it through a <b>Named Credential</b> (preferred) or add a Remote Site Setting.</p>`],
+ ["Medium", `<code>insert log; HttpResponse r = new Http().send(req);</code>`,
+  `<p><b>Uncommitted work pending</b>: no callouts after DML in the same transaction. Do all callouts first and insert logs afterwards (buffer them), or move the callout to async.</p>`],
+ ["Medium", `A callout via a Named Credential works for admins but fails for the integration user with an authentication error.`,
+  `<p>The user lacks the <b>permission set mapped to the External Credential principal</b>. Assign it (for async jobs, check which user the job runs as).</p>`],
+ ["Medium", `Two methods in one <code>@RestResource</code> class are both annotated <code>@HttpPost</code>.`,
+  `<p>Only <b>one method per HTTP verb</b> per resource. Use one @HttpPost and branch on the payload or URL, or create separate resources/URL mappings.</p>`],
+ ["Medium", `The ERP calls <code>/sobjects/Order__c</code> once per order, 50,000 times a day, and the org hits its API limit.`,
+  `<p>Use <b>bulk endpoints</b>: sObject Collections or Composite (200 per call), a custom bulk Apex REST endpoint, or Bulk API 2.0 for large batches.</p>`],
+ ["Hard", `An LWC calls an Apex method that waits up to 20 s for a credit-check API. Under load, users get ConcurrentPerOrgLongTxn errors.`,
+  `<p>Synchronous requests over 5 s count toward the <b>10 concurrent long-running requests</b> limit. Use a <b>Continuation</b> (<code>@AuraEnabled(continuation=true)</code>), cache results, or make it async with a platform event back to the UI.</p>`],
+ ["Hard", `A middleware integration authenticates with the Username-Password flow using an admin's credentials.`,
+  `<p>Insecure and tied to a person. Use <b>JWT Bearer</b> or <b>Client Credentials</b> with a dedicated integration user that has only the needed permissions.</p>`]
+];
+wire('openAllB', 'closeAllB', renderQA('bugList', BUGS, 'b'));
+
+const QA = [
+ ["Basic","REST vs SOAP?",
+  `<p>REST uses resource URLs and HTTP verbs, usually with JSON, and is lightweight and easy to consume. SOAP uses a strict WSDL contract and XML envelopes, common in older enterprise systems. In Apex, REST callouts use HttpRequest, inbound REST uses @RestResource; SOAP uses WSDL2Apex outbound and webservice methods inbound.</p>`],
+ ["Basic","How do you make an HTTP callout in Apex?",
+  `<p>Create an HttpRequest, set endpoint (ideally <code>callout:NamedCredential/path</code>), method, headers, body and timeout; send it with <code>new Http().send(req)</code>; check the HttpResponse status code and parse the body. The endpoint must be allowed via a Named Credential or Remote Site Setting, and tests need an HttpCalloutMock.</p>`],
+ ["Basic","What are the callout limits?",
+  `<p>100 callouts per transaction, default 10-second timeout up to 120 seconds per callout, 120 seconds total callout time per transaction, and payloads within heap limits. No callouts after DML in the same transaction, and none synchronously from triggers.</p>`],
+ ["Intermediate","What is a Named Credential and why use it?",
+  `<p>It stores an endpoint URL and authentication so code references <code>callout:Name</code> instead of URLs and secrets. Benefits: no hardcoded credentials, no Remote Site Setting, automatic token handling, and per-environment secrets that aren't deployed. In the current model, an External Credential holds the auth protocol and principals, granted through permission sets, and the Named Credential holds the URL.</p>`],
+ ["Intermediate","Named principal vs per-user principal?",
+  `<p>A named principal uses one shared identity for everyone (an integration account). A per-user principal makes each user authenticate with the external system, so actions are audited as that user and respect their access there.</p>`],
+ ["Intermediate","How do you expose a custom REST API in Salesforce?",
+  `<p>A global class with @RestResource(urlMapping='/v1/resource/*') and global static methods annotated @HttpGet, @HttpPost, @HttpPut, @HttpPatch or @HttpDelete (one each). Read RestContext.request, set RestContext.response status and body, run with sharing and user mode, accept lists, version the URL, and return per-record results.</p>`],
+ ["Intermediate","How do you parse JSON in Apex?",
+  `<p>Deserialize into wrapper classes with JSON.deserialize for known structures, deserializeStrict to reject unknown fields, or deserializeUntyped into maps and lists for dynamic payloads. JSONParser handles streaming. Rename reserved-word keys like "date" before typed deserialization.</p>`],
+ ["Intermediate","What is a Connected App?",
+  `<p>A registration that lets an external application authenticate to Salesforce with OAuth (or SAML). It defines the consumer key and secret, callback URL, allowed scopes, and policies such as permitted users, IP relaxation, refresh token behaviour and, for Client Credentials, the run-as user. External Client Apps are Salesforce's newer equivalent.</p>`],
+ ["Advanced","Which OAuth flow would you use for a server-to-server integration?",
+  `<p>JWT Bearer (certificate-based, pre-authorised user, no stored password or refresh token) or Client Credentials (client id and secret with a configured run-as user). Both should use a dedicated integration user with minimal permissions. The Username-Password flow should not be used.</p>`],
+ ["Advanced","Explain the Web Server OAuth flow.",
+  `<p>The app redirects the user to Salesforce's authorize endpoint; the user logs in and approves; Salesforce redirects back to the callback URL with an authorization code; the app exchanges the code (with its client secret and PKCE verifier) at the token endpoint for an access token and refresh token, then calls APIs with the Bearer token.</p>`],
+ ["Advanced","What is a Continuation and when do you use it?",
+  `<p>An asynchronous callout from Visualforce, Aura or LWC: the Apex method returns a Continuation object, the server thread is released while waiting, and a callback method processes the response. Use it for slow external services (over 5 seconds) called from the UI, to avoid the limit of 10 concurrent long-running requests. Up to 3 parallel requests and 120 seconds.</p>`],
+ ["Scenario","An ERP needs to create Projects with their Expenses in Salesforce in one call, validating budgets. Design the API.",
+  `<p>A custom Apex REST endpoint (POST /v1/projects) that accepts a list of projects with nested expenses, validates budgets, upserts projects on ERP_Project_Code__c and expenses on their own External IDs (linked via the parent's External ID), using partial-success DML in user mode, and returns per-record results with 200/207/400 codes. The ERP authenticates with JWT Bearer as a dedicated integration user; calls are batched up to 200 projects.</p>`],
+ ["Scenario","A callout must happen when a Case is closed. How do you build it reliably?",
+  `<p>In the after-update trigger, detect the status change and enqueue one Queueable with Database.AllowsCallouts for the batch of Case Ids. The job queries fresh data, calls out through a Named Credential with an idempotency key, logs the result after the callout, and a finalizer retries on 5xx or timeouts with back-off. Alternatively, publish a platform event and let middleware subscribe (Day 19).</p>`]
+];
+wire('openAll', 'closeAll', renderQA('qa', QA, 'q'));
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>

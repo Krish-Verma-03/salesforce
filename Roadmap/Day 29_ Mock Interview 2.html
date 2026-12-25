@@ -1,0 +1,668 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Day 29: Mock Interview 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: sticky table of contents on the left (top strip on phones), one reading column of numbered study sections */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#14212e; --muted:#5a6878; --line:#dde3ea;
+  --accent:#0b6bcb; --accent-soft:#e3effb;
+  --tip:#0f8a6a; --tip-soft:#e2f4ee; --warn:#b5641a; --warn-soft:#fbeedf; --q:#7a4fd0; --q-soft:#efe8fb;
+  --code-bg:#0f1b27; --code-ink:#dce6f0; --c-kw:#7cc0ff; --c-str:#9ee39e; --c-com:#7f8fa1; --c-num:#f2b86b; --c-type:#e3a8ff; --c-tag:#ff9f9f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Source Sans 3",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f151c; --surface:#17202a; --ink:#e4eaf1; --muted:#97a5b4; --line:#2a3644;
+  --accent:#5aa6f0; --accent-soft:#1a2c40;
+  --tip:#4fcfa8; --tip-soft:#15302a; --warn:#e9a35f; --warn-soft:#33261a; --q:#b49af0; --q-soft:#2a2240;
+  --code-bg:#0a1017; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.62;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 72px}
+.shell{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:40px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 20px);align-self:start;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+nav.toc .label{margin-bottom:6px}
+nav.toc a{color:var(--muted);text-decoration:none;padding:5px 10px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a:hover,nav.toc a.on{color:var(--ink);border-left-color:var(--accent)}
+nav.toc a span{font-family:var(--f-mono);font-size:.72rem;margin-right:6px;color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:56px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.7rem);font-weight:800;line-height:1.15}
+h2{font-size:1.55rem;font-weight:800;line-height:1.25}
+h3{font-size:1.12rem;font-weight:700;margin-top:26px}
+p{margin:10px 0;max-width:70ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:4px 0}
+a{color:var(--accent)}
+code{font-family:var(--f-mono);font-size:.84em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.label{font-family:var(--f-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.sechead{display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.sechead .label{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--muted);max-width:66ch}
+.hero{display:flex;flex-direction:column;gap:12px}
+.goals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:8px}
+.goals div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.95rem}
+.goals b{font-family:var(--f-display);display:block}
+.callout{border-radius:8px;padding:12px 16px;margin:16px 0;max-width:74ch}
+.callout p{margin:4px 0}
+.callout .label{font-weight:600}
+.tip{background:var(--tip-soft)} .tip .label{color:var(--tip)}
+.warn{background:var(--warn-soft)} .warn .label{color:var(--warn)}
+.say{background:var(--q-soft)} .say .label{color:var(--q)}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600;background:var(--bg)}
+td code{white-space:nowrap}
+/* stack diagram */
+.stack{display:flex;flex-direction:column;gap:6px;margin:18px 0;max-width:640px}
+.layer{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px 14px;display:grid;grid-template-columns:150px 1fr;gap:12px;font-size:.92rem}
+.layer b{font-family:var(--f-display)}
+.layer.tenants{display:flex;gap:8px;flex-wrap:wrap;background:transparent;border:none;padding:0}
+.tenant{flex:1;min-width:120px;border:1px dashed var(--accent);border-radius:8px;padding:8px 10px;font-size:.85rem;background:var(--accent-soft)}
+.tenant b{font-family:var(--f-mono);font-size:.75rem;display:block}
+@media (max-width:520px){.layer{grid-template-columns:1fr;gap:2px}}
+/* flow */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:.9rem}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.flow i{font-style:normal;color:var(--muted)}
+.flow span.end{border-color:var(--accent);color:var(--accent);font-weight:600}
+/* code */
+figure.code{margin:18px 0;border-radius:10px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+figure.code figcaption{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08);font-family:var(--f-mono);font-size:.75rem;color:#a9b8c8}
+figure.code button{font:600 .72rem var(--f-mono);background:transparent;color:#cfe0f2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:3px 9px;cursor:pointer}
+figure.code pre{margin:0;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.82rem;line-height:1.6;color:var(--code-ink);tab-size:4}
+figure.code pre code{background:none;padding:0;font-size:inherit;color:inherit}
+.hljs-keyword,.hljs-built_in,.hljs-literal{color:var(--c-kw)}
+.hljs-string,.hljs-attr-value{color:var(--c-str)}
+.hljs-comment{color:var(--c-com);font-style:italic}
+.hljs-number{color:var(--c-num)}
+.hljs-title,.hljs-type,.hljs-class .hljs-title,.hljs-meta{color:var(--c-type)}
+.hljs-tag,.hljs-name{color:var(--c-tag)}
+.hljs-attr{color:var(--c-num)}
+.explain{font-size:.95rem;color:var(--muted);margin-top:-6px}
+/* Q&A */
+.qa-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 14px}
+.btn{font:600 .88rem var(--f-body);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.qa{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:8px 0}
+details.qa summary{cursor:pointer;list-style:none;padding:12px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;font-weight:600}
+details.qa summary::-webkit-details-marker{display:none}
+details.qa summary .n{font-family:var(--f-mono);font-size:.75rem;color:var(--q)}
+details.qa summary .lvl{font:600 .66rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:999px;background:var(--q-soft);color:var(--q);white-space:nowrap}
+details.qa[open] summary{border-bottom:1px dashed var(--line)}
+details.qa .a{padding:4px 16px 14px}
+details.qa .a p,details.qa .a ul{font-size:.97rem}
+ol.steps{counter-reset:s;list-style:none;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;background:var(--surface);border:1px solid var(--line);border-radius:8px;margin:8px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font:700 .8rem var(--f-mono);display:grid;place-items:center}
+ol.steps ul{margin:4px 0}
+.recap{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+.recap div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:.95rem}
+.recap b{font-family:var(--f-display);display:block;margin-bottom:2px}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;gap:24px}
+  nav.toc{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  nav.toc .label{width:100%;margin:0}
+  nav.toc a{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.82rem}
+}
+td.n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+
+
+
+<style>
+p code,li code,td code,.a code,summary code{overflow-wrap:anywhere;word-break:break-word}
+details.qa summary{grid-template-columns:auto minmax(0,1fr) auto}
+details.qa summary>span:nth-child(2){overflow-wrap:anywhere}
+.runner{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+.runner .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.runner .clock{font:700 1.6rem var(--f-mono);color:var(--ink)}
+.runner .clock.low{color:var(--warn)}
+.runner .sec{font:600 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;padding:3px 10px;border-radius:999px;background:var(--q-soft);color:var(--q)}
+.runner .progress{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin:6px 0 14px}
+.runner .progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.runner .qtext{font:600 1.15rem/1.45 var(--f-body);color:var(--ink);margin:6px 0 10px}
+.runner .qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font:500 .82rem var(--f-mono)}
+.runner .answer{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.runner .answer[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.rate{font:600 .82rem var(--f-body);padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.rate[aria-pressed="true"].good{background:var(--tip);border-color:var(--tip);color:#fff}
+.rate[aria-pressed="true"].shaky{background:var(--accent);border-color:var(--accent);color:#fff}
+.rate[aria-pressed="true"].gap{background:var(--warn);border-color:var(--warn);color:#fff}
+.idle{color:var(--muted)}
+.gaps{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.gaps ul{margin:6px 0;padding-left:20px}
+.gaps .empty{color:var(--muted)}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.score div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.score b{display:block;font:700 1.4rem var(--f-mono)}
+.cmp{width:100%}
+.cmp input{width:70px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:600 .95rem var(--f-mono)}
+.star{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+.star h4{margin:0 0 4px;font:700 1rem var(--f-body);color:var(--ink)}
+.star .hint{color:var(--muted);font-size:.9rem;margin:0 0 8px}
+.star label{display:block;font:700 .78rem var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:10px 0 4px}
+.star textarea{width:100%;min-height:64px;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:400 .92rem/1.5 var(--f-body);box-sizing:border-box;resize:vertical}
+.star .meter{font:600 .8rem var(--f-mono);color:var(--muted);margin-top:8px}
+.star .meter.ok{color:var(--tip)}
+.star .meter.long{color:var(--warn)}
+.prompt-box{width:100%;min-height:150px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:400 .85rem/1.5 var(--f-mono);box-sizing:border-box}
+</style>
+<div class="shell">
+<nav class="toc" aria-label="Contents">
+  <span class="label">Day 29 contents</span>
+  <a href="#plan"><span>01</span>The mock format</a>
+  <a href="#mock"><span>02</span>Run the mock</a>
+  <a href="#gapsec"><span>03</span>Gaps &amp; mock 1 vs 2</a>
+  <a href="#star"><span>04</span>Three STAR stories</a>
+  <a href="#resume"><span>05</span>Resume walkthrough</a>
+  <a href="#ask"><span>06</span>Questions to ask them</a>
+  <a href="#withclaude"><span>07</span>Run it with Claude</a>
+  <a href="#bank"><span>08</span>Full question bank</a>
+  <a href="#recap"><span>09</span>Recap</a>
+</nav>
+
+<main>
+<header class="hero">
+  <span class="label">30-Day Roadmap · Week 4 · Advanced, DevOps &amp; interview mode</span>
+  <h1>Day 29: Mock interview 2 — LWC + integration</h1>
+  <p class="lede">The second mock covers the Week 3–4 developer topics: LWC, integration, secure code and DevOps, plus the behavioural part that often decides between two strong candidates. Run a fresh 60-minute mock, compare it with yesterday's, build three STAR stories you can tell under pressure, make sure you can defend every line of your resume, and prepare smart questions for the interviewer.</p>
+  <div class="goals">
+    <div><b>By the end of today</b>You've done a second recorded mock and compared it with mock 1.</div>
+    <div><b>You have ready</b>Three STAR stories: a hard bug, a design decision, a conflict.</div>
+    <div><b>You can defend</b>Every resume line, and you have questions to ask at the end.</div>
+  </div>
+</header>
+
+<!-- 01 -->
+<section id="plan">
+  <div class="sechead"><span class="label">01 · Format</span><h2>The mock format</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Block</th><th>Time</th><th>Questions</th><th>Covers</th></tr></thead>
+    <tbody>
+      <tr><td>Opener</td><td class="n">3 min</td><td class="n">1</td><td>Most complex integration / what you'd improve / hardest bug (STAR)</td></tr>
+      <tr><td>LWC</td><td class="n">17 min</td><td class="n">7</td><td>Lifecycle, reactivity, data, communication, testing, performance (Days 15–17)</td></tr>
+      <tr><td>Integration</td><td class="n">18 min</td><td class="n">6</td><td>Callouts, credentials, APIs, OAuth, events, bulk, reliability (Days 18–19)</td></tr>
+      <tr><td>Security</td><td class="n">10 min</td><td class="n">4</td><td>Sharing keywords, user mode, injection, XSS, managed sharing (Day 20)</td></tr>
+      <tr><td>DevOps</td><td class="n">10 min</td><td class="n">4</td><td>Sandboxes, deployments, tests, Git and CI/CD (Day 24)</td></tr>
+      <tr><td>Closing</td><td class="n">2 min</td><td class="n">1</td><td>Your questions for them</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout tip"><span class="label">Same rules as mock 1</span>
+    <p>Out loud, recorded, no notes, reveal the model answer only after you finish. Rate yourself honestly: <b>Confident</b>, <b>Shaky</b> or <b>Gap</b>.</p>
+  </div>
+</section>
+
+<!-- 02 -->
+<section id="mock">
+  <div class="sechead"><span class="label">02 · Practice</span><h2>Run the 60-minute mock</h2></div>
+  <div class="runner" id="runner" aria-live="polite">
+    <div class="bar">
+      <div><span class="sec" id="secLabel">Ready</span></div>
+      <div class="clock" id="clock">60:00</div>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+    <div id="stage">
+      <p class="idle">Press <b>Start new mock</b> to get 23 questions picked at random from the bank: 1 opener, 7 LWC, 6 integration, 4 security, 4 DevOps and 1 closing question.</p>
+    </div>
+    <div class="row">
+      <button class="btn" id="startBtn" type="button">Start new mock</button>
+      <button class="btn" id="pauseBtn" type="button" disabled>Pause</button>
+      <button class="btn" id="prevBtn" type="button" disabled>Previous</button>
+      <button class="btn" id="nextBtn" type="button" disabled>Next</button>
+    </div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section id="gapsec">
+  <div class="sechead"><span class="label">03 · Follow-up</span><h2>Your gap list, and mock 1 vs mock 2</h2></div>
+  <div class="score">
+    <div><b id="nGood">0</b>Confident</div>
+    <div><b id="nShaky">0</b>Shaky</div>
+    <div><b id="nGap">0</b>Gap</div>
+  </div>
+  <div class="gaps" id="gapList"><p class="empty">Rate questions during the mock and they'll appear here, grouped by the day to revisit.</p></div>
+  <div class="row">
+    <button class="btn" id="copyGaps" type="button">Copy gap list</button>
+    <button class="btn" id="clearGaps" type="button">Clear ratings</button>
+  </div>
+
+  <h3>Compare with mock 1</h3>
+  <p>Enter yesterday's totals (from the Day 28 page) to see how you've moved. Percentages make the two mocks comparable even if you rated a different number of questions.</p>
+  <div class="tbl"><table class="cmp">
+    <thead><tr><th></th><th>Confident</th><th>Shaky</th><th>Gap</th><th>Confident %</th></tr></thead>
+    <tbody>
+      <tr><td>Mock 1 (Admin + Apex)</td>
+        <td><input type="number" min="0" id="m1g" aria-label="Mock 1 confident"></td>
+        <td><input type="number" min="0" id="m1s" aria-label="Mock 1 shaky"></td>
+        <td><input type="number" min="0" id="m1x" aria-label="Mock 1 gap"></td>
+        <td class="n" id="m1p">—</td></tr>
+      <tr><td>Mock 2 (this page)</td><td class="n" id="m2g">0</td><td class="n" id="m2s">0</td><td class="n" id="m2x">0</td><td class="n" id="m2p">—</td></tr>
+    </tbody>
+  </table></div>
+  <p id="cmpNote" class="explain"></p>
+  <ol class="steps">
+    <li>Watch both recordings side by side: are answers shorter, more structured, with fewer fillers?</li>
+    <li>Combine both gap lists into one; that's your plan for Day 30.</li>
+    <li>Any topic that was a Gap in both mocks gets a full re-read of that day's page tonight.</li>
+  </ol>
+</section>
+
+<!-- 04 -->
+<section id="star">
+  <div class="sechead"><span class="label">04 · Behavioural</span><h2>Three STAR stories</h2></div>
+  <p><b>S</b>ituation (context, 1–2 sentences) → <b>T</b>ask (your responsibility) → <b>A</b>ction (what <i>you</i> did, the longest part) → <b>R</b>esult (measurable outcome + what you learned). Aim for 150–300 words: about 1–2 minutes spoken. Use real experiences from your own projects; your drafts are saved in this browser only.</p>
+  <div class="callout warn"><span class="label">Rules for strong stories</span>
+    <p>Say "I", not "we", for your actions. Include one technical detail an interviewer can dig into. End with a number (time saved, errors reduced, records processed) and a lesson. Prepare follow-ups: "What would you do differently?", "What did others think?"</p>
+  </div>
+
+  <div class="star" data-story="bug">
+    <h4>1 · A hard bug you fixed</h4>
+    <p class="hint">Example shape (replace with your own): intermittent CPU time-out on Opportunity save during data loads → traced with debug logs to a flow and trigger both updating the Account and re-firing each other → consolidated into the handler with a recursion guard and a bulk test → saves under 1 s, loads succeeded, added a review rule for new automation.</p>
+    <label for="bugS">Situation</label><textarea id="bugS"></textarea>
+    <label for="bugT">Task</label><textarea id="bugT"></textarea>
+    <label for="bugA">Action</label><textarea id="bugA"></textarea>
+    <label for="bugR">Result</label><textarea id="bugR"></textarea>
+    <div class="meter">0 words · about 0 s spoken</div>
+  </div>
+
+  <div class="star" data-story="design">
+    <h4>2 · A design decision you made (or your most complex integration)</h4>
+    <p class="hint">Example shape: ERP order sync was synchronous and failed when the ERP was slow → you compared callout-in-trigger, Queueable with retries and platform events with middleware → chose Queueable + idempotency key + finalizer retries (or events if middleware existed) and explained the trade-off → zero duplicate orders, failures visible in an error log, support alerted automatically.</p>
+    <label for="designS">Situation</label><textarea id="designS"></textarea>
+    <label for="designT">Task</label><textarea id="designT"></textarea>
+    <label for="designA">Action</label><textarea id="designA"></textarea>
+    <label for="designR">Result</label><textarea id="designR"></textarea>
+    <div class="meter">0 words · about 0 s spoken</div>
+  </div>
+
+  <div class="star" data-story="conflict">
+    <h4>3 · A conflict or disagreement</h4>
+    <p class="hint">Example shape: an admin wanted to add another flow on an object that already had a trigger framework, and a deadline was close → you listened to their reason (they wanted to maintain it themselves), showed the order-of-execution risk with a quick demo, and agreed a rule: simple field updates in a before-save flow, the rest in the handler with a bypass → shipped on time, documented the rule, fewer automation clashes afterwards.</p>
+    <label for="conflictS">Situation</label><textarea id="conflictS"></textarea>
+    <label for="conflictT">Task</label><textarea id="conflictT"></textarea>
+    <label for="conflictA">Action</label><textarea id="conflictA"></textarea>
+    <label for="conflictR">Result</label><textarea id="conflictR"></textarea>
+    <div class="meter">0 words · about 0 s spoken</div>
+  </div>
+  <div class="row"><button class="btn" id="copyStories" type="button">Copy all three stories</button></div>
+</section>
+
+<!-- 05 -->
+<section id="resume">
+  <div class="sechead"><span class="label">05 · Preparation</span><h2>Resume walkthrough: defend every line</h2></div>
+  <p>Interviewers pick a line from your resume and dig until they reach the edge of your knowledge. For each bullet, be ready with these five answers:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Probe</th><th>What they're checking</th><th>Prepare</th></tr></thead>
+    <tbody>
+      <tr><td>"What exactly did <b>you</b> build?"</td><td>Ownership vs team credit</td><td>Your part in one sentence</td></tr>
+      <tr><td>"How did it work?"</td><td>Real technical depth</td><td>Objects, automation, classes, APIs, and why</td></tr>
+      <tr><td>"Why that approach?"</td><td>Judgement</td><td>The alternatives you rejected and the trade-off</td></tr>
+      <tr><td>"What went wrong?"</td><td>Honesty, learning</td><td>One problem and how you solved it</td></tr>
+      <tr><td>"What was the result?"</td><td>Impact</td><td>A number or a concrete outcome</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>Remove or soften any skill you can't discuss for two minutes (e.g. a cloud you only saw in a demo); keep certifications you can back up.</li>
+    <li>Have one-sentence explanations for each project's business purpose, not just the technology.</li>
+    <li>Know your numbers: team size, record volumes, number of users, release frequency.</li>
+    <li>Link your GitHub Project Tracker (Day 21) and be ready to share your screen and walk through it.</li>
+    <li>Be ready for "What would you improve in your last project?": name a real weakness (e.g. too much logic in flows, missing tests, no CI), what you'd change, and why it matters.</li>
+  </ul>
+</section>
+
+<!-- 06 -->
+<section id="ask">
+  <div class="sechead"><span class="label">06 · Closing</span><h2>Questions to ask the interviewer</h2></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Topic</th><th>Good questions</th></tr></thead>
+    <tbody>
+      <tr><td>The work</td><td>"What would I work on in my first three months?" · "Which clouds and products does the team use most?" · "Is it mostly new builds, enhancements or support?"</td></tr>
+      <tr><td>Engineering practice</td><td>"How do you deploy: change sets, DevOps Center, CLI pipelines?" · "How are code reviews and testing done?" · "How do you decide between Flow and Apex?"</td></tr>
+      <tr><td>Team</td><td>"How is the team structured: admins, developers, architects, QA?" · "Who would I work with most closely?"</td></tr>
+      <tr><td>Growth</td><td>"How do developers grow here: certifications, architecture work, mentoring?" · "What does a great first year look like?"</td></tr>
+      <tr><td>Challenges</td><td>"What's the biggest technical challenge in the org right now?" · "What made the last person in this role successful?"</td></tr>
+    </tbody>
+  </table></div>
+  <p>Ask 2–3, listen, and connect the answer back to your experience. Avoid salary and leave questions in technical rounds unless they raise them.</p>
+</section>
+
+<!-- 07 -->
+<section id="withclaude">
+  <div class="sechead"><span class="label">07 · Lab option</span><h2>Run it with Claude</h2></div>
+  <textarea class="prompt-box" id="claudePrompt" readonly aria-label="Prompt for mock interview 2 with Claude">Act as a senior Salesforce technical interviewer for a Salesforce Developer role. Run a 60-minute mock interview focused on LWC, integration, security and DevOps.
+
+Format:
+- 1 behavioural opener: "Describe your most complex integration" (expect a STAR answer)
+- 7 LWC questions (lifecycle, reactivity, @wire vs imperative, events and LMS, LDS, Jest, performance)
+- 6 integration questions (callouts and limits, Named/External Credentials, Apex REST, OAuth flows, Platform Events vs CDC, Bulk API, retries and idempotency)
+- 4 security questions (sharing keywords, USER_MODE vs SECURITY_ENFORCED, SOQL injection, XSS/LWS)
+- 4 DevOps questions (sandboxes, test levels, validate and quick deploy, Git branching and CI/CD)
+- Closing: ask "What would you improve in your last project?" and then invite my questions.
+
+Rules:
+- One question at a time; wait for my answer.
+- Ask at most one follow-up when my answer is incomplete, then score 0–3 with one sentence of feedback.
+- For behavioural answers, check for Situation, Task, Action, Result and a measurable outcome.
+- At the end, give a table of scores, the topics I should revise, and three things I did well.
+Start with the opener.</textarea>
+  <div class="row"><button class="btn" id="copyPrompt" type="button">Copy prompt</button></div>
+</section>
+
+<!-- 08 -->
+<section id="bank">
+  <div class="sechead"><span class="label">08 · Review</span><h2>Full question bank with model answers</h2></div>
+  <div class="qa-tools">
+    <button class="btn" id="openAll" type="button">Show all answers</button>
+    <button class="btn" id="closeAll" type="button">Hide all answers</button>
+  </div>
+  <div id="qa"></div>
+</section>
+
+<!-- 09 -->
+<section id="recap">
+  <div class="sechead"><span class="label">09 · Before you close the day</span><h2>Recap</h2></div>
+  <div class="recap">
+    <div><b>Mock 2</b>LWC, integration, security, DevOps; out loud, recorded; compare with mock 1.</div>
+    <div><b>STAR</b>Situation, Task, Action (longest), Result with a number; 1–2 minutes; "I" not "we".</div>
+    <div><b>Three stories</b>A hard bug, a design decision/complex integration, a conflict.</div>
+    <div><b>Resume</b>For each line: what you built, how, why, what went wrong, the result.</div>
+    <div><b>Improve question</b>A real weakness, the fix, and why it matters.</div>
+    <div><b>Your questions</b>Work, engineering practice, team, growth, challenges: ask 2–3.</div>
+    <div><b>Gap plan</b>Merge both mocks' gap lists; double gaps get a full re-read.</div>
+    <div><b>Tomorrow</b>Final revision on Day 30.</div>
+  </div>
+  <div class="callout tip"><span class="label">Tomorrow (Day 30)</span>
+    <p>Final revision: work through your combined gap list, the cheat sheet, and rest before the interview.</p>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+function copyText(text, btn) {
+  const done = () => { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = o, 1500); };
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { btn.textContent = 'Press Ctrl+C'; }
+    ta.remove();
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done).catch(fallback); else fallback();
+}
+function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function load(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+const $ = id => document.getElementById(id);
+
+const DAY = {15:'LWC fundamentals',16:'LWC data access',17:'LWC communication & ecosystem',18:'Integration I: callouts & APIs',19:'Integration II: events & bulk',20:'Secure Apex & LWC',21:'Mini project',24:'Deployment & DevOps',29:'Behavioural (this page)'};
+
+/* [id, section, day, minutes, question, answer] */
+const Q = [
+ ["o1","Opener",29,3,"Describe your most complex integration.",
+  `<p>Use STAR (section 04, story 2). Cover: the systems and data involved, the direction and volume, how you authenticated (Named/External Credentials, OAuth flow), sync vs async choice, error handling, retries and idempotency, monitoring, and a measurable result. Close with what you'd improve.</p>`],
+ ["o2","Opener",29,3,"What would you improve in your last project?",
+  `<p>Name a real, specific weakness and show judgement: e.g. "Too much logic was split between flows and triggers on Opportunity, which made the order of execution hard to predict. I'd consolidate into one handler with clear rules for when to use Flow, add a bypass, and add CI validation so problems surface before UAT." Avoid blaming others; focus on what you'd do.</p>`],
+ ["o3","Opener",29,3,"Tell me about the hardest bug you've fixed.",
+  `<p>STAR (section 04, story 1): symptoms, how you investigated (logs, reproduction, Replay Debugger, isolating automation), root cause, the fix with a test, the result and what you changed in the process to prevent it again.</p>`],
+
+ ["l1","LWC",15,2.5,"Explain the LWC lifecycle hooks in order.",
+  `<p>constructor (no DOM, no public properties set yet) → connectedCallback (inserted; good for initial data calls and subscriptions) → render → renderedCallback (after every render; guard against loops) → disconnectedCallback (clean up subscriptions and timers). errorCallback catches errors from child components. Children render before the parent's renderedCallback.</p>`],
+ ["l2","LWC",15,2.5,"@api vs @track vs plain fields: how does reactivity work?",
+  `<p>All class fields are reactive: reassigning them re-renders. @api makes a property public, set by the parent (the child shouldn't mutate it). @track is only needed to observe mutations inside plain objects or arrays (e.g. <code>this.obj.x = 1</code>); otherwise reassign a new object or array. Getters recompute when the fields they use change.</p>`],
+ ["l3","LWC",17,2.5,"How do parent and child components communicate?",
+  `<p>Parent → child: set @api properties or call @api methods. Child → parent: dispatch a CustomEvent with detail; the parent listens with on&lt;eventname&gt;. Use <code>bubbles</code>/<code>composed</code> only when the event must cross shadow boundaries. Unrelated components: Lightning Message Service.</p>`],
+ ["l4","LWC",17,2.5,"Lightning Message Service vs custom events vs pub-sub?",
+  `<p>Custom events: parent-child within a component tree. LMS: publish/subscribe on a message channel across the whole Lightning page, including Aura and Visualforce, in different DOM trees. The old pub-sub module was a workaround before LMS; prefer LMS now.</p>`],
+ ["l5","LWC",16,2.5,"@wire vs imperative Apex calls?",
+  `<p>@wire is declarative and reactive (re-runs when <code>$</code> parameters change), uses the client cache, and requires <code>cacheable=true</code> (read-only). Imperative calls run when you choose (e.g. button click), return a Promise, can call non-cacheable methods that do DML, and need explicit error handling.</p>`],
+ ["l6","LWC",16,2.5,"How do you refresh data after a change?",
+  `<p>For @wire Apex results: store the provisioned result and call <code>refreshApex(result)</code>. For records changed outside LDS (e.g. by Apex or a trigger): <code>notifyRecordUpdateAvailable([{recordId}])</code> so LDS and the record page refresh. Changes made through LDS (updateRecord, record forms) refresh automatically.</p>`],
+ ["l7","LWC",16,2.5,"When would you use lightning-record-form or LDS instead of Apex?",
+  `<p>For simple create/view/edit of one record: no Apex, CRUD/FLS and sharing enforced, layouts respected, shared cache with the page. Use getRecord/updateRecord for custom UI on single records. Use Apex for multiple objects, aggregates, complex logic or callouts.</p>`],
+ ["l8","LWC",15,2.5,"What is the shadow DOM and how do you style LWCs?",
+  `<p>Each component's markup and CSS are encapsulated in a shadow tree: parent CSS doesn't leak in and you can't query a child's internals. Style with the component's own CSS, SLDS classes and styling hooks (CSS custom properties) to theme base components; use <code>this.template.querySelector</code> for your own elements only.</p>`],
+ ["l9","LWC",17,2.5,"How do you test an LWC with Jest?",
+  `<p>sfdx-lwc-jest: createElement, set @api properties, append to document.body; mock Apex with jest.mock and emit wire data with the adapter's emit(); await Promise resolution for re-renders; assert on the shadow DOM and dispatched events; clean up the DOM after each test. Run in CI.</p>`],
+ ["l10","LWC",17,2.5,"How do you make an LWC fast?",
+  `<p>Cacheable @wire for reads, LDS where possible, fetch only needed fields, paginate or lazy-load large lists, debounce search input, avoid heavy work in renderedCallback, conditional rendering with lwc:if, load third-party libraries once from static resources, and measure with browser DevTools.</p>`],
+ ["l11","LWC",17,2.5,"How do you navigate and show messages in LWC?",
+  `<p>NavigationMixin with a page reference (standard__recordPage, standard__objectPage, standard__navItemPage, standard__webPage); GenerateUrl for links. ShowToastEvent for toasts; LightningAlert, LightningConfirm and LightningModal for dialogs.</p>`],
+ ["l12","LWC",15,2.5,"lwc:if vs if:true, and rendering lists?",
+  `<p>lwc:if / lwc:elseif / lwc:else is the modern conditional directive (if:true/if:false is legacy). Lists use <code>for:each</code> with a unique <code>key</code> on the first element, or <code>iterator</code> when you need first/last. Keys help the engine re-render efficiently.</p>`],
+
+ ["i1","Integration",18,3,"REST vs SOAP, and how does Apex call each?",
+  `<p>REST: resources and HTTP verbs, usually JSON, lightweight; Apex uses HttpRequest/Http/HttpResponse. SOAP: strict WSDL contract and XML; Apex generates classes with WSDL2Apex and tests with WebServiceMock. Inbound: @RestResource classes or webservice methods.</p>`],
+ ["i2","Integration",18,3,"What are Named Credentials and External Credentials?",
+  `<p>The Named Credential holds the endpoint URL; the External Credential holds the authentication protocol and principals, granted to users through permission sets. Code calls <code>callout:Name/path</code> with no secrets or Remote Site Settings, and each environment keeps its own secrets. Common failure: the running user lacks the permission set for the principal.</p>`],
+ ["i3","Integration",18,3,"Callout limits and the 'uncommitted work pending' error?",
+  `<p>100 callouts per transaction, up to 120 s each and 120 s total, default timeout 10 s. No synchronous callouts from triggers. Callouts after DML in the same transaction fail with "uncommitted work pending": call out first, buffer DML until after, or move the callout to a Queueable.</p>`],
+ ["i4","Integration",18,3,"How do you design a custom Apex REST API?",
+  `<p>Global class with @RestResource(urlMapping='/v1/...'), global static methods per HTTP verb, read RestContext.request, set statusCode and body; accept lists (bulk), validate input, run with sharing and user mode, upsert on External IDs, return per-record results and proper codes (200/201/207/400/404); version the URL; test by setting RestContext.</p>`],
+ ["i5","Integration",18,3,"Which OAuth flow for a server-to-server integration?",
+  `<p>JWT Bearer (certificate, pre-authorised user, no stored password) or Client Credentials (client id/secret with a run-as user), via a Connected App or External Client App, with a dedicated, minimally permissioned integration user. Web Server flow with PKCE for user-facing apps. Never Username-Password.</p>`],
+ ["i6","Integration",19,3,"Platform Events vs Change Data Capture?",
+  `<p>Platform Events: explicit business events with your own payload, published by Apex/Flow/API; Publish After Commit for business events, Publish Immediately for logs. CDC: automatic change events for record create/update/delete/undelete with changed fields in the header. Both retain 72 hours with replay and are subscribed by triggers, flows (PE), Pub/Sub API or empApi.</p>`],
+ ["i7","Integration",19,3,"How do you integrate 5 million records nightly?",
+  `<p>Middleware with Bulk API 2.0, upsert on External IDs, deltas only, parents before children with children sorted by parent, automation bypassed for the load user, off-hours runs, failed-result reprocessing, run records and alerts.</p>`],
+ ["i8","Integration",19,3,"How do you make an integration reliable: retries and idempotency?",
+  `<p>Asynchronous processing (Queueable or events), idempotency keys or External ID upserts so repeats don't duplicate, store the external Id once received, retry only transient errors (5xx, timeouts, 429) with back-off via a finalizer, log permanent errors without retry, alert support, and provide a way to replay failed records.</p>`],
+ ["i9","Integration",19,3,"Name the main integration patterns.",
+  `<p>Request and reply (synchronous callout, Continuation), fire and forget (platform events, Queueable, outbound message), batch data synchronisation (Bulk API, ETL, CDC), remote call-in (REST, SOAP, Composite, Apex REST), UI update based on data changes (events + empApi), and data virtualisation (Salesforce Connect).</p>`],
+ ["i10","Integration",18,3,"An LWC calls a slow external API (8 seconds). What do you do?",
+  `<p>Use a Continuation so the server thread isn't held (avoids the limit of concurrent long-running requests), cache results in Platform Cache, show a loading state, or make it asynchronous and notify the UI via a platform event. If the data is view-only, consider Salesforce Connect.</p>`],
+
+ ["s1","Security",20,2.5,"with, without and inherited sharing?",
+  `<p>with sharing enforces the running user's record access; without sharing ignores it; inherited sharing uses the caller's mode and is with sharing as an entry point. No keyword also follows the caller but is without sharing as an entry point. These keywords affect records only, not CRUD/FLS.</p>`],
+ ["s2","Security",20,2.5,"How do you enforce CRUD and FLS in Apex?",
+  `<p>WITH USER_MODE in SOQL and <code>as user</code> / AccessLevel.USER_MODE for DML (CRUD, FLS in all clauses and sharing); Security.stripInaccessible to drop inaccessible fields gracefully; WITH SECURITY_ENFORCED is older and checks only SELECT/FROM. Never trust fields sent from the client.</p>`],
+ ["s3","Security",20,2.5,"How do you prevent SOQL injection?",
+  `<p>Static SOQL or bind variables (including Database.queryWithBinds), allowlists for field names and sort directions, escapeSingleQuotes only as a last resort, and user mode so a successful injection can't see more than the user.</p>`],
+ ["s4","Security",20,2.5,"How is XSS prevented in LWC, and what is Lightning Web Security?",
+  `<p>Template expressions are rendered as text; risks come from innerHTML in lwc:dom="manual" or untrusted scripts; use lightning-formatted-rich-text for rich text. LWS isolates each namespace in its own JavaScript sandbox with distortions on dangerous APIs, replacing Lightning Locker with better library compatibility.</p>`],
+ ["s5","Security",20,2.5,"When and how do you use Apex managed sharing?",
+  `<p>When sharing rules can't express the logic (e.g. share with the user in a lookup field). Insert Share rows with ParentId, UserOrGroupId, AccessLevel and a custom Apex sharing reason (survives owner changes); remove old shares when the field changes; requires a Private or Read Only OWD; add a recalculation batch.</p>`],
+ ["s6","Security",20,2.5,"How do you secure Apex used by guest users on a public site?",
+  `<p>Avoid it if possible; otherwise with sharing and user mode, guest sharing rules only, strict input validation, no Ids that let users read others' data, minimal fields returned, rate limiting where possible, and regular reviews with the guest user access report and Code Analyzer.</p>`],
+ ["s7","Security",20,2.5,"Where do you store secrets and API keys?",
+  `<p>Named/External Credentials for endpoints and authentication; protected custom metadata or settings inside managed packages; never in code, labels, unprotected settings or debug logs. Rotate keys and give integration users least privilege.</p>`],
+ ["s8","Security",20,2.5,"What should an integration user look like?",
+  `<p>A dedicated API-only user (Salesforce Integration licence where suitable), a minimal profile and permission sets granting exactly the objects and fields needed, no role unless required (avoids ownership skew), login restricted to the Connected App and trusted IPs, and monitored with Event Monitoring or login history.</p>`],
+
+ ["d1","DevOps",24,2.5,"Full vs Partial Copy vs Developer sandboxes?",
+  `<p>Developer and Developer Pro: metadata only (200 MB / 1 GB data), refresh every day, for development. Partial Copy: metadata plus a data sample via a sandbox template (5 GB, up to 10,000 records per object), refresh every 5 days, for QA. Full: all data, refresh every 29 days, for UAT, staging and performance tests.</p>`],
+ ["d2","DevOps",24,2.5,"How do you deploy only specific tests?",
+  `<p>Test level RunSpecifiedTests: <code>--test-level RunSpecifiedTests --tests ClassA --tests ClassB</code> in the CLI or "Run specified tests" in a change set. Each Apex class and trigger in the deployment must get 75% coverage from those tests.</p>`],
+ ["d3","DevOps",24,2.5,"Validate vs quick deploy?",
+  `<p>Validation is a check-only deployment that runs tests without saving. A successful validation with tests can be quick deployed within 10 days without re-running tests, shrinking the production release window.</p>`],
+ ["d4","DevOps",24,2.5,"Change sets vs DevOps Center vs CLI pipelines?",
+  `<p>Change sets: point-and-click between related orgs, no deletions, no version control. DevOps Center: free, Git-backed work items and pipelines for admins and developers. CLI pipelines: full control with Git, delta deployments, automated validation and tests; used by most development teams.</p>`],
+ ["d5","DevOps",24,2.5,"Describe a Git branching strategy for Salesforce.",
+  `<p>Feature branches → develop (integration org) → release/UAT → main (production), with pull request reviews and CI validation; hotfix branches from main merged back to lower branches. Trunk-based with short-lived branches for teams releasing often. Keep changes small; prefer permission sets to profiles to reduce conflicts.</p>`],
+ ["d6","DevOps",24,2.5,"What does your CI/CD pipeline do?",
+  `<p>On each PR: linting and Jest, Salesforce Code Analyzer, a delta validation deploy with RunLocalTests against the target org. After merge: deploy to that branch's org; production uses an approved, validated build and quick deploy. JWT authentication with a dedicated CI user and secrets in the CI vault.</p>`],
+ ["d7","DevOps",24,2.5,"Unlocked vs managed packages?",
+  `<p>Unlocked: internal modular development, versioned and upgradeable, metadata editable in the org, namespace optional. Managed: ISV/AppExchange, namespace required, code hidden and locked, upgradeable, licence management and security review.</p>`],
+ ["d8","DevOps",24,2.5,"What are scratch orgs and source tracking?",
+  `<p>Scratch orgs are temporary (1–30 days) orgs created from a Dev Hub and a definition file, built from source in Git. Source tracking records changes in the org and locally so deploy/retrieve move only what changed. Good for feature work and package development; sandboxes are better when you need production config and data.</p>`],
+
+ ["c1","Closing",29,2,"Do you have any questions for us?",
+  `<p>Ask 2–3 from section 06, e.g. "What would I work on in my first three months?", "How do you deploy and review code?", "What's the biggest technical challenge in the org right now?". Connect their answer back to your experience.</p>`]
+];
+
+const SECTIONS = [["Opener",1],["LWC",7],["Integration",6],["Security",4],["DevOps",4],["Closing",1]];
+const KEY = 'day29-state';
+let state = load(KEY, { set: [], idx: -1, left: 3600, ratings: {}, running: false });
+state.running = false;
+let tick = null;
+const byId = Object.fromEntries(Q.map(q => [q[0], q]));
+const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function newMock() {
+  const set = [];
+  SECTIONS.forEach(([sec, n]) => set.push(...shuffle(Q.filter(q => q[1] === sec)).slice(0, n).map(q => q[0])));
+  state = { set, idx: 0, left: 3600, ratings: state.ratings || {}, running: true };
+  startTick(); render();
+}
+function startTick() {
+  clearInterval(tick);
+  tick = setInterval(() => {
+    if (!state.running) return;
+    state.left = Math.max(0, state.left - 1);
+    paintClock();
+    if (state.left === 0) { state.running = false; clearInterval(tick); render(); }
+    if (state.left % 10 === 0) store(KEY, state);
+  }, 1000);
+}
+function paintClock() { $('clock').textContent = fmt(state.left); $('clock').className = 'clock' + (state.left < 300 ? ' low' : ''); }
+
+function render() {
+  paintClock();
+  const has = state.set.length && state.idx >= 0;
+  $('pauseBtn').disabled = !has || state.left === 0;
+  $('pauseBtn').textContent = state.running ? 'Pause' : 'Resume';
+  $('prevBtn').disabled = !has || state.idx <= 0;
+  $('nextBtn').disabled = !has || state.idx >= state.set.length - 1;
+  $('startBtn').textContent = has ? 'Start a new mock' : 'Start new mock';
+  if (has) {
+    const [id, sec, day, mins, text, ans] = byId[state.set[state.idx]];
+    $('secLabel').textContent = sec + ' · ' + (state.idx + 1) + ' of ' + state.set.length;
+    $('prog').style.width = ((state.idx + 1) / state.set.length * 100) + '%';
+    const r = state.ratings[id];
+    $('stage').innerHTML = `
+      <p class="qtext">${text}</p>
+      <div class="qmeta"><span>Suggested time: ${mins} min</span><span>· Day ${day}: ${DAY[day]}</span></div>
+      <div class="row">
+        <button class="btn" id="showAns" type="button" aria-expanded="false">Reveal model answer</button>
+        <span style="flex:1"></span>
+        <button class="rate good" data-r="good" type="button" aria-pressed="${r === 'good'}">Confident</button>
+        <button class="rate shaky" data-r="shaky" type="button" aria-pressed="${r === 'shaky'}">Shaky</button>
+        <button class="rate gap" data-r="gap" type="button" aria-pressed="${r === 'gap'}">Gap</button>
+      </div>
+      <div class="answer a" id="ansBox" hidden>${ans}</div>`;
+    $('showAns').onclick = () => {
+      const box = $('ansBox'); box.hidden = !box.hidden;
+      $('showAns').textContent = box.hidden ? 'Reveal model answer' : 'Hide model answer';
+      $('showAns').setAttribute('aria-expanded', String(!box.hidden));
+    };
+    $('stage').querySelectorAll('.rate').forEach(b => b.onclick = () => {
+      if (state.ratings[id] === b.dataset.r) delete state.ratings[id]; else state.ratings[id] = b.dataset.r;
+      render();
+    });
+  }
+  store(KEY, state);
+  renderGaps();
+}
+$('startBtn').onclick = () => newMock();
+$('pauseBtn').onclick = () => { state.running = !state.running; if (state.running) startTick(); render(); };
+$('prevBtn').onclick = () => { if (state.idx > 0) { state.idx--; render(); } };
+$('nextBtn').onclick = () => { if (state.idx < state.set.length - 1) { state.idx++; render(); } };
+
+function gapGroups() {
+  const g = {};
+  Object.entries(state.ratings).forEach(([id, r]) => {
+    if (r === 'good' || !byId[id]) return;
+    const d = byId[id][2]; (g[d] = g[d] || []).push([r, byId[id][4]]);
+  });
+  return g;
+}
+function renderGaps() {
+  const vals = Object.values(state.ratings);
+  const c = { good: vals.filter(v => v === 'good').length, shaky: vals.filter(v => v === 'shaky').length, gap: vals.filter(v => v === 'gap').length };
+  $('nGood').textContent = c.good; $('nShaky').textContent = c.shaky; $('nGap').textContent = c.gap;
+  $('m2g').textContent = c.good; $('m2s').textContent = c.shaky; $('m2x').textContent = c.gap;
+  const g = gapGroups();
+  const days = Object.keys(g).map(Number).sort((a, b) => a - b);
+  $('gapList').innerHTML = days.length
+    ? days.map(d => `<p style="margin:8px 0 2px"><b>Day ${d}: ${DAY[d]}</b></p><ul>${g[d].map(([r, q]) =>
+        `<li><span class="lvl" style="margin-right:6px">${r === 'gap' ? 'Gap' : 'Shaky'}</span>${q}</li>`).join('')}</ul>`).join('')
+    : '<p class="empty">Rate questions during the mock and they\'ll appear here, grouped by the day to revisit.</p>';
+  compare();
+}
+$('copyGaps').onclick = () => {
+  const g = gapGroups(); const days = Object.keys(g).map(Number).sort((a, b) => a - b);
+  const text = days.length ? 'Mock interview 2 — gap list\n\n' + days.map(d => 'Day ' + d + ': ' + DAY[d] + '\n' +
+    g[d].map(([r, q]) => '  [' + (r === 'gap' ? 'GAP' : 'SHAKY') + '] ' + q).join('\n')).join('\n\n') : 'No gaps rated yet.';
+  copyText(text, $('copyGaps'));
+};
+$('clearGaps').onclick = () => { state.ratings = {}; render(); };
+
+/* Mock 1 vs mock 2 */
+const m1 = load('day29-mock1', { g: '', s: '', x: '' });
+['g', 's', 'x'].forEach(k => {
+  const el = $('m1' + k); el.value = m1[k];
+  el.addEventListener('input', () => { m1[k] = el.value; store('day29-mock1', m1); compare(); });
+});
+function pct(g, s, x) { const t = g + s + x; return t ? Math.round(g / t * 100) : null; }
+function compare() {
+  const g1 = +$('m1g').value || 0, s1 = +$('m1s').value || 0, x1 = +$('m1x').value || 0;
+  const g2 = +$('m2g').textContent, s2 = +$('m2s').textContent, x2 = +$('m2x').textContent;
+  const p1 = pct(g1, s1, x1), p2 = pct(g2, s2, x2);
+  $('m1p').textContent = p1 === null ? '—' : p1 + '%';
+  $('m2p').textContent = p2 === null ? '—' : p2 + '%';
+  $('cmpNote').textContent = (p1 === null || p2 === null) ? 'Enter mock 1 totals and rate some questions here to compare.'
+    : p2 > p1 ? `Up ${p2 - p1} points in confident answers. Keep the same routine for the gaps that remain.`
+    : p2 === p1 ? 'About the same confidence rate. Different topics, so look at which areas are consistently shaky.'
+    : `Down ${p1 - p2} points: expected if LWC and integration are newer to you. Prioritise those gaps tonight.`;
+}
+
+/* STAR stories */
+document.querySelectorAll('.star').forEach(card => {
+  const key = 'day29-star-' + card.dataset.story;
+  const saved = load(key, {});
+  const areas = card.querySelectorAll('textarea');
+  const meter = card.querySelector('.meter');
+  const update = () => {
+    const words = [...areas].map(a => a.value.trim()).join(' ').split(/\s+/).filter(Boolean).length;
+    const secs = Math.round(words / 150 * 60);
+    meter.textContent = `${words} words · about ${secs} s spoken` + (words === 0 ? '' : words < 150 ? ' · a bit short' : words > 300 ? ' · too long: trim the situation' : ' · good length');
+    meter.className = 'meter' + (words >= 150 && words <= 300 ? ' ok' : words > 300 ? ' long' : '');
+  };
+  areas.forEach(a => {
+    a.value = saved[a.id] || '';
+    a.addEventListener('input', () => { saved[a.id] = a.value; store(key, saved); update(); });
+  });
+  update();
+});
+$('copyStories').onclick = () => {
+  const text = [...document.querySelectorAll('.star')].map(card => {
+    const title = card.querySelector('h4').textContent;
+    return title + '\n' + [...card.querySelectorAll('textarea')].map(a =>
+      card.querySelector(`label[for="${a.id}"]`).textContent + ': ' + (a.value.trim() || '—')).join('\n');
+  }).join('\n\n');
+  copyText(text, $('copyStories'));
+};
+
+$('copyPrompt').onclick = () => copyText($('claudePrompt').value, $('copyPrompt'));
+
+/* Full bank */
+const host = $('qa');
+Q.forEach(([id, sec, day, m, q, a], i) => {
+  const d = document.createElement('details'); d.className = 'qa'; d.id = 'q' + (i + 1);
+  d.innerHTML = `<summary><span class="n">Q${String(i + 1).padStart(2, '0')}</span><span>${q}</span><span class="lvl">${sec} · D${day}</span></summary><div class="a">${a}</div>`;
+  host.appendChild(d);
+});
+$('openAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = true);
+$('closeAll').onclick = () => host.querySelectorAll('details').forEach(d => d.open = false);
+
+render();
+
+const links = [...document.querySelectorAll('nav.toc a')];
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(l => l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-30% 0px -60% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => obs.observe(s));
+</script>
+
+</body></html>
