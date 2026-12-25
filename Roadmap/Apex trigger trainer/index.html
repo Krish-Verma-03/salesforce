@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Apex trigger trainer</title>
+<meta name="claude:search" content="Interview trainer for Salesforce Apex triggers. Drill cards read a scenario aloud, you pick the trigger events and say the logic, then compare with the answer. Also holds 14 trigger patterns, 75 coding scenarios with full Apex, bug hunts, theory questions and the order of execution. Navy page with one colour per trigger event. Similar to flashcards or a coding question bank.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap">
+<style>
+/* One colour per trigger event: before = cool, after = warm. Navy ground in both themes. */
+:root{color-scheme:dark;--bg:#0b1433;--up:#142150;--up2:#1d2d68;--line:#34457f;--ink:#f2f5ff;--dim:#b4c0e6;--hot:#f7e463;
+--bi:#8fa0ff;--bu:#5fb4f0;--bd:#4fc1c6;--ai:#a8dc7a;--au:#f7e463;--ad:#f9a54a;--un:#ff7d64}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,48px);font-weight:800}h2{font-size:clamp(28px,3.4vw,38px);font-weight:800}h3{font-size:20px;font-weight:700}
+p{margin:0;max-width:68ch}.dim{color:var(--dim)}a{color:var(--bu)}
+section{padding:clamp(32px,5vw,64px) max(4vw,16px)}section>*{max-width:1200px;margin-inline:auto}section.alt{background:var(--up)}
+.head{display:grid;gap:10px;margin-bottom:26px}
+button,select,input{font:inherit;color:var(--ink);background:var(--up2);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--ink)}button.main{background:var(--hot);color:#0b1433;border-color:var(--hot)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}[hidden]{display:none!important}
+pre{overflow-x:auto;margin:0;background:#070d24;border-radius:8px;padding:16px;font:14px/1.55 "Red Hat Mono",ui-monospace,monospace;tab-size:4}
+code{font-family:"Red Hat Mono",ui-monospace,monospace;font-size:.93em;overflow-wrap:anywhere}
+pre .c{color:#93a1d0}pre .s{color:var(--ai)}pre .k{color:var(--bi)}pre .t{color:var(--au)}pre .n{color:var(--ad)}
+.ev{display:inline-block;border-radius:5px;padding:1px 8px;font-size:13px;font-weight:600;color:#0b1433;background:var(--v);white-space:nowrap}
+.evs{display:flex;flex-wrap:wrap;gap:5px}
+.codebox{display:grid;gap:8px}.codebox button{justify-self:end}
+ol,ul{margin:0;padding-left:1.3em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:#070d24;display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:500;padding:12px 10px}nav a:hover{color:var(--hot)}
+@media(max-width:900px){nav{position:static}}
+#drill{padding-top:clamp(20px,3vw,40px)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.top{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between;align-items:end;margin-bottom:20px}
+.score{display:grid;gap:6px;width:min(300px,100%)}.score i{display:block;height:8px;border-radius:4px;background:var(--up2);overflow:hidden}.score b{display:block;height:100%;background:var(--hot)}
+.card{background:var(--up);border-radius:14px;padding:clamp(18px,3vw,36px);display:grid;gap:22px}
+#q{font:700 clamp(24px,3.2vw,36px)/1.2 "Red Hat Display",system-ui,sans-serif;min-height:3.6em;max-width:30em;text-wrap:pretty}
+.lane{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.lane button{background:transparent;border:2px solid var(--v);min-height:64px;padding:6px;line-height:1.2}
+.lane button[aria-pressed=true]{background:var(--v);color:#0b1433}
+.lane.done button{cursor:default}.lane.done button:not(.yes){opacity:.35}.lane.done .yes{outline:3px solid var(--ink);outline-offset:2px}
+@media(max-width:640px){.lane{grid-template-columns:repeat(2,minmax(0,1fr))}.lane button{min-height:46px}}
+#ans{display:grid;gap:18px;border-top:1px solid var(--line);padding-top:22px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+#ans h3{margin-bottom:8px}.chk{display:flex;gap:8px;align-items:center;min-height:44px}.chk input{min-height:0;width:20px;height:20px;accent-color:var(--hot)}
+</style>
+<nav aria-label="Sections"><a href="#drill">Drill</a><a href="#decode">Decode</a><a href="#patterns">Patterns</a><a href="#scenarios">Scenarios</a><a href="#bugs">Bug hunt</a><a href="#theory">Theory</a><a href="#order">Order</a><a href="#template">Template and tests</a></nav>
+<section id="drill">
+<div class="top"><div><h1>Hear the question, say the logic</h1><p class="dim" style="margin-top:8px">Pick the events, answer aloud, then compare.</p></div>
+<div class="score"><span id="mast"></span><i><b id="mbar" style="width:0"></b></i></div></div>
+<div class="card">
+<div class="bar"><select id="dpat" aria-label="Pattern"></select><select id="dlev" aria-label="Level"><option value="0">All levels</option><option value="1">Level 1: warm-up</option><option value="2">Level 2: standard</option><option value="3">Level 3: senior</option></select>
+<button id="say" type="button">Read aloud</button><label class="chk" id="lwrap"><input type="checkbox" id="listen">Listen only</label><span class="dim" id="clock" style="margin-left:auto"></span></div>
+<div id="q" aria-live="polite"></div>
+<div><p class="dim" style="margin-bottom:10px">Which events does it need?</p><div class="lane" id="lane"></div></div>
+<div class="bar"><button class="main" id="check" type="button">Show the logic</button><button id="skip" type="button">Skip</button></div>
+<div id="ans" hidden></div>
+</div></section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps h3{padding-top:14px;border-top:6px solid var(--v);margin-bottom:8px}.steps ul{list-style:none;padding:0;display:grid;gap:8px}
+.script{margin-top:34px;font:700 clamp(19px,2.2vw,25px)/1.45 "Red Hat Display",system-ui,sans-serif;max-width:1200px}
+.script span{color:var(--hot)}
+</style>
+<section id="decode" class="alt"><div class="head"><h2>Four questions decode any trigger question</h2><p class="dim">Ask them in this order. By the fourth, you have the full answer.</p></div>
+<div class="steps">
+<div style="--v:var(--bi)"><h3>Whose data changes?</h3><ul><li>Same record: <b>before</b></li><li>Another record: <b>after</b></li><li>Block the save: <b>addError</b></li><li>External system: <b>Queueable</b></li></ul></div>
+<div style="--v:var(--bd)"><h3>What starts it?</h3><ul><li>"created": insert</li><li>"changes", "moves to": update</li><li>"deleted": delete</li><li>"count", "total", "keep updated": all four after events</li></ul></div>
+<div style="--v:var(--au)"><h3>Did it really change?</h3><ul><li>Compare new with old</li><li>Check the move into a state, not the state</li><li>oldMap is null on insert</li></ul></div>
+<div style="--v:var(--un)"><h3>What will they ask next?</h3><ul><li>200 records in one save</li><li>Child moved to another parent</li><li>Last child deleted, then restored</li><li>Recursion and blank lookups</li></ul></div>
+</div>
+<p class="script">Say it like this: "The change is on <span>the same record / a related record</span>, so I use <span>before / after</span> <span>event</span>. I filter records where <span>field</span> changed, collect <span>Ids</span> in a Set, run one query into a Map, and do one DML. I also handle <span>delete, move and bulk</span>."</p>
+</section>
+
+<style>
+.pat{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px 32px;padding:26px 0;border-top:1px solid var(--line)}@media(max-width:860px){.pat{grid-template-columns:minmax(0,1fr)}}
+.pat>div:first-child{display:grid;gap:12px;align-content:start}.pat .hear{font-weight:600;color:var(--hot)}
+</style>
+<section id="patterns"><div class="head"><h2>Most trigger questions are one of 14 patterns</h2><p class="dim">Yellow lines are the words that give the pattern away. The skeletons assume a handler that receives newList, oldList, newMap and oldMap.</p></div><div id="plist"></div></section>
+
+<style>
+.tools{position:relative;margin-bottom:18px}.tools input{flex:1 1 240px}.tools select{flex:0 1 auto;max-width:100%}
+details.sc{border-top:1px solid var(--line)}details.sc>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;padding:14px 0;align-items:center}
+details.sc>summary::-webkit-details-marker{display:none}details.sc>summary:hover b{color:var(--hot)}details.sc b{font-weight:600;font-size:17px}
+details.sc .meta{color:var(--dim);font-size:14px}@media(max-width:700px){details.sc>summary{grid-template-columns:minmax(0,1fr)}}
+.body{display:grid;gap:16px;padding:4px 0 26px}.trap{border-radius:8px;background:var(--up2);padding:14px 16px;max-width:none}
+.grp{margin:30px 0 8px}
+</style>
+<section id="scenarios" class="alt"><div class="head"><h2>75 coding scenarios</h2><p class="dim">Company names come from candidate reports and interview sites and are not verified. Fields and objects ending in __c are examples.</p></div>
+<div class="bar tools"><input id="find" type="search" placeholder="Search: rollup, Task, TCS, email" aria-label="Search scenarios"><select id="fpat" aria-label="Filter by pattern"></select><select id="fev" aria-label="Filter by event"></select><select id="flev" aria-label="Filter by level"><option value="0">All levels</option><option value="1">Level 1</option><option value="2">Level 2</option><option value="3">Level 3</option></select><span class="dim" id="cnt"></span></div>
+<div id="slist"></div></section>
+
+<style>.bugs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 32px}@media(max-width:900px){.bugs{grid-template-columns:minmax(0,1fr)}}
+.bug{display:grid;gap:12px;align-content:start}.bug details{background:var(--up);border-radius:8px;padding:0 16px}.bug summary,.qa summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}.bug details p{padding-bottom:14px}</style>
+<section id="bugs"><div class="head"><h2>Find the bug</h2><p class="dim">Interviewers show broken code and ask what happens. Say the failure first, then the fix.</p></div><div class="bugs" id="blist"></div></section>
+
+<style>.th{columns:2;column-gap:40px}@media(max-width:900px){.th{columns:1}}.qa{break-inside:avoid;border-top:1px solid var(--line)}.qa p{padding:0 0 16px;color:var(--dim)}</style>
+<section id="theory" class="alt"><div class="head"><h2>Rapid-fire theory</h2><p class="dim">Answer in one or two sentences before you open each one.</p></div><div id="tlist"></div></section>
+
+<style>
+.ord{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;list-style-position:inside;padding:0}@media(max-width:760px){.ord{grid-template-columns:minmax(0,1fr)}}
+.ord li{padding:9px 12px;border-bottom:1px solid var(--line)}.ord .b{background:var(--bu);color:#0b1433;font-weight:600}.ord .a{background:var(--au);color:#0b1433;font-weight:600}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}td.y{color:var(--ai);font-weight:600}td.x{color:var(--dim)}
+.gap{margin-top:40px!important}@media(max-width:600px){table{font-size:14px}th,td{padding:8px 4px}}
+</style>
+<section id="order"><div class="head"><h2>Order of execution</h2><p class="dim">Fix these three in memory: before-save flow, then before trigger, then validation rules. After trigger, then after-save flow. Async runs only after commit.</p></div>
+<ol class="ord"><li>Load the record</li><li>New values and system validation</li><li>Before-save flows</li><li class="b">Before triggers</li><li>System validation again, custom validation rules</li><li>Duplicate rules</li><li>Save, not committed</li><li class="a">After triggers</li><li>Assignment rules</li><li>Auto-response rules</li><li>Workflow rules. A field update runs update triggers once more</li><li>Escalation rules</li><li>Processes and workflow-launched flows</li><li>After-save flows</li><li>Entitlement rules</li><li>Roll-up summaries: the parent is saved</li><li>Grandparent roll-ups</li><li>Criteria-based sharing</li><li>Commit</li><li>Emails, Queueable, future, async flow paths</li></ol>
+<h3 class="gap">What is available in each event</h3>
+<table style="margin-top:12px"><thead><tr><th>Event</th><th>new</th><th>newMap</th><th>old, oldMap</th><th>Edit new?</th></tr></thead><tbody id="ctx"></tbody></table></section>
+
+<section id="template" class="alt"><div class="head"><h2>Handler framework and test class</h2><p class="dim">If they say "write it properly", write this. The service methods are the Contact count and duplicate email scenarios above.</p></div>
+<div style="display:grid;gap:30px"><div><h3 style="margin-bottom:12px">Trigger, base handler, object handler</h3><div id="fw"></div></div><div><h3 style="margin-bottom:12px">Test class: bulk, move, delete to zero, undelete, addError</h3><div id="tc"></div></div></div></section>
+<section><h3>Where the questions come from</h3><p class="dim" style="margin:10px 0;max-width:none">Questions were collected in December 2026 from the pages below and reworded. The solutions are original. They pass an Apex syntax parser but have not been run in an org, because the custom fields are examples.</p>
+<p style="max-width:none"><a href="https://salesforcegeek.in/trigger-scenario-based-questions-in-salesforce/">SalesforceGeek</a>, <a href="https://www.sfinterviewpro.com/2026/04/salesforce-apex-triggers-interview.html">SF Interview Pro</a>, <a href="https://triggerhours.com/salesforce-trigger-scenarios/">Trigger Hours part 1</a> and <a href="https://triggerhours.com/salesforce-apex-trigger-examples-part-2/">part 2</a>, <a href="https://learnfrenzy.com/blogs/salesforce-trigger-scenarios-key-interview-questions">LearnFrenzy</a>, <a href="https://salesforceboss.com/salesforce-trigger-scenario-based-interview-questions/">SalesforceBoss</a>, <a href="https://rizexlabs.com/deloitte-salesforce-interview-questions/">RizeX Labs</a>. Platform rules: <a href="https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_triggers_order_of_execution.htm">Apex Developer Guide</a>.</p></section>
+
+<script src="patterns.js"></script><script src="scenarios1.js"></script><script src="scenarios2.js"></script><script src="extra.js"></script>
+<script>{
+const $=i=>document.getElementById(i),P=PATTERNS,S=SCENARIOS,EK=Object.keys(EV),PN=Object.fromEntries(P.map(p=>[p.k,p.n]));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+S.forEach(s=>s.id='s-'+s.p+'-'+s.q.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,44).replace(/-$/,''));
+const evs=e=>'<span class="evs">'+e.split(' ').map(k=>`<span class="ev" style="--v:var(--${k})">${EV[k]}</span>`).join('')+'</span>';
+const KW='public|private|protected|static|class|trigger|on|before|after|insert|update|delete|undelete|upsert|for|if|else|return|new|null|true|false|void|virtual|override|abstract|extends|implements|without|with|sharing|switch|when|try|catch|throw|break|continue|this|SELECT|FROM|WHERE|AND|OR|NOT|IN|GROUP|ORDER|BY|HAVING|LIMIT|ASC|DESC|UPDATE';
+const RX=new RegExp(`(\\/\\/[^\\n]*)|('(?:[^'\\\\]|\\\\.)*')|(@\\w+|\\b(?:${KW})\\b)|(\\b(?:Trigger|Map|Set|List|Id|String|Integer|Decimal|Boolean|Date|Datetime|Object|Database|System|AggregateResult)\\b)|(\\b\\d+L?\\b)`,'g');
+const hl=t=>{let o='',i=0;for(const m of t.matchAll(RX)){const k=['c','s','k','t','n'][m.slice(1).findIndex(x=>x!==undefined)];o+=esc(t.slice(i,m.index))+`<span class="${k}">${esc(m[0])}</span>`;i=m.index+m[0].length}return o+esc(t.slice(i))};
+const box=t=>`<div class="codebox"><pre tabindex="0">${hl(t)}</pre><button type="button" data-copy>Copy code</button></div>`;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent='Copied'}catch{b.textContent='Select and copy by hand'}setTimeout(()=>b.textContent='Copy code',1600)});
+let st={ok:{}};try{st=Object.assign(st,JSON.parse(localStorage.getItem('apex-trainer')||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem('apex-trainer',JSON.stringify(st))}catch{}};
+
+/* patterns */
+$('plist').innerHTML=P.map(p=>`<div class="pat" id="p-${p.k}"><div><h3>${p.n}</h3>${evs(p.ev)}<p class="hear">${p.hear.map(h=>'"'+h+'"').join(', ')}</p><p>${esc(p.say)}</p><p class="dim"><b>Trap:</b> ${esc(p.trap)}</p><p><a href="#scenarios" data-pat="${p.k}">${S.filter(s=>s.p==p.k).length} scenarios with this pattern</a></p></div>${box(p.code)}</div>`).join('');
+
+/* scenarios */
+const popt=P.map(p=>`<option value="${p.k}">${p.n}</option>`).join('');
+$('fpat').innerHTML='<option value="">All patterns</option>'+popt;
+$('fev').innerHTML='<option value="">All events</option>'+EK.map(k=>`<option value="${k}">${EV[k]}</option>`).join('');
+$('dpat').innerHTML='<option value="">All patterns</option><option value="todo">Not mastered yet</option>'+popt;
+const steps=s=>'<ol>'+s.s.map(x=>`<li>${esc(x)}</li>`).join('')+'</ol>';
+const list=()=>{const t=$('find').value.trim().toLowerCase().split(/\s+/).filter(Boolean),p=$('fpat').value,v=$('fev').value,l=+$('flev').value;
+ const r=S.filter(s=>(!p||s.p==p)&&(!v||s.e.split(' ').includes(v))&&(!l||s.l==l)&&t.every(w=>(s.q+' '+s.o+' '+PN[s.p]+' '+(s.w||'')+' '+s.x+' '+s.p).toLowerCase().includes(w)));
+ $('cnt').textContent=r.length+' shown';
+ $('slist').innerHTML=r.length?P.map(q=>{const g=r.filter(s=>s.p==q.k);return g.length?`<h3 class="grp">${q.n}</h3>`+g.map(s=>`<details class="sc" id="${s.id}"><summary><span><b>${esc(s.q)}</b><br><span class="meta">${s.o}, level ${s.l}${s.w?', reported at '+s.w:''}${st.ok[s.id]?', mastered':''}</span></span>${evs(s.e)}</summary><div class="body"></div></details>`).join(''):''}).join(''):'<p>No scenario matches. Clear the search or change a filter.</p>'};
+$('slist').addEventListener('toggle',e=>{const d=e.target,b=d.querySelector('.body');if(d.open&&!b.innerHTML){const s=S.find(s=>s.id==d.id);b.innerHTML=steps(s)+box(fullCode(s))+`<p class="trap"><b>Follow-up:</b> ${esc(s.f)}</p>`}},true);
+['find','fpat','fev','flev'].forEach(i=>$(i).addEventListener('input',list));
+document.addEventListener('click',e=>{const a=e.target.closest('[data-pat]');if(a){$('fpat').value=a.dataset.pat;$('find').value='';$('fev').value='';$('flev').value=0;list()}});
+list();
+
+/* bugs, theory, context, code */
+$('blist').innerHTML=BUGS.map(b=>`<div class="bug"><h3>${esc(b.q)}</h3><pre tabindex="0">${hl(b.x)}</pre><details><summary>Show the bug</summary><p>${esc(b.a)}</p><p><b>Fix:</b> ${esc(b.fix)}</p></details></div>`).join('');
+$('tlist').innerHTML=THEORY.map(([h,q])=>`<h3 class="grp">${h}</h3><div class="th">${q.map(([a,b])=>`<details class="qa"><summary>${esc(a)}</summary><p>${esc(b)}</p></details>`).join('')}</div>`).join('');
+const C={bi:[1,0,0,1],bu:[1,1,1,1],bd:[0,0,1,0],ai:[1,1,0,0],au:[1,1,1,0],ad:[0,0,1,0],un:[1,1,0,0]};
+$('ctx').innerHTML=EK.map(k=>`<tr><td>${evs(k)}</td>${C[k].map(v=>v?'<td class="y">Yes</td>':'<td class="x">No</td>').join('')}</tr>`).join('');
+$('fw').innerHTML=box(FRAMEWORK);$('tc').innerHTML=box(TESTCLASS);
+
+/* drill */
+let cur=null,recent=[],t0=0,tick=0,done=false;
+const synth=window.speechSynthesis;if(!synth||!window.SpeechSynthesisUtterance){$('say').hidden=$('lwrap').hidden=true}
+const speak=()=>{if(!synth||!cur)return;synth.cancel();const u=new SpeechSynthesisUtterance(cur.q);u.rate=.95;u.lang='en-IN';synth.speak(u)};
+$('lane').innerHTML=EK.map(k=>`<button type="button" data-e="${k}" aria-pressed="false" style="--v:var(--${k})">${EV[k]}</button>`).join('');
+const score=()=>{const n=S.filter(s=>st.ok[s.id]).length;$('mast').textContent=`${n} of ${S.length} mastered`;$('mbar').style.width=n/S.length*100+'%'};
+const show=()=>{$('q').textContent=$('listen').checked&&!done?'Listening. Press Read aloud to hear it again.':cur.q};
+const next=(aloud)=>{const p=$('dpat').value,l=+$('dlev').value;let pool=S.filter(s=>(!p||(p=='todo'?!st.ok[s.id]:s.p==p))&&(!l||s.l==l));
+ clearInterval(tick);done=false;$('ans').hidden=true;$('ans').innerHTML='';$('lane').classList.remove('done');$('lane').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed','false');b.classList.remove('yes')});
+ $('check').hidden=$('skip').hidden=false;
+ if(!pool.length){cur=null;$('q').textContent='Nothing left here. Choose another pattern or level.';$('check').hidden=$('skip').hidden=true;$('clock').textContent='';return}
+ const fresh=pool.filter(s=>!recent.includes(s.id));if(fresh.length)pool=fresh;else recent=[];
+ const w=pool.flatMap(s=>st.ok[s.id]?[s]:[s,s,s]);cur=w[Math.random()*w.length|0];recent.push(cur.id);if(recent.length>30)recent.shift();
+ show();t0=Date.now();$('clock').textContent='0 s';tick=setInterval(()=>$('clock').textContent=Math.round((Date.now()-t0)/1000)+' s',1000);
+ if(aloud&&$('listen').checked)speak()};
+const reveal=()=>{if(!cur||done)return;done=true;clearInterval(tick);show();const want=cur.e.split(' '),got=[...$('lane').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.e);
+ $('lane').classList.add('done');$('lane').querySelectorAll('button').forEach(b=>b.classList.toggle('yes',want.includes(b.dataset.e)));
+ const miss=want.filter(k=>!got.includes(k)),extra=got.filter(k=>!want.includes(k)),nm=a=>a.map(k=>EV[k]).join(', ');
+ const v=!got.length?'Events: '+nm(want)+'.':!miss.length&&!extra.length?'Events are right.':[miss.length?'Missing: '+nm(miss)+'.':'',extra.length?'Not needed: '+nm(extra)+'.':''].join(' ');
+ $('ans').innerHTML=`<p style="font-weight:600;color:var(--hot);font-size:18px">${v}</p><div class="two"><div><h3>Say this</h3>${steps(cur)}</div><div><h3>${PN[cur.p]}</h3><p>${esc(cur.f)}</p></div></div><details><summary style="cursor:pointer;font-weight:600;min-height:44px">Show the code</summary>${box(fullCode(cur))}</details><div class="bar"><button class="main" id="knew" type="button">I knew it, next</button><button id="again" type="button">Ask me again later</button></div>`;
+ $('ans').hidden=false;$('check').hidden=$('skip').hidden=true;
+ $('knew').onclick=()=>{st.ok[cur.id]=1;save();score();list();next(1)};$('again').onclick=()=>{delete st.ok[cur.id];save();score();list();next(1)}};
+$('lane').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!done)b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!='true')});
+$('check').onclick=reveal;$('skip').onclick=()=>next(1);$('say').onclick=speak;$('listen').onchange=()=>{if(cur){show();if($('listen').checked)speak()}};$('dpat').onchange=$('dlev').onchange=()=>next(1);
+score();next();
+}</script>
+</body></html>
